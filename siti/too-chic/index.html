@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Too Chic Hairstyle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!-- BOZZA: togliere questa riga quando il sito va online definitivamente -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Too Chic, parrucchiere a Borgo Maggiore, Repubblica di San Marino. Taglio, colore, piega e acconciature in Via del Bando 32. Prenota allo 0549 902361.">
+<meta name="theme-color" content="#0d0a0b">
+<meta property="og:title" content="Too Chic Hairstyle – Borgo Maggiore, San Marino">
+<meta property="og:description" content="Parrucchiere in Via del Bando 32, Borgo Maggiore. Prenota allo 0549 902361.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Playfair+Display:ital,wght@1,400;1,500&display=swap">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HairSalon",
+  "name": "Too Chic",
+  "legalName": "Too Chic Srl",
+  "telephone": "+378 0549 902361",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Via del Bando 32",
+    "postalCode": "47893",
+    "addressLocality": "Borgo Maggiore",
+    "addressCountry": "SM"
+  },
+  "hasMap": "https://maps.app.goo.gl/CjsgRHdfVHviMozM8"
+}
+</script>
+<style>
+/* Concept: poster da salone. Wordmark condensato enorme su nero,
+   accento "rosa", listino servizi interattivo, biglietto appuntamento. */
+:root {
+  --black: #0d0a0b;
+  --black-deep: #050304;
+  --pink: #ff6fae;
+  --pink-deep: #d81b70;
+  --blush: #fbd6e6;
+  --paper: #fff6f9;
+  --ink: #0d0a0b;
+  --muted: #6c5962;
+  --line: #f1d6e2;
+
+  --f-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-accent: "Playfair Display", Georgia, "Times New Roman", serif;
+
+  --gutter: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  --wrap: 80rem;
+  --header-h: 60px;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 12px); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--f-body);
+  font-variation-settings: "wdth" 100;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { max-width: 100%; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+h1, h2, h3, p { margin: 0; }
+
+.wrap { max-width: var(--wrap); margin-inline: auto; padding-left: var(--gutter); padding-right: var(--gutter-r); }
+
+.display {
+  font-family: var(--f-display);
+  font-weight: 850;
+  font-stretch: 62%;
+  font-variation-settings: "wdth" 62;
+  text-transform: uppercase;
+  line-height: .84;
+  letter-spacing: -.005em;
+}
+.accent { font-family: var(--f-accent); font-style: italic; font-weight: 400; text-transform: none; letter-spacing: 0; font-variation-settings: normal; }
+.tag { font-size: .78rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+
+/* Pulsanti: rettangolari, con freccia che scorre */
+.btn {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 1.25rem;
+  min-height: 52px; padding: 0 1.25rem;
+  font: 700 .9rem/1 var(--f-body); letter-spacing: .06em; text-transform: uppercase;
+  text-decoration: none; border: 1.5px solid currentColor; background: transparent; color: inherit;
+  cursor: pointer; transition: background-color .2s, color .2s, border-color .2s;
+}
+.btn svg { width: 18px; height: 18px; flex: none; transition: transform .25s ease; }
+.btn:hover svg { transform: translateX(4px); }
+.btn-pink { background: var(--pink); border-color: var(--pink); color: var(--black); }
+.btn-pink:hover { background: var(--paper); border-color: var(--paper); }
+.btn-line:hover { background: var(--blush); color: var(--black); border-color: var(--blush); }
+.btn-ink { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn-ink:hover { background: var(--pink-deep); border-color: var(--pink-deep); }
+
+/* Foto segnaposto: sostituire ogni .ph con <img src="..." alt="..." loading="lazy"> */
+.ph {
+  --ph-a: #e9c3c3; --ph-b: #d79fa6;
+  position: relative; margin: 0; overflow: hidden; max-width: 100%;
+  background:
+    radial-gradient(120% 80% at 20% 10%, rgba(255,255,255,.35), transparent 60%),
+    linear-gradient(165deg, var(--ph-a), var(--ph-b));
+  display: grid; place-items: center;
+}
+.ph::after {
+  content: attr(data-label);
+  position: absolute; left: .85rem; bottom: .75rem; right: .85rem;
+  font: 600 .7rem/1.3 var(--f-body); letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(13, 10, 11, .62);
+}
+.ph svg { width: 34px; height: 34px; color: rgba(13, 10, 11, .35); }
+.ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph:has(img)::after { content: none; }
+.ph figcaption {
+  position: absolute; inset: auto 0 0 0; padding: 2.5rem .9rem .8rem;
+  background: linear-gradient(to top, rgba(13, 10, 11, .72), transparent);
+  color: #fff; font: 600 .72rem/1.3 var(--f-body); letter-spacing: .14em; text-transform: uppercase;
+}
+.strip .ph img { transition: transform .6s ease; }
+.strip .ph:hover img { transform: scale(1.04); }
+
+/* Header */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--black); }
+.site-header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: var(--black); color: var(--blush);
+  border-bottom: 1px solid rgba(251, 214, 230, .14);
+}
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: var(--header-h); }
+.logo { font-size: 1.9rem; text-decoration: none; line-height: 1; padding-top: .1em; }
+.logo b { color: var(--pink); font-weight: inherit; }
+.nav { display: flex; align-items: center; gap: 2.25rem; }
+.nav a { text-decoration: none; font-size: .82rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.nav a:not(.btn):hover { color: var(--pink); }
+.nav .btn { min-height: 40px; padding: 0 1rem; gap: .75rem; font-size: .78rem; }
+.menu-toggle {
+  display: none; align-items: center; gap: .6rem; position: relative; z-index: 41;
+  min-height: 44px; padding: 0 .9rem; margin-right: -.9rem;
+  background: none; border: 0; color: inherit; cursor: pointer;
+  font: 700 .78rem/1 var(--f-body); letter-spacing: .16em; text-transform: uppercase;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.menu-toggle i { display: grid; gap: 5px; width: 20px; }
+.menu-toggle i::before, .menu-toggle i::after { content: ""; height: 2px; background: currentColor; transition: transform .25s; }
+.menu-open .menu-toggle i::before { transform: translateY(3.5px) rotate(45deg); }
+.menu-open .menu-toggle i::after { transform: translateY(-3.5px) rotate(-45deg); }
+@media (max-width: 1000px) {
+  /* Su telefono la navigazione è nel pulsante "Scopri di più" dell'hero */
+  .menu-toggle, .nav { display: none; }
+}
+
+/* Hero */
+.hero { background: var(--black); color: var(--blush); overflow: hidden; }
+.hero-inner {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 27vw, 400px);
+  grid-template-areas: "kick photo" "word photo" "foot foot";
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  padding-block: clamp(2rem, 4vw, 3.5rem) 0;
+}
+.hero-kicker { grid-area: kick; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; opacity: .8; align-self: end; padding-bottom: 1rem; }
+.hero-word { grid-area: word; font-size: clamp(6.5rem, 25vw, 23rem); color: var(--blush); }
+.hero-word span { display: block; }
+.hero-word span:last-child { color: var(--pink); padding-left: .32em; }
+.hero-photo { grid-area: photo; aspect-ratio: 3 / 4; align-self: end; margin-bottom: clamp(1rem, 2.5vw, 2.25rem); }
+.hero-foot {
+  grid-area: foot; margin-top: clamp(2rem, 4vw, 3.5rem);
+  display: grid; grid-template-columns: minmax(0, 1.1fr) auto; gap: 1.5rem 3rem; align-items: end;
+  padding-block: 1.75rem 2.25rem; border-top: 1px solid rgba(251, 214, 230, .2);
+}
+.hero-foot p { font-size: clamp(1.05rem, 1rem + .35vw, 1.25rem); max-width: 40ch; }
+.hero-foot .accent { color: var(--pink); font-size: 1.15em; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+@media (max-width: 820px) {
+  .hero-inner { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kick" "word" "photo" "foot"; }
+  .hero-word { font-size: clamp(6rem, 37vw, 15rem); }
+  .hero-photo { width: 58%; justify-self: end; margin: 1.25rem 0 0; aspect-ratio: 4 / 5; }
+  .hero-foot { grid-template-columns: minmax(0, 1fr); }
+  .hero-actions .btn { flex: 1 1 14rem; }
+}
+
+/* Lista sezioni aperta dal pulsante "Scopri di più" */
+.explore { grid-column: 1 / -1; display: grid; border-top: 1px solid rgba(251, 214, 230, .2); }
+.explore a {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .7rem 0; text-decoration: none; border-bottom: 1px solid rgba(251, 214, 230, .14);
+  font-family: var(--f-display); font-weight: 850; font-variation-settings: "wdth" 62; font-stretch: 62%;
+  text-transform: uppercase; font-size: clamp(2rem, 1.4rem + 3vw, 3.2rem); line-height: 1;
+}
+.explore[hidden] { display: none; }
+.explore a:hover, .explore a:focus-visible { color: var(--pink); }
+.explore a svg { width: 26px; height: 26px; color: var(--pink); flex: none; }
+.explore a:last-child { color: var(--pink); }
+#explore-btn svg { transition: transform .25s ease; }
+#explore-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+#explore-btn[aria-expanded="true"] { background: var(--blush); color: var(--black); border-color: var(--blush); }
+
+/* Nastro servizi */
+.ribbon { background: var(--pink); color: var(--black); overflow: hidden; border-block: 1.5px solid var(--black); }
+.ribbon-track { display: flex; width: max-content; animation: slide 38s linear infinite; }
+.ribbon-track span {
+  font-family: var(--f-display); font-weight: 800; font-variation-settings: "wdth" 70; font-stretch: 70%;
+  text-transform: uppercase; font-size: clamp(1.4rem, 1rem + 1.5vw, 2.2rem); line-height: 1;
+  padding: .75rem 0; white-space: nowrap;
+}
+.ribbon-track i { font-style: normal; padding-inline: .9em; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* Sezioni */
+.section { padding-block: clamp(4rem, 3rem + 5vw, 8rem); }
+.sec-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 3rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+.sec-title { font-size: clamp(4rem, 2rem + 9vw, 10rem); }
+.sec-title .accent { font-size: .42em; display: block; color: var(--pink-deep); margin-bottom: .25em; line-height: 1; }
+.sec-head > p { max-width: 36ch; color: var(--muted); }
+
+/* Servizi: listino interattivo */
+.svc { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+.svc-visual { position: sticky; top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 1.5rem); }
+.svc-ph { aspect-ratio: 4 / 5; }
+.svc-caption { margin-top: .9rem; display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: .9rem; }
+.svc-list { list-style: none; margin: 0; padding: 0; border-bottom: 1.5px solid var(--ink); }
+.svc-row {
+  border-top: 1.5px solid var(--ink); padding: 1.4rem 0 1.6rem;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .75rem 2rem;
+  transition: background-color .25s, padding .25s;
+}
+.svc-row h3 { font-size: clamp(2.6rem, 1.5rem + 2.3vw, 3.7rem); transition: color .25s; overflow-wrap: anywhere; }
+.svc-row ul { list-style: none; margin: 0; padding: .35rem 0 0; display: grid; gap: .55rem; }
+.svc-row li b { display: block; font-weight: 650; font-size: 1rem; }
+.svc-row li span { color: var(--muted); font-size: .92rem; line-height: 1.45; }
+.svc-row.is-active h3 { color: var(--pink-deep); }
+@media (hover: hover) and (min-width: 821px) {
+  .svc-row.is-active { background: var(--blush); padding-inline: 1.25rem; }
+}
+.svc-note { margin-top: 1.5rem; color: var(--muted); font-size: .95rem; }
+.svc-note .accent { color: var(--pink-deep); font-size: 1.1em; }
+@media (max-width: 820px) {
+  .svc { grid-template-columns: minmax(0, 1fr); }
+  .svc-visual { display: none; }
+  .svc-row { grid-template-columns: minmax(0, 1fr); }
+  .svc-row.is-active h3 { color: inherit; }
+}
+
+/* Galleria a scorrimento */
+.gallery-sec { background: var(--blush); }
+.strip {
+  display: grid; grid-auto-flow: column; grid-auto-columns: clamp(230px, 26vw, 360px);
+  gap: clamp(.75rem, 1.5vw, 1.25rem); align-items: end;
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  padding-bottom: 1.25rem; scrollbar-width: thin; scrollbar-color: var(--pink-deep) transparent;
+}
+.strip .ph { scroll-snap-align: start; aspect-ratio: 3 / 4; }
+.strip .ph:nth-child(even) { aspect-ratio: 4 / 5; }
+.strip-ctrl { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; margin-top: 1.5rem; }
+.arrows { display: flex; gap: .5rem; }
+.arrows button {
+  width: 52px; height: 52px; display: grid; place-items: center; cursor: pointer;
+  background: transparent; color: var(--ink); border: 1.5px solid var(--ink);
+}
+.arrows button:hover { background: var(--ink); color: var(--paper); }
+.arrows svg { width: 20px; height: 20px; }
+
+/* Il salone */
+.about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+.about-quote { font-family: var(--f-accent); font-style: italic; font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem); line-height: 1.12; color: var(--pink-deep); text-wrap: balance; }
+.about-photo { aspect-ratio: 5 / 4; margin-top: 2.5rem; --ph-a: #d9a9ad; --ph-b: #b56a77; }
+.about-copy { display: grid; gap: 1.1rem; max-width: 56ch; padding-top: .5rem; }
+.steps { list-style: none; margin: 1.5rem 0 0; padding: 0; counter-reset: step; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; padding: 1.25rem 0; border-top: 1px solid var(--line); }
+.steps li::before {
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--f-display); font-weight: 850; font-variation-settings: "wdth" 62; font-stretch: 62%;
+  font-size: 2.8rem; line-height: .85; color: var(--pink);
+}
+.steps b { display: block; font-weight: 650; }
+.steps span { color: var(--muted); font-size: .95rem; }
+@media (max-width: 820px) { .about-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Prenota */
+.book { background: var(--black); color: var(--blush); }
+.book .sec-title .accent { color: var(--pink); }
+.book .sec-head > p { color: rgba(251, 214, 230, .75); }
+.book-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+
+/* Biglietto appuntamento */
+.ticket {
+  position: relative; background: var(--paper); color: var(--ink);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  -webkit-mask: radial-gradient(circle 11px at 0 6.2rem, transparent 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 11px at 100% 6.2rem, transparent 98%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 11px at 0 6.2rem, transparent 98%, #000) left / 51% 100% no-repeat,
+                radial-gradient(circle 11px at 100% 6.2rem, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+.ticket-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; padding-bottom: 1.1rem; border-bottom: 1.5px dashed var(--line); margin-bottom: 1.25rem; }
+.ticket-head .display { font-size: 2.4rem; color: var(--pink-deep); }
+.ticket-head .tag { color: var(--muted); font-size: .7rem; }
+.field { display: grid; gap: .35rem; margin-bottom: 1rem; }
+.field label, .field legend { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding: 0; }
+.field input, .field select {
+  width: 100%; min-height: 48px; padding: .65rem 0; font: 500 1.05rem/1.3 var(--f-body); color: var(--ink);
+  background-color: transparent; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; appearance: none; -webkit-appearance: none;
+}
+.field select {
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(-45deg, transparent 50%, var(--ink) 50%);
+  background-position: calc(100% - 10px) 55%, calc(100% - 4px) 55%;
+  background-size: 6px 6px; background-repeat: no-repeat; padding-right: 1.75rem;
+}
+.field input:focus, .field select:focus { outline: none; border-bottom-color: var(--pink-deep); box-shadow: 0 1.5px 0 var(--pink-deep); }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1.25rem; }
+fieldset.field { border: 0; margin: 0 0 1rem; padding: 0; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .3rem; }
+.chips label { position: relative; cursor: pointer; }
+.chips input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chips span {
+  display: inline-block; padding: .6rem .95rem; border: 1.5px solid var(--ink);
+  font-size: .85rem; font-weight: 600; transition: background-color .15s, color .15s;
+}
+.chips input:checked + span { background: var(--ink); color: var(--paper); }
+.chips input:focus-visible + span { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
+.preview-label { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.preview { margin: .5rem 0 1.25rem; padding: 1rem; background: var(--blush); font-size: .95rem; line-height: 1.5; white-space: pre-line; min-height: 5.5rem; }
+.ticket-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .6rem; }
+.ticket-actions .btn { justify-content: center; }
+.status { min-height: 1.4em; margin-top: .8rem; font-size: .88rem; color: var(--muted); }
+@media (max-width: 460px) { .row2, .ticket-actions { grid-template-columns: minmax(0, 1fr); } }
+
+.contact { display: grid; gap: 2rem; align-content: start; }
+.phone-big { font-size: clamp(3.4rem, 2rem + 6vw, 6.5rem); text-decoration: none; display: block; margin-top: .5rem; color: var(--blush); overflow-wrap: anywhere; }
+.phone-big:hover { color: var(--pink); }
+.phone-sub { margin-top: .6rem; color: rgba(251, 214, 230, .7); font-size: .95rem; }
+.info { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2rem; }
+.info div { padding: 1rem 0; border-top: 1px solid rgba(251, 214, 230, .2); }
+.info dt { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); margin-bottom: .35rem; }
+.info dd { margin: 0; }
+.info a { text-underline-offset: 3px; }
+.social { display: flex; flex-wrap: wrap; gap: .6rem; }
+.social .btn { min-height: 46px; gap: .6rem; padding: 0 1rem; font-size: .78rem; }
+@media (max-width: 960px) { .book-grid { grid-template-columns: minmax(0, 1fr); } .contact { order: -1; } }
+@media (max-width: 460px) { .info { grid-template-columns: minmax(0, 1fr); } }
+
+/* Recensioni */
+.reviews { background: var(--pink); color: var(--ink); }
+.reviews .sec-title .accent { color: var(--ink); }
+.reviews .sec-head > p { color: rgba(13, 10, 11, .75); }
+.rating { display: flex; align-items: baseline; gap: .9rem; }
+.rating-num { font-size: clamp(4rem, 3rem + 4vw, 7rem); line-height: .8; }
+.stars { letter-spacing: .12em; font-size: 1.15rem; }
+.rev-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.75rem, 1.5vw, 1.25rem); }
+.rev {
+  margin: 0; background: var(--paper); padding: clamp(1.4rem, 2.5vw, 2rem);
+  display: grid; grid-template-rows: auto 1fr auto; gap: 1.1rem; min-width: 0;
+}
+.rev:nth-child(2) { background: var(--ink); color: var(--paper); }
+.rev:nth-child(2) .rev-meta { color: rgba(255, 246, 249, .65); }
+.rev:nth-child(2) .stars { color: var(--pink); }
+.rev .stars { color: var(--pink-deep); font-size: 1rem; }
+.rev blockquote { margin: 0; font-family: var(--f-accent); font-style: italic; font-size: clamp(1.2rem, 1.05rem + .5vw, 1.45rem); line-height: 1.35; }
+.rev-meta { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: .85rem; color: var(--muted); }
+.rev-meta b { color: inherit; font-weight: 650; }
+.rev:nth-child(2) .rev-meta b { color: var(--paper); }
+.demo-tag { font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; border: 1px solid currentColor; padding: .15rem .45rem; opacity: .7; }
+.rev-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+.rev-actions .btn-line:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+@media (max-width: 900px) { .rev-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Dove siamo */
+.where-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: stretch; }
+.map {
+  position: relative; min-height: 420px; overflow: hidden; background: var(--ink); color: var(--paper);
+  background-image:
+    linear-gradient(rgba(255, 111, 174, .12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 111, 174, .12) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: grayscale(1) contrast(1.05); }
+.map-fallback { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 1.5rem; }
+.map-fallback svg { width: 54px; height: 54px; color: var(--pink); margin: 0 auto .9rem; }
+.map-fallback p { margin-bottom: 1.25rem; }
+.map-fallback .btn { color: var(--paper); }
+.map-pin {
+  position: absolute; left: 50%; top: 50%; translate: -50% -100%; pointer-events: none;
+  width: 44px; height: 44px; color: var(--pink-deep); filter: drop-shadow(0 4px 6px rgba(0,0,0,.35));
+}
+.where-info { display: grid; align-content: start; gap: 1.5rem; }
+.where-addr { font-size: clamp(2.4rem, 1.8rem + 2.5vw, 3.8rem); }
+.where-info dl { margin: 0; display: grid; gap: 0; }
+.where-info dl div { padding: 1rem 0; border-top: 1px solid var(--line); }
+.where-info dt { font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pink-deep); margin-bottom: .3rem; }
+.where-info dd { margin: 0; }
+.where-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+@media (max-width: 900px) { .where-grid { grid-template-columns: minmax(0, 1fr); } .map { min-height: 320px; } }
+
+/* Footer */
+.site-footer { background: var(--black-deep); color: var(--blush); overflow: hidden; }
+.footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; padding-block: 2rem 1rem; font-size: .9rem; color: rgba(251, 214, 230, .75); }
+.footer-top nav { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.footer-top a { text-decoration: none; }
+.footer-top a:hover { color: var(--pink); }
+.footer-word { font-size: clamp(5rem, 24vw, 22rem); line-height: .78; color: var(--pink); white-space: nowrap; margin-bottom: -.1em; user-select: none; }
+
+/* Barra chiamata mobile */
+.callbar { display: none; }
+@media (max-width: 820px) {
+  .callbar {
+    display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: .5rem;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+    padding: .55rem var(--gutter-r) calc(.55rem + env(safe-area-inset-bottom, 0px)) var(--gutter);
+    background: var(--black); color: var(--blush); border-top: 1px solid rgba(251, 214, 230, .18);
+    transform: translateY(110%); transition: transform .3s ease;
+  }
+  .callbar.show { transform: none; }
+  .callbar .btn { min-height: 46px; justify-content: center; }
+  .site-footer { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header" id="top">
+  <div class="wrap">
+    <a href="#top" class="logo display" aria-label="Too Chic, torna all'inizio">Too <b>Chic</b></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-label">Menu</span><i aria-hidden="true"></i></button>
+    <nav class="nav" id="nav" aria-label="Principale">
+      <a href="#servizi">Servizi</a>
+      <a href="#lavori">Lavori</a>
+      <a href="#salone">Il salone</a>
+      <a href="#recensioni">Recensioni</a>
+      <a href="#dove">Dove siamo</a>
+      <a href="#prenota" class="btn btn-pink">Prenota
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-inner">
+      <p class="hero-kicker tag"><span>Hairstyle</span><span>Borgo Maggiore · San Marino</span></p>
+      <h1 class="hero-word display" id="hero-title"><span>Too</span><span>Chic</span></h1>
+      <figure class="ph hero-photo"><img src="img/hero-colore.jpg" alt="Parrucchiera che applica il colore a una cliente" loading="eager" decoding="async"></figure>
+      <div class="hero-foot">
+        <p>Taglio, colore e piega <span class="accent">fatti su di te</span>, in Via del Bando 32. Si lavora su appuntamento, con il tempo di ascoltarti.</p>
+        <div class="hero-actions">
+          <a class="btn btn-pink" href="tel:+3780549902361">0549 902361
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </a>
+          <button class="btn btn-line" type="button" id="explore-btn" aria-expanded="false" aria-controls="explore">Scopri di più
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <nav class="explore" id="explore" aria-label="Sezioni del sito" hidden>
+            <a href="#servizi"><span>Servizi</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+            <a href="#lavori"><span>Lavori</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+            <a href="#salone"><span>Il salone</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+            <a href="#recensioni"><span>Recensioni</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+            <a href="#dove"><span>Dove siamo</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+            <a href="#prenota"><span>Prenota</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <div class="ribbon" aria-hidden="true">
+    <div class="ribbon-track">
+      <span>Taglio<i>✂</i>Colore<i>✂</i>Balayage<i>✂</i>Piega<i>✂</i>Raccolti<i>✂</i>Sposa<i>✂</i>Trattamenti<i>✂</i></span>
+      <span>Taglio<i>✂</i>Colore<i>✂</i>Balayage<i>✂</i>Piega<i>✂</i>Raccolti<i>✂</i>Sposa<i>✂</i>Trattamenti<i>✂</i></span>
+    </div>
+  </div>
+
+  <section class="section" id="servizi" aria-labelledby="servizi-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title display" id="servizi-title"><span class="accent">il listino</span>Servizi</h2>
+        <p>Ogni appuntamento parte da due parole davanti allo specchio: cosa vuoi, cosa ti sta bene, quanto tempo hai la mattina.</p>
+      </div>
+
+      <div class="svc">
+        <div class="svc-visual" aria-hidden="true">
+          <figure class="ph svc-ph"><img id="svc-img" src="img/servizio-piega.jpg" alt="" loading="lazy" decoding="async"></figure>
+          <div class="svc-caption"><span id="svc-cap">Taglio &amp; piega</span><span>Too Chic</span></div>
+        </div>
+
+        <ul class="svc-list">
+          <li class="svc-row is-active" data-label="Taglio &amp; piega" data-img="img/servizio-piega.jpg">
+            <h3 class="display">Taglio &amp; piega</h3>
+            <ul>
+              <li><b>Taglio donna</b><span>Studiato sul viso e su come porti i capelli ogni giorno.</span></li>
+              <li><b>Piega</b><span>Liscia, mossa o voluminosa: phon, piastra o ferro.</span></li>
+              <li><b>Taglio uomo</b><span>Classico o moderno, rifinito con cura.</span></li>
+            </ul>
+          </li>
+          <li class="svc-row" data-label="Colore" data-img="img/servizio-colore.jpg">
+            <h3 class="display">Colore</h3>
+            <ul>
+              <li><b>Colore e ritocco radice</b><span>Copertura dei bianchi, tonalità uniformi.</span></li>
+              <li><b>Schiariture e balayage</b><span>Luce naturale e sfumature morbide, a mano libera.</span></li>
+              <li><b>Tonalizzante e gloss</b><span>Per ravvivare il colore e dare lucentezza.</span></li>
+            </ul>
+          </li>
+          <li class="svc-row" data-label="Acconciature" data-img="img/servizio-acconciature.jpg">
+            <h3 class="display">Acconciature</h3>
+            <ul>
+              <li><b>Raccolti e semiraccolti</b><span>Per cerimonie, serate ed eventi.</span></li>
+              <li><b>Sposa</b><span>Prova acconciatura e styling per il giorno del sì.</span></li>
+            </ul>
+          </li>
+          <li class="svc-row" data-label="Trattamenti" data-img="img/servizio-trattamenti.jpg">
+            <h3 class="display">Trattamenti</h3>
+            <ul>
+              <li><b>Ristrutturanti</b><span>Per capelli secchi, sfibrati o trattati.</span></li>
+              <li><b>Cute</b><span>Per cute grassa, sensibile o con forfora.</span></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      <p class="svc-note"><span class="accent">Prezzi?</span> Dipendono da lunghezza e servizio: chiamaci e ti facciamo un preventivo.</p>
+    </div>
+  </section>
+
+  <!-- TODO: foto provvisorie da Pexels, da sostituire con i lavori veri del salone -->
+  <section class="section gallery-sec" id="lavori" aria-labelledby="lavori-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title display" id="lavori-title"><span class="accent">dalla poltrona</span>Lavori</h2>
+        <p>Scorri i lavori fatti in salone. Ti piace un look? Portaci la foto all'appuntamento.</p>
+      </div>
+      <div class="strip" id="strip" tabindex="0" aria-label="Galleria lavori, scorri in orizzontale">
+        <figure class="ph"><img src="img/lavoro-raccolto.jpg" alt="Raccolto con forcine" loading="lazy" decoding="async"><figcaption>Raccolto</figcaption></figure>
+        <figure class="ph"><img src="img/lavoro-onde.jpg" alt="Capelli lunghi con onde morbide" loading="lazy" decoding="async"><figcaption>Onde morbide</figcaption></figure>
+        <figure class="ph"><img src="img/lavoro-boccoli.jpg" alt="Boccoli fatti con il ferro" loading="lazy" decoding="async"><figcaption>Boccoli</figcaption></figure>
+        <figure class="ph"><img src="img/lavoro-piega-liscia.jpg" alt="Piega liscia con piastra" loading="lazy" decoding="async"><figcaption>Piega liscia</figcaption></figure>
+        <figure class="ph"><img src="img/lavoro-salone.jpg" alt="Postazioni del salone" loading="lazy" decoding="async"><figcaption>Il salone</figcaption></figure>
+        <figure class="ph"><img src="img/lavoro-brushing.jpg" alt="Brushing con spazzola tonda" loading="lazy" decoding="async"><figcaption>Brushing</figcaption></figure>
+        <figure class="ph"><img src="img/lavoro-lavaggio.jpg" alt="Lavaggio e trattamento al lavatesta" loading="lazy" decoding="async"><figcaption>Lavaggio e trattamento</figcaption></figure>
+        <figure class="ph"><img src="img/lavoro-phon.jpg" alt="Asciugatura con phon" loading="lazy" decoding="async"><figcaption>Piega con phon</figcaption></figure>
+      </div>
+      <div class="strip-ctrl">
+        <a class="btn btn-ink" href="#" data-todo="instagram">Altri lavori su Instagram
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </a>
+        <div class="arrows">
+          <button type="button" id="prev" aria-label="Foto precedenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
+          <button type="button" id="next" aria-label="Foto successive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="salone" aria-labelledby="salone-title">
+    <div class="wrap about-grid">
+      <div>
+        <h2 class="sec-title display" id="salone-title" style="margin-bottom:2rem"><span class="accent">a Borgo Maggiore</span>Il salone</h2>
+        <p class="about-quote">“Prima ti ascoltiamo, poi prendiamo le forbici.”</p>
+        <figure class="ph about-photo"><img src="img/salone-team.jpg" alt="Parrucchiera al lavoro in salone" loading="lazy" decoding="async"></figure>
+      </div>
+      <div class="about-copy">
+        <p>Too Chic è in Via del Bando, a Borgo Maggiore, ai piedi del Titano. Lavoriamo su appuntamento: niente attese, e ogni cliente ha il suo tempo.</p>
+        <p>Il risultato deve stare bene anche il giorno dopo, quando ti sistemi i capelli davanti allo specchio di casa. Per questo ti spieghiamo cosa facciamo e come mantenerlo.</p>
+        <ol class="steps" aria-label="Come funziona">
+          <li><div><b>Chiami o scrivi</b><span>Fissiamo giorno e ora che ti vanno bene.</span></div></li>
+          <li><div><b>Consulenza allo specchio</b><span>Guardiamo insieme capelli, viso e abitudini.</span></div></li>
+          <li><div><b>Il tuo servizio</b><span>Con i consigli per mantenerlo a casa.</span></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- TODO: recensioni di ESEMPIO per la bozza. Sostituire con recensioni reali (Google) prima della pubblicazione. -->
+  <section class="section reviews" id="recensioni" aria-labelledby="recensioni-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title display" id="recensioni-title"><span class="accent">dicono di noi</span>Recensioni</h2>
+        <div class="rating" aria-label="Valutazione su Google">
+          <span class="rating-num display">5,0</span>
+          <span><span class="stars">★★★★★</span><br><span class="tag">su Google · dato d'esempio</span></span>
+        </div>
+      </div>
+      <div class="rev-grid">
+          <figure class="rev">
+            <span class="stars" aria-label="5 stelle su 5">★★★★★</span>
+            <blockquote>“Finalmente qualcuno che ascolta cosa voglio. Il balayage è venuto naturale, proprio come lo avevo in mente.”</blockquote>
+            <figcaption class="rev-meta"><span><b>Giulia</b> · Balayage</span><span class="demo-tag">Esempio</span></figcaption>
+          </figure>
+          <figure class="rev">
+            <span class="stars" aria-label="5 stelle su 5">★★★★★</span>
+            <blockquote>“Prenotazione facile e nessuna attesa. Piega perfetta per il matrimonio di mia sorella, ha tenuto tutto il giorno.”</blockquote>
+            <figcaption class="rev-meta"><span><b>Martina</b> · Acconciatura cerimonia</span><span class="demo-tag">Esempio</span></figcaption>
+          </figure>
+          <figure class="rev">
+            <span class="stars" aria-label="5 stelle su 5">★★★★★</span>
+            <blockquote>“Ambiente curato e consigli onesti: mi hanno sconsigliato un colore che non mi sarebbe stato bene. Torno sempre volentieri.”</blockquote>
+            <figcaption class="rev-meta"><span><b>Elisa</b> · Taglio e colore</span><span class="demo-tag">Esempio</span></figcaption>
+          </figure>
+      </div>
+      <div class="rev-actions">
+        <a class="btn btn-ink" href="https://maps.app.goo.gl/CjsgRHdfVHviMozM8" target="_blank" rel="noopener">Leggi le recensioni su Google
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-line" href="https://maps.app.goo.gl/CjsgRHdfVHviMozM8" target="_blank" rel="noopener">Lascia una recensione</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section book" id="prenota" aria-labelledby="prenota-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title display" id="prenota-title"><span class="accent">ci vediamo in salone</span>Prenota</h2>
+        <p>Chiamaci oppure prepara qui la richiesta e inviala su WhatsApp: ti rispondiamo con giorno e ora.</p>
+      </div>
+
+      <div class="book-grid">
+        <form class="ticket" id="ticket" novalidate>
+          <div class="ticket-head">
+            <span class="display">Appuntamento</span>
+            <span class="tag">Too Chic · Borgo Maggiore</span>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="t-name">Nome</label>
+              <input id="t-name" name="name" type="text" autocomplete="given-name" placeholder="Il tuo nome">
+            </div>
+            <div class="field">
+              <label for="t-service">Servizio</label>
+              <select id="t-service" name="service">
+                <option>Taglio e piega</option>
+                <option>Solo piega</option>
+                <option>Colore</option>
+                <option>Balayage / schiariture</option>
+                <option>Acconciatura cerimonia</option>
+                <option>Sposa</option>
+                <option>Trattamento</option>
+                <option>Taglio uomo</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="t-date">Giorno preferito</label>
+            <input id="t-date" name="date" type="date">
+          </div>
+          <fieldset class="field">
+            <legend>Fascia oraria</legend>
+            <div class="chips">
+              <label><input type="radio" name="slot" id="slot-m" value="mattina" checked><span>Mattina</span></label>
+              <label><input type="radio" name="slot" id="slot-p" value="pomeriggio"><span>Pomeriggio</span></label>
+              <label><input type="radio" name="slot" id="slot-i" value="indifferente"><span>Indifferente</span></label>
+            </div>
+          </fieldset>
+          <p class="preview-label">Il tuo messaggio</p>
+          <p class="preview" id="preview" aria-live="polite"></p>
+          <div class="ticket-actions">
+            <a class="btn btn-ink" href="#" id="wa-send">WhatsApp
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+            </a>
+            <button class="btn" type="button" id="copy-msg">Copia testo</button>
+          </div>
+          <p class="status" id="ticket-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="contact">
+          <div>
+            <p class="tag" style="color:var(--pink)">Telefono</p>
+            <a class="phone-big display" href="tel:+3780549902361">0549 902361</a>
+            <p class="phone-sub">Dall'Italia: +378 0549 902361</p>
+          </div>
+          <dl class="info">
+            <div>
+              <dt>Indirizzo</dt>
+              <dd>Via del Bando 32<br>47893 Borgo Maggiore<br>Repubblica di San Marino</dd>
+            </div>
+            <div>
+              <dt>Orari</dt>
+              <dd>Su appuntamento.<br>Chiama per giorni e orari.</dd>
+            </div>
+            <div>
+              <dt>Come arrivare</dt>
+              <dd><a href="#dove">Vedi la mappa</a></dd>
+            </div>
+            <div>
+              <dt>Ragione sociale</dt>
+              <dd>Too Chic Srl</dd>
+            </div>
+          </dl>
+          <!-- TODO: inserire i link reali di Instagram, Facebook e WhatsApp -->
+          <div class="social">
+            <a class="btn btn-line" href="#" data-todo="instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>Instagram</a>
+            <a class="btn btn-line" href="#" data-todo="facebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 21v-7.5h2.6l.4-3H14V8.7c0-.9.3-1.5 1.6-1.5H17V4.5a19 19 0 0 0-2.2-.1C12.6 4.4 11 5.8 11 8.3v2.2H8.5v3H11V21"/></svg>Facebook</a>
+            <a class="btn btn-line" href="#" data-todo="whatsapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20l1.2-3.8A8.5 8.5 0 1 1 8 19z"/></svg>WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="dove" aria-labelledby="dove-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title display" id="dove-title"><span class="accent">vieni a trovarci</span>Dove siamo</h2>
+        <p>Siamo a Borgo Maggiore, in Via del Bando 32. Tocca la mappa per le indicazioni stradali.</p>
+      </div>
+      <div class="where-grid">
+        <div class="map">
+          <div class="map-fallback">
+            <div>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+              <p>Via del Bando 32 · Borgo Maggiore</p>
+              <a class="btn btn-line" href="https://maps.app.goo.gl/CjsgRHdfVHviMozM8" target="_blank" rel="noopener">Apri la mappa</a>
+            </div>
+          </div>
+          <!--MAP-IFRAME-->
+          <iframe title="Mappa: Too Chic, Via del Bando 32, Borgo Maggiore" src="https://www.google.com/maps?q=Via%20del%20Bando%2032%2C%2047893%20Borgo%20Maggiore%2C%20San%20Marino&amp;z=16&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <!--/MAP-IFRAME-->
+        </div>
+        <div class="where-info">
+          <p class="where-addr display">Via del Bando 32</p>
+          <dl>
+            <div><dt>Indirizzo</dt><dd>47893 Borgo Maggiore<br>Repubblica di San Marino</dd></div>
+            <div><dt>Telefono</dt><dd>0549 902361 · dall'Italia +378 0549 902361</dd></div>
+            <div><dt>Orari</dt><dd>Su appuntamento. Chiama per giorni e orari.</dd></div>
+          </dl>
+          <div class="where-actions">
+            <a class="btn btn-ink" href="https://maps.app.goo.gl/CjsgRHdfVHviMozM8" target="_blank" rel="noopener">Indicazioni stradali
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="btn" href="tel:+3780549902361">Chiama</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <span>© <span id="year">2026</span> Too Chic Srl · Via del Bando 32, 47893 Borgo Maggiore (RSM) · Tel. 0549 902361</span>
+      <span>Foto provvisorie: Pexels</span>
+      <nav aria-label="Social">
+        <a href="#" data-todo="instagram">Instagram</a>
+        <a href="#" data-todo="facebook">Facebook</a>
+        <a href="#" data-todo="whatsapp">WhatsApp</a>
+      </nav>
+    </div>
+    <div class="footer-word display" aria-hidden="true">Too Chic</div>
+  </div>
+</footer>
+
+<div class="callbar" id="callbar" aria-hidden="true">
+  <a class="btn btn-pink" href="tel:+3780549902361" tabindex="-1">Chiama</a>
+  <a class="btn btn-line" href="#prenota" tabindex="-1">Prenota</a>
+</div>
+
+<script>
+(function () {
+  // TODO: numero WhatsApp del salone in formato internazionale, es. '378XXXXXXXXXX'
+  var WA_NUMBER = '';
+
+  /* Menu mobile */
+  var header = document.querySelector('.site-header');
+  var toggle = document.querySelector('.menu-toggle');
+  var nav = document.getElementById('nav');
+  var label = toggle ? toggle.querySelector('.menu-label') : null;
+  function setMenu(open) {
+    header.classList.toggle('menu-open', open);
+    if (!toggle) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (label) label.textContent = open ? 'Chiudi' : 'Menu';
+  }
+  if (toggle) {
+    // touchend + click: alcuni visualizzatori su telefono non inoltrano il click
+    var lastTouch = 0;
+    toggle.addEventListener('touchend', function (e) {
+      e.preventDefault(); lastTouch = Date.now();
+      setMenu(!header.classList.contains('menu-open'));
+    });
+    toggle.addEventListener('click', function () {
+      if (Date.now() - lastTouch < 600) return;
+      setMenu(!header.classList.contains('menu-open'));
+    });
+  }
+  nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('click', function (e) {
+    if (header.classList.contains('menu-open') && !e.target.closest('.site-header')) setMenu(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+  window.addEventListener('resize', function () { if (window.innerWidth > 1000) setMenu(false); });
+
+  /* Ricaricando, la pagina riparte sempre dall'alto */
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (err) {}
+  try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+  window.scrollTo(0, 0);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) window.scrollTo(0, 0); });
+
+  /* Link interni: salto nativo (funziona ovunque), poi tolgo #sezione dall'indirizzo */
+  window.addEventListener('hashchange', function () {
+    setTimeout(function () {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+    }, 50);
+  });
+
+  /* Pulsante "Scopri il salone": apre e chiude la lista delle sezioni */
+  var exploreBtn = document.getElementById('explore-btn');
+  var explore = document.getElementById('explore');
+  exploreBtn.addEventListener('click', function () {
+    var open = explore.hidden;
+    explore.hidden = !open;
+    exploreBtn.setAttribute('aria-expanded', String(open));
+  });
+  explore.addEventListener('click', function (e) {
+    if (e.target.closest('a')) { explore.hidden = true; exploreBtn.setAttribute('aria-expanded', 'false'); }
+  });
+
+  /* Listino: la foto a sinistra segue il servizio sotto il mouse */
+  var rows = document.querySelectorAll('.svc-row');
+  var svcImg = document.getElementById('svc-img');
+  var cap = document.getElementById('svc-cap');
+  // precarica le foto del listino per uno scambio senza scatti
+  rows.forEach(function (r) { var i = new Image(); i.src = r.dataset.img; });
+  rows.forEach(function (row) {
+    function activate() {
+      rows.forEach(function (r) { r.classList.toggle('is-active', r === row); });
+      svcImg.src = row.dataset.img;
+      cap.textContent = row.dataset.label;
+    }
+    row.addEventListener('mouseenter', activate);
+    row.addEventListener('focusin', activate);
+  });
+
+  /* Galleria */
+  var strip = document.getElementById('strip');
+  function step() { var f = strip.querySelector('.ph'); return f ? f.getBoundingClientRect().width + 16 : 300; }
+  document.getElementById('prev').addEventListener('click', function () { strip.scrollBy({ left: -step(), behavior: 'smooth' }); });
+  document.getElementById('next').addEventListener('click', function () { strip.scrollBy({ left: step(), behavior: 'smooth' }); });
+
+  /* Biglietto appuntamento */
+  var form = document.getElementById('ticket');
+  var preview = document.getElementById('preview');
+  var wa = document.getElementById('wa-send');
+  var status = document.getElementById('ticket-status');
+  function message() {
+    var name = form.elements.name.value.trim();
+    var service = form.elements.service.value;
+    var slot = form.querySelector('input[name="slot"]:checked').value;
+    var d = form.elements.date.value;
+    var when = 'quando avete posto';
+    if (d) {
+      var dt = new Date(d + 'T12:00:00');
+      when = dt.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+    var slotTxt = slot === 'indifferente' ? 'a qualsiasi ora' : 'di ' + slot;
+    return 'Ciao Too Chic! ' + (name ? 'Sono ' + name + '. ' : '') +
+      'Vorrei prenotare: ' + service.toLowerCase() + '.\nGiorno: ' + when + ', ' + slotTxt + '.\nGrazie!';
+  }
+  function render() {
+    var m = message();
+    preview.textContent = m;
+    wa.href = WA_NUMBER ? 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(m) : '#';
+  }
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  render();
+
+  function copy(text, ok) {
+    var fail = function () { status.textContent = 'Copia non riuscita: seleziona il testo e copialo a mano.'; };
+    try { navigator.clipboard.writeText(text).then(function () { status.textContent = ok; }, fail); }
+    catch (err) { fail(); }
+  }
+  document.getElementById('copy-msg').addEventListener('click', function () {
+    copy(message(), 'Testo copiato. Incollalo in chat o leggilo al telefono.');
+  });
+  wa.addEventListener('click', function (e) {
+    if (!WA_NUMBER) {
+      e.preventDefault();
+      copy(message(), 'WhatsApp in arrivo: intanto abbiamo copiato il testo. Puoi chiamarci allo 0549 902361.');
+    } else {
+      wa.target = '_blank'; wa.rel = 'noopener';
+    }
+  });
+
+  /* Link social ancora da collegare (bozza) */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-todo]');
+    if (a && a.getAttribute('href') === '#') e.preventDefault();
+  });
+
+  /* Barra chiamata mobile */
+  var callbar = document.getElementById('callbar');
+  var hero = document.querySelector('.hero');
+  var book = document.getElementById('prenota');
+  if ('IntersectionObserver' in window) {
+    var h = true, b = false;
+    var upd = function () { callbar.classList.toggle('show', !h && !b); };
+    new IntersectionObserver(function (en) { h = en[0].isIntersecting; upd(); }).observe(hero);
+    new IntersectionObserver(function (en) { b = en[0].isIntersecting; upd(); }).observe(book);
+  }
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>

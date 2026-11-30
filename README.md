@@ -12,7 +12,7 @@ Tutti i miei progetti in un unico posto.
 
 | Progetto | Cartella | Link |
 |---|---|---|
-| _(ancora nessuno)_ | | |
+| Too Chic Hairstyle (bozza) – sito parrucchiere | `siti/too-chic/` | [apri](https://andreaforcellini01-dotcom.github.io/progetti/siti/too-chic/) |
 
 I siti sono pubblicati con GitHub Pages su
 https://andreaforcellini01-dotcom.github.io/progetti/
