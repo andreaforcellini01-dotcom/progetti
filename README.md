@@ -12,6 +12,7 @@ Tutti i miei progetti in un unico posto.
 
 | Progetto | Cartella | Link |
 |---|---|---|
+| Piedi a Piè (bozza) – e-commerce scarpe e moda donna | `siti/piedi-a-pie/` | [apri](https://andreaforcellini01-dotcom.github.io/progetti/siti/piedi-a-pie/) |
 | Too Chic Hairstyle (bozza) – sito parrucchiere | `siti/too-chic/` | [apri](https://andreaforcellini01-dotcom.github.io/progetti/siti/too-chic/) |
 
 I siti sono pubblicati con GitHub Pages su

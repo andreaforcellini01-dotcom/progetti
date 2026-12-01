@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Piedi a Piè – Scarpe e moda donna a Dogana, San Marino</title>
+<!-- BOZZA: togliere questa riga quando il sito va online definitivamente -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Piedi a Piè, boutique di scarpe e abbigliamento donna in Via III Settembre 218 a Dogana, Repubblica di San Marino. Acquista online o vieni a trovarci. Tel. 0549 909092.">
+<meta name="theme-color" content="#f7f3ee">
+<meta property="og:title" content="Piedi a Piè – Scarpe e moda donna, Dogana (RSM)">
+<meta property="og:description" content="Scarpe, abbigliamento e accessori donna. Shop online e boutique in Via III Settembre 218, Dogana.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ShoeStore",
+  "name": "Piedi a Piè",
+  "legalName": "Piedi a Piè S.r.l.",
+  "telephone": "+378 0549 909092",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Via III Settembre 218",
+    "postalCode": "47891",
+    "addressLocality": "Dogana",
+    "addressCountry": "SM"
+  },
+  "openingHoursSpecification": [{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+    "opens": "09:30", "closes": "12:30"
+  },{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+    "opens": "15:30", "closes": "19:30"
+  }]
+}
+</script>
+<style>
+/* Concept: boutique editoriale. Avorio caldo, inchiostro, accento cipria/terracotta.
+   Serif alto per i titoli, sans leggero per testi e interfaccia. */
+:root{
+  --ivory:#f7f3ee;
+  --paper:#fffdfa;
+  --sand:#ece4da;
+  --ink:#1c1917;
+  --ink-soft:#57514b;
+  --muted:#8a8279;
+  --line:#e2d9ce;
+  --accent:#9c5b45;      /* terracotta polvere */
+  --accent-soft:#f1e3db;
+  --ok:#3f6b4f;
+
+  --f-display:"Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --f-body:"Jost", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --gl:max(20px, env(safe-area-inset-left,0px));
+  --gr:max(20px, env(safe-area-inset-right,0px));
+  --wrap:82rem;
+  --header-h:68px;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 12px);-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--f-body);font-weight:400;font-size:16px;line-height:1.6}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding-left:var(--gl);padding-right:var(--gr)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.eyebrow{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);font-weight:500;margin:0 0 .9rem}
+h1,h2,h3{font-family:var(--f-display);font-weight:500;line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(2.2rem,4.6vw,3.6rem)}
+.lead{color:var(--ink-soft);font-size:1.06rem;max-width:36rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:50px;padding:0 1.8rem;border:1px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;transition:background .25s,color .25s,border-color .25s}
+.btn:hover{background:var(--accent);border-color:var(--accent)}
+.btn--ghost{background:transparent;color:var(--ink)}
+.btn--ghost:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn--light{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.btn--light:hover{background:transparent;color:var(--paper);border-color:var(--paper)}
+.btn--block{width:100%}
+.btn[disabled]{opacity:.4;pointer-events:none}
+
+/* ---------- Barra annunci ---------- */
+.announce{background:var(--ink);color:var(--sand);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:.55rem var(--gr) .55rem var(--gl)}
+.announce span+span::before{content:"·";margin:0 .8rem;color:var(--muted)}
+@media (max-width:640px){.announce span+span{display:none}}
+
+/* ---------- Header ---------- */
+.header{position:sticky;top:0;z-index:40;background:rgba(247,243,238,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.header .wrap{height:var(--header-h);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem}
+.logo{font-family:var(--f-display);font-size:1.75rem;font-weight:500;text-decoration:none;letter-spacing:.01em;white-space:nowrap;justify-self:center}
+.logo em{font-style:italic;color:var(--accent)}
+.nav{display:flex;gap:1.6rem}
+.nav a{text-decoration:none;font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);padding:.4rem 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.nav a:hover{color:var(--ink);border-color:var(--ink)}
+.tools{display:flex;justify-content:flex-end;align-items:center;gap:.4rem}
+.icon-btn{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;border:0;background:none;border-radius:50%;text-decoration:none}
+.icon-btn:hover{background:var(--sand)}
+.icon-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.4}
+.badge{position:absolute;top:5px;right:3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--accent);color:#fff;font-size:.66rem;font-weight:500;display:grid;place-items:center;line-height:1}
+.badge[hidden]{display:none}
+.menu-btn{display:none}
+@media (max-width:960px){
+  .header .wrap{grid-template-columns:auto 1fr auto}
+  .logo{justify-self:start;font-size:1.5rem}
+  .nav{display:none}
+  .menu-btn{display:inline-grid}
+}
+.mobile-nav{position:fixed;inset:0;z-index:60;background:var(--ivory);padding:calc(var(--header-h) + 10px) var(--gr) 2rem var(--gl);display:flex;flex-direction:column;gap:.2rem;transform:translateX(-100%);transition:transform .35s ease;visibility:hidden}
+.mobile-nav.open{transform:none;visibility:visible}
+.mobile-nav a{font-family:var(--f-display);font-size:2rem;text-decoration:none;padding:.4rem 0;border-bottom:1px solid var(--line)}
+.mobile-nav .close{position:absolute;top:12px;right:var(--gr)}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;min-height:min(86vh,760px);display:grid;align-items:end;color:var(--paper);overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,25,23,.62) 0%,rgba(28,25,23,.25) 55%,rgba(28,25,23,0) 80%),linear-gradient(180deg,rgba(28,25,23,0) 40%,rgba(28,25,23,.45) 100%)}
+.hero .wrap{position:relative;z-index:1;width:100%;padding-top:5rem;padding-bottom:clamp(2.5rem,7vw,5.5rem)}
+.hero .eyebrow{color:var(--sand)}
+.hero h1{font-size:clamp(3rem,8vw,6.6rem);max-width:12ch;font-weight:400}
+.hero h1 em{font-style:italic}
+.hero p{max-width:32rem;color:#efe8e0;font-size:1.08rem;margin:1.2rem 0 2rem}
+.hero .ctas{display:flex;gap:.8rem;flex-wrap:wrap}
+
+/* ---------- Categorie ---------- */
+.section{padding:clamp(4rem,9vw,7.5rem) 0}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:2rem;margin-bottom:2.6rem;flex-wrap:wrap}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,24px)}
+.cat{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;text-decoration:none;color:var(--paper);background:var(--sand)}
+.cat img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.cat:hover img{transform:scale(1.05)}
+.cat::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(28,25,23,.55))}
+.cat span{position:absolute;left:1.4rem;right:1.4rem;bottom:1.3rem;z-index:1;display:flex;justify-content:space-between;align-items:end}
+.cat strong{font-family:var(--f-display);font-weight:500;font-size:clamp(1.6rem,3vw,2.4rem)}
+.cat small{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase}
+@media (max-width:760px){.cat small{display:none}.cats .cat:not(:first-child) strong{font-size:1.35rem}.cat span{left:1rem;right:1rem}.cats{grid-template-columns:1fr 1fr}.cats .cat:first-child{grid-column:1/-1;aspect-ratio:4/3}}
+
+/* ---------- Shop ---------- */
+.shop{background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:2rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;padding:.55rem 1.1rem;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;border-radius:999px;transition:all .2s;min-height:40px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sort{display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--muted)}
+.sort select{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);padding:.55rem 2rem .55rem .8rem;border-radius:0;min-height:40px;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+.count{font-size:.8rem;color:var(--muted);margin:0 0 1.2rem}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2.6rem clamp(12px,2vw,24px)}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,1fr);gap:2rem 12px}}
+.card{position:relative;display:flex;flex-direction:column}
+.card .ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--sand);border:0;padding:0;width:100%}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph img{transform:scale(1.04)}
+.tag{position:absolute;top:.8rem;left:.8rem;background:var(--paper);color:var(--ink);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;padding:.3rem .6rem;font-weight:500}
+.tag--sale{background:var(--accent);color:#fff}
+.fav{position:absolute;top:.5rem;right:.5rem;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,253,250,.88);display:grid;place-items:center}
+.fav svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.5}
+.fav[aria-pressed="true"] svg{fill:var(--accent);stroke:var(--accent)}
+.quick{position:absolute;left:.7rem;right:.7rem;bottom:.7rem;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;min-height:44px;font-size:.7rem;padding:0 1rem}
+.card:hover .quick,.card:focus-within .quick{opacity:1;transform:none}
+@media (hover:none){.quick{display:none}}
+.card .meta{padding-top:.9rem;display:flex;flex-direction:column;gap:.15rem}
+.card .brand{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.card h3{font-size:1.3rem;font-weight:500;line-height:1.15}
+.card h3 button{all:unset;cursor:pointer}
+.card h3 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.price{font-size:.95rem;display:flex;gap:.6rem;align-items:baseline}
+.price s{color:var(--muted);font-size:.85rem}
+.price .now{color:var(--accent)}
+.swatches{display:flex;gap:5px;margin-top:.35rem}
+.swatches i{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:3rem 0}
+
+/* ---------- Chi siamo ---------- */
+.about{display:grid;grid-template-columns:5fr 6fr;gap:clamp(2rem,6vw,6rem);align-items:center}
+.about .pic{position:relative}
+.about .pic img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.about .pic figcaption{position:absolute;right:-1.2rem;bottom:2rem;background:var(--paper);padding:1.1rem 1.3rem;font-family:var(--f-display);font-size:1.25rem;font-style:italic;max-width:15rem;line-height:1.25;box-shadow:0 10px 30px rgba(28,25,23,.08)}
+.about h2 em{font-style:italic;color:var(--accent)}
+.about p{color:var(--ink-soft)}
+.values{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem 2rem;margin-top:2.4rem;padding-top:2rem;border-top:1px solid var(--line)}
+.values h3{font-size:1.3rem;margin-bottom:.3rem}
+.values p{margin:0;font-size:.92rem}
+@media (max-width:860px){.about{grid-template-columns:1fr}.about .pic figcaption{right:1rem}}
+@media (max-width:480px){.values{grid-template-columns:1fr}}
+
+/* ---------- Servizi ---------- */
+.perks{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--paper)}
+.perk{padding:2rem 1.5rem;text-align:center;border-right:1px solid var(--line)}
+.perk:last-child{border-right:0}
+.perk svg{width:28px;height:28px;stroke:var(--accent);fill:none;stroke-width:1.3;margin:0 auto .8rem}
+.perk strong{display:block;font-family:var(--f-display);font-size:1.25rem;font-weight:500}
+.perk span{font-size:.86rem;color:var(--muted)}
+@media (max-width:860px){.perks{grid-template-columns:1fr 1fr}.perk:nth-child(2){border-right:0}.perk:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+/* ---------- FAQ ---------- */
+.faq{display:grid;grid-template-columns:4fr 7fr;gap:clamp(2rem,6vw,6rem)}
+@media (max-width:860px){.faq{grid-template-columns:1fr}}
+details{border-bottom:1px solid var(--line)}
+details:first-of-type{border-top:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:1.3rem 2.5rem 1.3rem 0;position:relative;font-family:var(--f-display);font-size:1.35rem;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:.3rem;top:50%;transform:translateY(-50%);font-family:var(--f-body);font-weight:300;font-size:1.5rem;transition:transform .25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details p{margin:0 0 1.4rem;color:var(--ink-soft);max-width:44rem}
+
+/* ---------- Visita ---------- */
+.visit{background:var(--sand)}
+.visit-grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(2rem,5vw,4rem);align-items:stretch}
+@media (max-width:860px){.visit-grid{grid-template-columns:1fr}}
+.contact-list{list-style:none;margin:2rem 0;padding:0;display:grid;gap:1.1rem}
+.contact-list li{display:grid;grid-template-columns:24px 1fr;gap:1rem;align-items:start}
+.contact-list svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.4;margin-top:3px}
+.contact-list small{display:block;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.contact-list a{text-decoration:none;border-bottom:1px solid var(--line)}
+.contact-list a:hover{border-color:var(--ink)}
+.hours{width:100%;border-collapse:collapse;font-size:.94rem}
+.hours th{font-weight:400;text-align:left;padding:.55rem 0;border-bottom:1px solid rgba(28,25,23,.1)}
+.hours td{text-align:right;padding:.55rem 0;border-bottom:1px solid rgba(28,25,23,.1);color:var(--ink-soft)}
+.hours tr.today th,.hours tr.today td{color:var(--ink);font-weight:500}
+.hours tr.today th::after{content:"oggi";margin-left:.6rem;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:.15rem .45rem;vertical-align:2px}
+.status{display:inline-flex;align-items:center;gap:.5rem;font-size:.82rem;margin-bottom:.8rem}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.status.open i{background:var(--ok)}
+.map{position:relative;min-height:380px;background:var(--paper);border:1px solid rgba(28,25,23,.08)}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.85) contrast(1.05)}
+
+/* ---------- Newsletter ---------- */
+.news{text-align:center}
+.news h2{font-size:clamp(2rem,4vw,3rem)}
+.news form{display:flex;max-width:30rem;margin:2rem auto 0;border-bottom:1px solid var(--ink)}
+.news input{flex:1;min-width:0;border:0;background:transparent;font:inherit;padding:.9rem 0;outline:none}
+.news button{border:0;background:none;font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;padding:0 .2rem;min-height:48px}
+.news .msg{min-height:1.5rem;font-size:.88rem;color:var(--ok);margin-top:.8rem}
+
+/* ---------- Footer ---------- */
+footer{background:var(--ink);color:#cfc6bc;padding:4rem 0 calc(2rem + env(safe-area-inset-bottom,0px));font-size:.9rem}
+.foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem}
+@media (max-width:860px){.foot{grid-template-columns:1fr 1fr}}
+footer .logo{color:var(--paper);justify-self:start;display:inline-block;margin-bottom:.8rem}
+footer h4{color:var(--paper);font-weight:500;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;margin:0 0 1rem}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+footer a{text-decoration:none}
+footer a:hover{color:var(--paper)}
+.legal{margin-top:3rem;padding-top:1.5rem;border-top:1px solid #3a3531;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.78rem;color:#8f877e}
+.pay{display:flex;gap:.4rem;flex-wrap:wrap}
+.pay span{border:1px solid #3a3531;padding:.2rem .5rem;font-size:.68rem;letter-spacing:.08em}
+
+/* ---------- Pannelli (carrello, prodotto, checkout) ---------- */
+.scrim{position:fixed;inset:0;z-index:70;background:rgba(28,25,23,.4);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.scrim.show{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:80;width:min(440px,100%);background:var(--paper);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.7,.2,1);visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:1rem var(--gr) 1rem 1.5rem;border-bottom:1px solid var(--line)}
+.drawer header h2{font-size:1.7rem}
+.drawer .body{flex:1;overflow:auto;padding:1rem 1.5rem}
+.drawer footer{background:var(--paper);color:var(--ink);padding:1.2rem 1.5rem calc(1.2rem + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);font-size:.95rem}
+.ship-bar{font-size:.82rem;color:var(--ink-soft);margin-bottom:1rem}
+.ship-bar .track{height:3px;background:var(--line);margin-top:.5rem}
+.ship-bar .fill{height:100%;background:var(--accent);transition:width .4s}
+.line{display:grid;grid-template-columns:80px 1fr auto;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.line img{width:80px;height:100px;object-fit:cover;background:var(--sand)}
+.line h3{font-size:1.15rem}
+.line .opt{font-size:.8rem;color:var(--muted)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);margin-top:.5rem}
+.qty button{width:34px;height:34px;border:0;background:none;font-size:1rem}
+.qty span{min-width:24px;text-align:center;font-size:.9rem}
+.line .right{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between}
+.link{border:0;background:none;padding:0;font-size:.76rem;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.row{display:flex;justify-content:space-between;margin:.3rem 0}
+.row.total{font-size:1.1rem;font-weight:500;margin:.8rem 0 1rem}
+.cart-empty{text-align:center;padding:3rem 0;color:var(--muted)}
+.cart-empty p{font-family:var(--f-display);font-size:1.6rem;color:var(--ink);margin:0 0 .5rem}
+
+.modal{position:fixed;z-index:90;inset:0;display:grid;place-items:center;padding:20px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modal.open{opacity:1;visibility:visible}
+.modal .box{pointer-events:auto;position:relative;background:var(--paper);width:min(980px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;transform:translateY(12px);transition:transform .35s}
+.modal.open .box{transform:none}
+.modal .box>img{width:100%;height:100%;min-height:420px;object-fit:cover;background:var(--sand)}
+.modal .info{padding:2.4rem 2.2rem}
+.modal .close{position:absolute;top:.6rem;right:.6rem;background:rgba(255,253,250,.9)}
+.modal h2{font-size:2.3rem;margin:.2rem 0 .6rem}
+.modal .price{font-size:1.15rem;margin-bottom:1.2rem}
+.modal .desc{color:var(--ink-soft);font-size:.95rem}
+.opt-label{display:flex;justify-content:space-between;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;margin:1.4rem 0 .6rem}
+.opt-label span{color:var(--muted);letter-spacing:.04em;text-transform:none;font-size:.82rem}
+.sizes{display:flex;flex-wrap:wrap;gap:.4rem}
+.sizes button{min-width:48px;height:44px;border:1px solid var(--line);background:transparent;font-size:.88rem;padding:0 .7rem}
+.sizes button:hover{border-color:var(--ink)}
+.sizes button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sizes button[disabled]{color:var(--muted);text-decoration:line-through;pointer-events:none;opacity:.6}
+.colors{display:flex;gap:.5rem}
+.colors button{width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.15);outline-offset:3px}
+.colors button[aria-pressed="true"]{outline:1px solid var(--ink)}
+.err{color:var(--accent);font-size:.84rem;min-height:1.3rem;margin:.6rem 0 0}
+.modal .add{margin-top:.6rem}
+.small-print{font-size:.8rem;color:var(--muted);margin-top:1.2rem;display:grid;gap:.3rem}
+@media (max-width:760px){
+  .modal{padding:0;align-items:end}
+  .modal .box{grid-template-columns:1fr;max-height:92vh;max-height:92dvh}
+  .modal .box>img{min-height:0;aspect-ratio:4/3;height:auto}
+  .modal .info{padding:1.6rem 1.3rem calc(1.6rem + env(safe-area-inset-bottom,0px))}
+}
+
+/* Checkout */
+.checkout .box{grid-template-columns:1fr;width:min(620px,100%)}
+.checkout .info{padding:2.2rem}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form .full{grid-column:1/-1}
+.form label{display:grid;gap:.35rem;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.form input,.form textarea{font:inherit;font-size:16px;letter-spacing:0;text-transform:none;color:var(--ink);border:1px solid var(--line);background:var(--ivory);padding:.75rem .85rem;border-radius:0}
+.form input:focus,.form textarea:focus{outline:none;border-color:var(--ink)}
+.radio-group{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.radio{position:relative;border:1px solid var(--line);padding:.9rem 1rem;cursor:pointer;display:block}
+.radio input{position:absolute;opacity:0}
+.radio strong{display:block;font-weight:500;font-size:.95rem;letter-spacing:0;text-transform:none;color:var(--ink)}
+.radio span{font-size:.8rem;letter-spacing:0;text-transform:none;color:var(--muted)}
+.radio:has(input:checked){border-color:var(--ink);background:var(--ivory)}
+.radio:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.ship-fields[hidden]{display:none}
+@media (max-width:540px){.form{grid-template-columns:1fr}.radio-group{grid-template-columns:1fr}}
+.summary{background:var(--ivory);padding:1rem 1.2rem;margin:1.4rem 0;font-size:.92rem}
+.done{text-align:center;padding:1rem 0}
+.done h2{font-size:2.4rem}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:100;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:.85rem 1.3rem;font-size:.88rem;opacity:0;visibility:hidden;transition:all .3s;display:flex;gap:1rem;align-items:center;max-width:calc(100% - 40px)}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast button{border:0;background:none;color:var(--sand);text-decoration:underline;font-size:.82rem;padding:0}
+body.lock{overflow:hidden}
+</style>
+</head>
+<body>
+
+<div class="announce" role="note">
+  <span>Spedizione gratuita da 120 €</span><span>Ritiro gratuito in negozio a Dogana</span><span>Reso facile entro 14 giorni</span>
+</div>
+
+<header class="header">
+  <div class="wrap">
+    <nav class="nav" aria-label="Principale">
+      <a href="#shop" data-filter="scarpe">Scarpe</a>
+      <a href="#shop" data-filter="abbigliamento">Abbigliamento</a>
+      <a href="#shop" data-filter="accessori">Accessori</a>
+      <a href="#chi-siamo">Chi siamo</a>
+    </nav>
+    <button class="icon-btn menu-btn" id="menuOpen" aria-label="Apri menu" aria-expanded="false" aria-controls="mobileNav">
+      <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    </button>
+    <a class="logo" href="#top" aria-label="Piedi a Piè – torna all'inizio">Piedi <em>a</em> Piè</a>
+    <div class="tools">
+      <a class="icon-btn" href="#visita" aria-label="Dove siamo">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      </a>
+      <button class="icon-btn" id="favBtn" aria-label="Preferiti">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>
+        <span class="badge" id="favCount" hidden>0</span>
+      </button>
+      <button class="icon-btn" id="cartBtn" aria-label="Carrello" aria-controls="cart">
+        <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="badge" id="cartCount" hidden>0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="mobile-nav" id="mobileNav" aria-label="Menu mobile">
+  <button class="icon-btn close" id="menuClose" aria-label="Chiudi menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <a href="#shop" data-filter="tutti">Shop</a>
+  <a href="#shop" data-filter="scarpe">Scarpe</a>
+  <a href="#shop" data-filter="abbigliamento">Abbigliamento</a>
+  <a href="#shop" data-filter="accessori">Accessori</a>
+  <a href="#chi-siamo">Chi siamo</a>
+  <a href="#info">Spedizioni e resi</a>
+  <a href="#visita">Orari e contatti</a>
+</nav>
+
+<main id="top">
+
+<section class="hero" aria-labelledby="hero-title">
+  <img src="img/hero-boutique.jpg" alt="Interno di una boutique con abiti appesi e piante" fetchpriority="high">
+  <div class="wrap">
+    <p class="eyebrow">Boutique donna · Dogana, San Marino</p>
+    <h1 id="hero-title">Il passo giusto, <em>ogni giorno.</em></h1>
+    <p>Scarpe, abiti e accessori scelti uno per uno. Acquista online con consegna a casa, oppure prenota e ritira in negozio.</p>
+    <div class="ctas">
+      <a class="btn btn--light" href="#shop" data-filter="scarpe">Scopri le scarpe</a>
+      <a class="btn btn--ghost" style="color:var(--paper);border-color:var(--paper)" href="#shop" data-filter="abbigliamento">Abbigliamento</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="cats-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Collezione</p>
+        <h2 id="cats-title">Cosa cerchi oggi?</h2>
+      </div>
+      <a class="btn btn--ghost" href="#shop" data-filter="tutti">Vedi tutto</a>
+    </div>
+    <div class="cats">
+      <a class="cat" href="#shop" data-filter="scarpe"><img src="img/decollete-rosse.jpg" alt="Décolleté rosse con tacco a spillo" loading="lazy"><span><strong>Scarpe</strong><small>Scopri →</small></span></a>
+      <a class="cat" href="#shop" data-filter="abbigliamento"><img src="img/blazer-cammello.jpg" alt="Donna con blazer color cammello" loading="lazy"><span><strong>Abbigliamento</strong><small>Scopri →</small></span></a>
+      <a class="cat" href="#shop" data-filter="accessori"><img src="img/pochette.jpg" alt="Pochette in rafia con decorazioni floreali" loading="lazy" style="object-position:30% center"><span><strong>Accessori</strong><small>Scopri →</small></span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section shop" id="shop" aria-labelledby="shop-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Shop online</p>
+        <h2 id="shop-title">Nuovi arrivi</h2>
+      </div>
+      <p class="lead" style="margin:0">Taglie limitate: molti modelli sono pezzi unici o quasi. Se non trovi il tuo numero, scrivici.</p>
+    </div>
+    <div class="toolbar">
+      <div class="chips" role="group" aria-label="Filtra per categoria">
+        <button class="chip" data-cat="tutti" aria-pressed="true">Tutti</button>
+        <button class="chip" data-cat="scarpe" aria-pressed="false">Scarpe</button>
+        <button class="chip" data-cat="abbigliamento" aria-pressed="false">Abbigliamento</button>
+        <button class="chip" data-cat="accessori" aria-pressed="false">Accessori</button>
+        <button class="chip" data-cat="saldi" aria-pressed="false">Promo</button>
+      </div>
+      <label class="sort">Ordina
+        <select id="sort">
+          <option value="new">Novità</option>
+          <option value="asc">Prezzo crescente</option>
+          <option value="desc">Prezzo decrescente</option>
+        </select>
+      </label>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<div class="perks" aria-label="Servizi">
+  <div class="perk"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg><strong>Spedizione</strong><span>Gratuita da 120 €</span></div>
+  <div class="perk"><svg viewBox="0 0 24 24"><path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-6h4v6"/></svg><strong>Ritiro in negozio</strong><span>Gratuito, a Dogana</span></div>
+  <div class="perk"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg><strong>Reso facile</strong><span>Entro 14 giorni</span></div>
+  <div class="perk"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M3 10h18"/></svg><strong>Pagamenti sicuri</strong><span>Carte, PayPal, bonifico</span></div>
+</div>
+
+<section class="section" id="chi-siamo" aria-labelledby="about-title">
+  <div class="wrap about">
+    <figure class="pic" style="margin:0">
+      <img src="img/negozio.jpg" alt="Cliente che sceglie tra i capi appesi in boutique" loading="lazy">
+      <figcaption>«Una boutique dove ci si prova le scarpe con calma.»</figcaption>
+    </figure>
+    <div>
+      <p class="eyebrow">Chi siamo</p>
+      <h2 id="about-title">Piedi a Piè, <em>passo dopo passo.</em></h2>
+      <p class="lead" style="margin-top:1.4rem">Siamo una boutique di calzature e moda donna a Dogana, all'ingresso della Repubblica di San Marino, lungo Via III Settembre.</p>
+      <p>Scegliamo ogni stagione scarpe, capi e accessori che ci piacciono davvero: décolleté e sandali per le occasioni, sneakers e stivali per tutti i giorni, abiti e capispalla da abbinare. Poche taglie per modello, tanta attenzione a chi entra in negozio.</p>
+      <p>Con lo shop online portiamo la stessa selezione a casa tua: se hai un dubbio su numero o vestibilità, chiamaci e ti consigliamo come faremmo in negozio.</p>
+      <div class="values">
+        <div><h3>Selezione curata</h3><p>Modelli scelti a mano, stagione dopo stagione.</p></div>
+        <div><h3>Consiglio su misura</h3><p>Ti aiutiamo con taglia, calzata e abbinamenti.</p></div>
+        <div><h3>Prova in negozio</h3><p>Prenota online e prova prima di decidere.</p></div>
+        <div><h3>Vicino a te</h3><p>Facile da raggiungere, a due passi dal confine.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="info" aria-labelledby="faq-title" style="padding-top:0">
+  <div class="wrap faq">
+    <div>
+      <p class="eyebrow">Informazioni utili</p>
+      <h2 id="faq-title">Spedizioni, resi e pagamenti</h2>
+      <p class="lead" style="margin-top:1.2rem">Hai un'altra domanda? Chiamaci allo <a href="tel:+3780549909092">0549 909092</a>.</p>
+    </div>
+    <div>
+      <details open>
+        <summary>Quanto costa la spedizione e quanto ci mette?</summary>
+        <p>La spedizione in Italia e a San Marino costa 7,90 € ed è gratuita per ordini da 120 €. Gli ordini partono entro 1–2 giorni lavorativi e arrivano in genere in 2–4 giorni lavorativi. Riceverai il codice per seguire il pacco via email.</p>
+      </details>
+      <details>
+        <summary>Posso ritirare in negozio?</summary>
+        <p>Sì, gratuitamente. Scegli «Ritiro in negozio» al momento dell'ordine: ti avvisiamo quando il tuo acquisto è pronto in Via III Settembre 218 a Dogana. Puoi anche provarlo prima di portarlo via.</p>
+      </details>
+      <details>
+        <summary>Come funzionano cambi e resi?</summary>
+        <p>Hai 14 giorni dalla consegna per richiedere un cambio taglia o un reso. Gli articoli devono essere integri, non usati e nella confezione originale. Il cambio in negozio è sempre gratuito.</p>
+      </details>
+      <details>
+        <summary>Che metodi di pagamento accettate?</summary>
+        <p>Carte di credito e debito (Visa, Mastercard, American Express), PayPal e bonifico bancario. In negozio anche contanti e bancomat.</p>
+      </details>
+      <details>
+        <summary>Come scelgo il numero giusto?</summary>
+        <p>Le nostre scarpe usano la numerazione europea. Se sei tra due numeri o la forma del modello è particolare, lo indichiamo nella scheda prodotto; per qualsiasi dubbio chiamaci e misuriamo noi il modello per te.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section visit" id="visita" aria-labelledby="visit-title">
+  <div class="wrap visit-grid">
+    <div>
+      <p class="eyebrow">Vieni a trovarci</p>
+      <h2 id="visit-title">La boutique a Dogana</h2>
+      <ul class="contact-list">
+        <li><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          <div><small>Indirizzo</small><a href="https://www.google.com/maps/search/?api=1&query=Piedi+a+Pi%C3%A8+Via+III+Settembre+218+Dogana+San+Marino" target="_blank" rel="noopener">Via III Settembre 218<br>47891 Dogana – Repubblica di San Marino</a></div></li>
+        <li><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>
+          <div><small>Telefono</small><a href="tel:+3780549909092">0549 909092</a></div></li>
+      </ul>
+      <p class="status" id="status"><i></i><span></span></p>
+      <table class="hours" aria-label="Orari di apertura">
+        <tbody id="hours"></tbody>
+      </table>
+      <p style="font-size:.82rem;color:var(--muted);margin-top:1rem">Dall'Italia componi 0549 909092; dall'estero +378 0549 909092.</p>
+    </div>
+    <div class="map">
+      <iframe title="Mappa: Piedi a Piè, Via III Settembre 218, Dogana" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=Via%20III%20Settembre%20218%2C%2047891%20Dogana%2C%20San%20Marino&output=embed"></iframe>
+    </div>
+  </div>
+</section>
+
+<section class="section news" aria-labelledby="news-title">
+  <div class="wrap">
+    <p class="eyebrow">Newsletter</p>
+    <h2 id="news-title">Novità e promo, prima degli altri</h2>
+    <form id="newsForm" novalidate>
+      <label class="sr" for="newsEmail">La tua email</label>
+      <input id="newsEmail" type="email" placeholder="La tua email" autocomplete="email" required>
+      <button type="submit">Iscriviti</button>
+    </form>
+    <p class="msg" id="newsMsg" aria-live="polite"></p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#top">Piedi <em>a</em> Piè</a>
+        <p style="max-width:22rem">Scarpe, abbigliamento e accessori donna. Boutique a Dogana e shop online.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="#shop" data-filter="scarpe">Scarpe</a></li>
+          <li><a href="#shop" data-filter="abbigliamento">Abbigliamento</a></li>
+          <li><a href="#shop" data-filter="accessori">Accessori</a></li>
+          <li><a href="#shop" data-filter="saldi">Promo</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Assistenza</h4>
+        <ul>
+          <li><a href="#info">Spedizioni</a></li>
+          <li><a href="#info">Cambi e resi</a></li>
+          <li><a href="#info">Pagamenti</a></li>
+          <li><a href="#info">Guida alle taglie</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Negozio</h4>
+        <ul>
+          <li>Via III Settembre 218</li>
+          <li>47891 Dogana (RSM)</li>
+          <li><a href="tel:+3780549909092">0549 909092</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© <span id="year"></span> Piedi a Piè S.r.l. · Repubblica di San Marino · <a href="#">Privacy</a> · <a href="#">Cookie</a> · <a href="#">Condizioni di vendita</a></span>
+      <span class="pay" aria-label="Metodi di pagamento"><span>VISA</span><span>MASTERCARD</span><span>AMEX</span><span>PAYPAL</span></span>
+    </div>
+  </div>
+</footer>
+
+<!-- Scheda prodotto -->
+<div class="scrim" id="scrim"></div>
+<div class="modal" id="product" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
+  <div class="box">
+    <img id="pImg" src="" alt="">
+    <div class="info">
+      <p class="eyebrow" id="pCat"></p>
+      <h2 id="pTitle"></h2>
+      <p class="price" id="pPrice"></p>
+      <p class="desc" id="pDesc"></p>
+      <div id="pColorsWrap">
+        <p class="opt-label">Colore <span id="pColorName"></span></p>
+        <div class="colors" id="pColors" role="group" aria-label="Colore"></div>
+      </div>
+      <div id="pSizesWrap">
+        <p class="opt-label">Taglia <span id="pSizeHint"></span></p>
+        <div class="sizes" id="pSizes" role="group" aria-label="Taglia"></div>
+      </div>
+      <p class="err" id="pErr" aria-live="polite"></p>
+      <button class="btn btn--block add" id="pAdd">Aggiungi al carrello</button>
+      <div class="small-print">
+        <span>✓ Spedizione gratuita da 120 € · ritiro gratuito a Dogana</span>
+        <span>✓ Cambio taglia gratuito in negozio</span>
+      </div>
+    </div>
+    <button class="icon-btn close" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>
+
+<!-- Carrello -->
+<aside class="drawer" id="cart" role="dialog" aria-modal="true" aria-labelledby="cartTitle" hidden>
+  <header>
+    <h2 id="cartTitle">Il tuo carrello</h2>
+    <button class="icon-btn" data-close aria-label="Chiudi carrello"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="body" id="cartBody"></div>
+  <footer id="cartFoot"></footer>
+</aside>
+
+<!-- Checkout -->
+<div class="modal checkout" id="checkout" role="dialog" aria-modal="true" aria-labelledby="coTitle" hidden>
+  <div class="box">
+    <div class="info" id="coInner"></div>
+    <button class="icon-btn close" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastBtn">Vedi carrello</button></div>
+
+<script>
+/* ======================================================================
+   CATALOGO – prodotti di esempio (nomi, prezzi e taglie da sostituire
+   con quelli reali del negozio). Foto: Pexels (licenza libera).
+   ====================================================================== */
+const SHOE = ["35","36","37","38","39","40","41"];
+const WEAR = ["XS","S","M","L","XL"];
+const PRODUCTS = [
+  {id:"p01",cat:"scarpe",name:"Décolleté Vienna",brand:"Pelle scamosciata",price:149,img:"decollete-rosse.jpg",tag:"Nuovo",
+   colors:[["Rosso","#a3242b"],["Nero","#1c1917"],["Nude","#d9b9a0"]],sizes:SHOE,out:["35","41"],
+   desc:"Décolleté a punta con tacco a spillo da 9 cm, in morbida pelle scamosciata. Soletta imbottita per stare comode anche tutta la sera.",fit:"Calzata regolare"},
+  {id:"p02",cat:"scarpe",name:"Sandalo Capri",brand:"Pelle liscia",price:129,img:"sandali-rossi.jpg",
+   colors:[["Rosso","#b3262e"],["Oro","#c9a45c"]],sizes:SHOE,out:["36"],
+   desc:"Sandalo a listini sottili con cinturino alla caviglia e tacco da 8 cm. Perfetto per cerimonie e serate d'estate.",fit:"Calzata regolare"},
+  {id:"p03",cat:"scarpe",name:"Plateau Notte",brand:"Vernice",price:139,was:179,img:"sandali-plateau.jpg",tag:"Promo",
+   colors:[["Blu notte","#1e2a4a"]],sizes:SHOE,out:["35","40"],
+   desc:"Sandalo con plateau e tacco largo, in vernice lucida. Stabile e d'effetto, con fibbia regolabile.",fit:"Consigliamo il numero abituale"},
+  {id:"p04",cat:"scarpe",name:"Décolleté Rubino",brand:"Vernice",price:119,img:"decollete-borsa.jpg",pos:"70% center",
+   colors:[["Rosso","#a3242b"],["Nero","#1c1917"]],sizes:SHOE,out:[],
+   desc:"Il classico che non passa mai: décolleté in vernice rossa con tacco da 10 cm. Da abbinare alla borsa coordinata.",fit:"Calzata leggermente stretta: valuta mezzo numero in più"},
+  {id:"p05",cat:"scarpe",name:"Sneaker Alba",brand:"Tela e pelle",price:95,img:"sneakers-bianche.jpg",tag:"Nuovo",
+   colors:[["Bianco","#f3f0ea"]],sizes:SHOE,out:["41"],
+   desc:"Sneaker alta in tela bianca con dettagli in pelle. Leggera e comoda, per tutti i giorni.",fit:"Calzata comoda"},
+  {id:"p06",cat:"accessori",name:"Pochette Riviera",brand:"Rafia",price:79,img:"pochette.jpg",pos:"30% center",
+   colors:[["Naturale","#d8b98f"]],sizes:["Unica"],out:[],
+   desc:"Pochette in rafia intrecciata con applicazioni floreali e catenella dorata removibile.",fit:""},
+  {id:"p07",cat:"abbigliamento",name:"Blazer Milano",brand:"Misto lana",price:189,img:"blazer-cammello.jpg",tag:"Nuovo",
+   colors:[["Cammello","#b08a66"],["Nero","#1c1917"]],sizes:WEAR,out:["XL"],
+   desc:"Blazer doppiopetto dal taglio morbido e leggermente oversize, in misto lana color cammello. Foderato.",fit:"Vestibilità comoda"},
+  {id:"p08",cat:"abbigliamento",name:"Completo Sabbia",brand:"Lino e viscosa",price:159,img:"completo-beige.jpg",
+   colors:[["Sabbia","#cdb79a"]],sizes:WEAR,out:["XS"],
+   desc:"Giacca leggera e pantalone ampio coordinati, in lino e viscosa. Elegante ma rilassato.",fit:"Vestibilità regolare"},
+  {id:"p09",cat:"abbigliamento",name:"Gonna Midi Ottanio",brand:"Raso",price:89,img:"gonna-midi.jpg",
+   colors:[["Ottanio","#1f4a55"]],sizes:WEAR,out:[],
+   desc:"Gonna midi a pieghe in raso, con elastico in vita. Da portare con camicia o maglioncino.",fit:"Vestibilità regolare"},
+  {id:"p10",cat:"abbigliamento",name:"Abito Giardino",brand:"Cotone stampato",price:129,was:169,img:"abito-verde.jpg",tag:"Promo",pos:"35% center",
+   colors:[["Verde","#6a7f3a"]],sizes:WEAR,out:["S"],
+   desc:"Abito con gonna ampia e stampa floreale, in cotone leggero. Ideale per eventi di giorno.",fit:"Vestibilità regolare"},
+  {id:"p11",cat:"abbigliamento",name:"Camicia Riviera",brand:"Popeline di cotone",price:69,img:"camicia-righe.jpg",pos:"45% 20%",
+   colors:[["Righe azzurre","#8fb1cf"]],sizes:WEAR,out:[],
+   desc:"Camicia a righe dal taglio morbido, con colletto classico e maniche da arrotolare.",fit:"Vestibilità comoda"},
+  {id:"p12",cat:"abbigliamento",name:"Abito Scarlatto",brand:"Chiffon",price:239,img:"abito-rosso.jpg",
+   colors:[["Rosso","#a3242b"]],sizes:WEAR,out:["XL"],
+   desc:"Abito lungo da cerimonia in chiffon, con corpetto drappeggiato e gonna fluida.",fit:"Vestibilità aderente sul busto"},
+  {id:"p13",cat:"abbigliamento",name:"Gonna Smeraldo",brand:"Seta stampata",price:119,img:"gonna-smeraldo.jpg",pos:"center 60%",
+   colors:[["Smeraldo","#1f6b5a"]],sizes:WEAR,out:[],
+   desc:"Gonna lunga in seta con stampa ornamentale, morbida e luminosa.",fit:"Vestibilità regolare"},
+  {id:"p14",cat:"abbigliamento",name:"Cappotto Parigi",brand:"Lana",price:259,was:319,img:"storia-cappotto.jpg",tag:"Promo",
+   colors:[["Grigio","#6f6a66"]],sizes:WEAR,out:["XS","XL"],
+   desc:"Cappotto lungo in lana con revers ampi e cintura. Un capo da avere per anni.",fit:"Vestibilità regolare"}
+];
+
+/* ---------- Impostazioni ---------- */
+const FREE_SHIP = 120, SHIP_COST = 7.90;
+// Orari: [giorno, mattina, pomeriggio] – 0 = domenica
+const HOURS = [
+  ["Lunedì",   ["09:30","12:30"], ["15:30","19:30"]],
+  ["Martedì",  ["09:30","12:30"], ["15:30","19:30"]],
+  ["Mercoledì",["09:30","12:30"], ["15:30","19:30"]],
+  ["Giovedì",  ["09:30","12:30"], ["15:30","19:30"]],
+  ["Venerdì",  ["09:30","12:30"], ["15:30","19:30"]],
+  ["Sabato",   ["09:30","12:30"], ["15:30","19:30"]],
+  ["Domenica", null, null]
+];
+
+/* ---------- Utility ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const eur = n => n.toLocaleString("it-IT",{style:"currency",currency:"EUR"});
+const byId = id => PRODUCTS.find(p => p.id === id);
+const store = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem("pap_"+k)) ?? d }catch{ return d } },
+  set(k, v){ try{ localStorage.setItem("pap_"+k, JSON.stringify(v)) }catch{} }
+};
+let cart = store.get("cart", []);
+let favs = new Set(store.get("favs", []));
+let filter = "tutti", sort = "new", favOnly = false;
+
+/* ---------- Griglia prodotti ---------- */
+function priceHTML(p){
+  return p.was ? `<s>${eur(p.was)}</s><span class="now">${eur(p.price)}</span>` : `<span>${eur(p.price)}</span>`;
+}
+function renderGrid(){
+  let list = PRODUCTS.filter(p =>
+    favOnly ? favs.has(p.id) :
+    filter === "tutti" ? true :
+    filter === "saldi" ? !!p.was : p.cat === filter);
+  if (sort === "asc") list = [...list].sort((a,b)=>a.price-b.price);
+  if (sort === "desc") list = [...list].sort((a,b)=>b.price-a.price);
+  $("#shop-title").textContent = favOnly ? "I tuoi preferiti" :
+    ({tutti:"Nuovi arrivi",scarpe:"Scarpe",abbigliamento:"Abbigliamento",accessori:"Accessori",saldi:"Promo"})[filter];
+  $("#count").textContent = list.length === 1 ? "1 articolo" : `${list.length} articoli`;
+  $("#grid").innerHTML = list.length ? list.map(p => `
+    <article class="card">
+      <button class="ph" data-open="${p.id}" aria-label="Apri ${p.name}" tabindex="-1">
+        <img src="img/${p.img}" alt="${p.name}" loading="lazy" ${p.pos?`style="object-position:${p.pos}"`:""}>
+        ${p.tag ? `<span class="tag ${p.was?'tag--sale':''}">${p.was?'−'+Math.round((1-p.price/p.was)*100)+'%':p.tag}</span>` : ""}
+      </button>
+      <button class="fav" data-fav="${p.id}" aria-pressed="${favs.has(p.id)}" aria-label="${favs.has(p.id)?'Rimuovi dai':'Aggiungi ai'} preferiti: ${p.name}">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>
+      </button>
+      <button class="btn quick" data-open="${p.id}" tabindex="-1">Scegli taglia</button>
+      <div class="meta">
+        <span class="brand">${p.brand}</span>
+        <h3><button data-open="${p.id}">${p.name}</button></h3>
+        <span class="price">${priceHTML(p)}</span>
+        <span class="swatches" aria-hidden="true">${p.colors.map(c=>`<i style="background:${c[1]}"></i>`).join("")}</span>
+      </div>
+    </article>`).join("")
+    : `<p class="empty">${favOnly ? "Non hai ancora salvato preferiti: tocca il cuore su un articolo." : "Nessun articolo in questa categoria."}</p>`;
+}
+function setFilter(f){
+  favOnly = false; filter = f;
+  $$(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.cat === f));
+  renderGrid();
+}
+$$(".chip").forEach(c => c.addEventListener("click", () => setFilter(c.dataset.cat)));
+$("#sort").addEventListener("change", e => { sort = e.target.value; renderGrid(); });
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-filter]");
+  if (f){ setFilter(f.dataset.filter); closeMenu(); }
+});
+
+/* ---------- Preferiti ---------- */
+function renderFavCount(){
+  const n = favs.size, b = $("#favCount");
+  b.textContent = n; b.hidden = !n;
+}
+$("#grid").addEventListener("click", e => {
+  const fav = e.target.closest("[data-fav]");
+  if (fav){
+    const id = fav.dataset.fav;
+    favs.has(id) ? favs.delete(id) : favs.add(id);
+    store.set("favs",[...favs]); renderFavCount(); renderGrid();
+    return;
+  }
+  const o = e.target.closest("[data-open]");
+  if (o) openProduct(o.dataset.open, o);
+});
+$("#favBtn").addEventListener("click", () => {
+  favOnly = true;
+  $$(".chip").forEach(c => c.setAttribute("aria-pressed", false));
+  renderGrid();
+  $("#shop").scrollIntoView();
+});
+
+/* ---------- Pannelli: apertura / chiusura ---------- */
+let openPanel = null, lastFocus = null;
+function showPanel(el, opener){
+  if (openPanel && openPanel !== el) hidePanel(openPanel, true);
+  lastFocus = opener || document.activeElement;
+  el.hidden = false;
+  requestAnimationFrame(() => { el.classList.add("open"); $("#scrim").classList.add("show"); });
+  document.body.classList.add("lock");
+  openPanel = el;
+  setTimeout(() => { const f = el.querySelector("[data-close]"); f && f.focus(); }, 60);
+}
+function hidePanel(el, swap){
+  el.classList.remove("open");
+  setTimeout(() => { if (!el.classList.contains("open")) el.hidden = true; }, 350);
+  if (!swap){
+    $("#scrim").classList.remove("show");
+    document.body.classList.remove("lock");
+    openPanel = null;
+    lastFocus && lastFocus.focus && lastFocus.focus();
+  }
+}
+$("#scrim").addEventListener("click", () => openPanel && hidePanel(openPanel));
+document.addEventListener("click", e => { if (e.target.closest("[data-close]") && openPanel) hidePanel(openPanel); });
+$$(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) hidePanel(m); }));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape"){ if (openPanel) hidePanel(openPanel); else closeMenu(); }
+  if (e.key === "Tab" && openPanel){
+    const f = $$('button:not([disabled]),a[href],input,select,textarea,[tabindex]:not([tabindex="-1"])', openPanel).filter(x => x.offsetParent !== null);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length-1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length-1]){ e.preventDefault(); f[0].focus(); }
+  }
+});
+
+/* ---------- Scheda prodotto ---------- */
+let cur = null, selSize = null, selColor = null;
+function openProduct(id, opener){
+  const p = byId(id); cur = p; selSize = p.sizes.length === 1 ? p.sizes[0] : null; selColor = p.colors[0][0];
+  $("#pImg").src = "img/" + p.img; $("#pImg").alt = p.name; $("#pImg").style.objectPosition = p.pos || "";
+  $("#pCat").textContent = p.cat + " · " + p.brand;
+  $("#pTitle").textContent = p.name;
+  $("#pPrice").innerHTML = priceHTML(p);
+  $("#pDesc").textContent = p.desc;
+  $("#pSizeHint").textContent = p.fit;
+  $("#pErr").textContent = "";
+  $("#pColors").innerHTML = p.colors.map(c => `<button style="background:${c[1]}" data-color="${c[0]}" aria-label="${c[0]}" aria-pressed="${c[0]===selColor}"></button>`).join("");
+  $("#pColorName").textContent = selColor;
+  $("#pSizesWrap").style.display = p.sizes.length === 1 ? "none" : "";
+  $("#pSizes").innerHTML = p.sizes.map(s => `<button data-size="${s}" aria-pressed="false" ${p.out.includes(s)?"disabled aria-label='"+s+" – esaurita'":""}>${s}</button>`).join("");
+  showPanel($("#product"), opener);
+}
+$("#pColors").addEventListener("click", e => {
+  const b = e.target.closest("[data-color]"); if (!b) return;
+  selColor = b.dataset.color; $("#pColorName").textContent = selColor;
+  $$("#pColors button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+$("#pSizes").addEventListener("click", e => {
+  const b = e.target.closest("[data-size]"); if (!b) return;
+  selSize = b.dataset.size; $("#pErr").textContent = "";
+  $$("#pSizes button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+$("#pAdd").addEventListener("click", () => {
+  if (!selSize){ $("#pErr").textContent = "Seleziona una taglia."; return; }
+  addToCart(cur.id, selSize, selColor);
+  hidePanel($("#product"));
+  toast(`${cur.name} (${selSize === "Unica" ? "taglia unica" : "tg. " + selSize}) aggiunto al carrello`);
+});
+
+/* ---------- Carrello ---------- */
+const key = l => l.id + "|" + l.size + "|" + l.color;
+function addToCart(id, size, color){
+  const l = cart.find(x => key(x) === key({id,size,color}));
+  l ? l.qty++ : cart.push({id,size,color,qty:1});
+  saveCart();
+}
+function saveCart(){ store.set("cart", cart); renderCart(); }
+function totals(){
+  const sub = cart.reduce((s,l) => s + byId(l.id).price * l.qty, 0);
+  return {sub, n: cart.reduce((s,l)=>s+l.qty,0)};
+}
+function renderCart(){
+  const {sub, n} = totals();
+  $("#cartCount").textContent = n; $("#cartCount").hidden = !n;
+  $("#cartBtn").setAttribute("aria-label", n ? `Carrello, ${n} articoli` : "Carrello vuoto");
+  if (!cart.length){
+    $("#cartBody").innerHTML = `<div class="cart-empty"><p>Il carrello è vuoto</p><span>Dai un'occhiata ai nuovi arrivi.</span></div>`;
+    $("#cartFoot").innerHTML = `<a class="btn btn--block" href="#shop" data-close>Vai allo shop</a>`;
+    return;
+  }
+  const left = Math.max(0, FREE_SHIP - sub);
+  $("#cartBody").innerHTML = `
+    <div class="ship-bar">${left ? `Ti mancano <strong>${eur(left)}</strong> per la spedizione gratuita` : `Hai diritto alla <strong>spedizione gratuita</strong>`}
+      <div class="track"><div class="fill" style="width:${Math.min(100, sub/FREE_SHIP*100)}%"></div></div></div>
+    ${cart.map((l,i) => { const p = byId(l.id); return `
+      <div class="line">
+        <img src="img/${p.img}" alt="" ${p.pos?`style="object-position:${p.pos}"`:""}>
+        <div>
+          <h3>${p.name}</h3>
+          <div class="opt">${l.color}${l.size !== "Unica" ? " · Taglia " + l.size : ""}</div>
+          <div class="qty"><button data-dec="${i}" aria-label="Diminuisci quantità">−</button><span>${l.qty}</span><button data-inc="${i}" aria-label="Aumenta quantità">+</button></div>
+        </div>
+        <div class="right"><span>${eur(p.price * l.qty)}</span><button class="link" data-rm="${i}">Rimuovi</button></div>
+      </div>`; }).join("")}`;
+  $("#cartFoot").innerHTML = `
+    <div class="row"><span>Subtotale</span><span>${eur(sub)}</span></div>
+    <div class="row" style="color:var(--muted);font-size:.85rem"><span>Spedizione</span><span>${left ? "da " + eur(SHIP_COST) : "Gratuita"}</span></div>
+    <button class="btn btn--block" id="toCheckout" style="margin-top:1rem">Procedi all'ordine</button>`;
+  $("#toCheckout").addEventListener("click", openCheckout);
+}
+$("#cartBody").addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.inc){ cart[t.dataset.inc].qty++; saveCart(); }
+  if (t.dataset.dec){ const l = cart[t.dataset.dec]; l.qty > 1 ? l.qty-- : cart.splice(t.dataset.dec,1); saveCart(); }
+  if (t.dataset.rm){ cart.splice(t.dataset.rm,1); saveCart(); }
+});
+$("#cartBtn").addEventListener("click", e => showPanel($("#cart"), e.currentTarget));
+
+/* ---------- Checkout (dimostrativo) ----------
+   Per andare online va collegato a un sistema di pagamento reale
+   (es. Shopify, WooCommerce, Stripe o PayPal). Qui l'ordine non viene inviato. */
+function openCheckout(){
+  const {sub} = totals();
+  $("#coInner").innerHTML = `
+    <p class="eyebrow">Ordine</p>
+    <h2 id="coTitle">Completa l'ordine</h2>
+    <form class="form" id="coForm" novalidate style="margin-top:1.6rem">
+      <label>Nome<input name="nome" autocomplete="given-name" required></label>
+      <label>Cognome<input name="cognome" autocomplete="family-name" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Telefono<input name="tel" type="tel" autocomplete="tel" required></label>
+      <div class="radio-group" role="radiogroup" aria-label="Consegna">
+        <label class="radio"><input type="radio" name="consegna" value="ritiro" checked><strong>Ritiro in negozio</strong><span>Gratuito · Dogana</span></label>
+        <label class="radio"><input type="radio" name="consegna" value="spedizione"><strong>Spedizione</strong><span>${sub >= FREE_SHIP ? "Gratuita" : eur(SHIP_COST)} · 2–4 giorni</span></label>
+      </div>
+      <div class="full ship-fields form" id="shipFields" hidden style="grid-column:1/-1">
+        <label class="full">Indirizzo<input name="indirizzo" autocomplete="street-address"></label>
+        <label>CAP<input name="cap" autocomplete="postal-code" inputmode="numeric"></label>
+        <label>Città<input name="citta" autocomplete="address-level2"></label>
+      </div>
+      <label class="full">Note (facoltative)<textarea name="note" rows="2"></textarea></label>
+      <div class="full summary" id="coSum"></div>
+      <p class="err full" id="coErr" aria-live="polite" style="margin:0"></p>
+      <button class="btn btn--block full" type="submit">Conferma ordine</button>
+      <p class="full" style="font-size:.78rem;color:var(--muted);margin:0">Versione di prova: l'ordine non viene inviato e non è richiesto alcun pagamento.</p>
+    </form>`;
+  const form = $("#coForm");
+  const upd = () => {
+    const ship = form.consegna.value === "spedizione";
+    $("#shipFields").hidden = !ship;
+    const s = ship && sub < FREE_SHIP ? SHIP_COST : 0;
+    $("#coSum").innerHTML = `<div class="row"><span>Subtotale</span><span>${eur(sub)}</span></div>
+      <div class="row"><span>${ship ? "Spedizione" : "Ritiro in negozio"}</span><span>${s ? eur(s) : "Gratis"}</span></div>
+      <div class="row total" style="margin-bottom:0"><span>Totale</span><span>${eur(sub + s)}</span></div>`;
+  };
+  form.addEventListener("change", upd); upd();
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const req = ["nome","cognome","email","tel"].concat(form.consegna.value === "spedizione" ? ["indirizzo","cap","citta"] : []);
+    const miss = req.filter(n => !form[n].value.trim());
+    if (miss.length){ $("#coErr").textContent = "Compila tutti i campi obbligatori."; form[miss[0]].focus(); return; }
+    if (!/^\S+@\S+\.\S+$/.test(form.email.value)){ $("#coErr").textContent = "Controlla l'indirizzo email."; form.email.focus(); return; }
+    const nome = form.nome.value.trim(), ritiro = form.consegna.value === "ritiro";
+    cart = []; saveCart();
+    $("#coInner").innerHTML = `<div class="done">
+      <p class="eyebrow">Grazie ${nome}</p>
+      <h2 id="coTitle">Ordine ricevuto</h2>
+      <p class="lead" style="margin:1rem auto 1.8rem">${ritiro
+        ? "Ti avviseremo quando il tuo ordine sarà pronto da ritirare in Via III Settembre 218 a Dogana."
+        : "Riceverai una email di conferma con il codice per seguire la spedizione."}</p>
+      <button class="btn" data-close>Continua lo shopping</button>
+      <p style="font-size:.78rem;color:var(--muted);margin-top:1.4rem">(Versione di prova: nessun ordine è stato inviato.)</p></div>`;
+    $("[data-close]", $("#coInner")).focus();
+  });
+  showPanel($("#checkout"));
+}
+
+/* ---------- Toast ---------- */
+let tt;
+function toast(msg){
+  $("#toastMsg").textContent = msg; $("#toast").classList.add("show");
+  clearTimeout(tt); tt = setTimeout(() => $("#toast").classList.remove("show"), 3500);
+}
+$("#toastBtn").addEventListener("click", () => { $("#toast").classList.remove("show"); showPanel($("#cart"), $("#cartBtn")); });
+
+/* ---------- Menu mobile ---------- */
+function closeMenu(){ $("#mobileNav").classList.remove("open"); $("#menuOpen").setAttribute("aria-expanded", false); }
+$("#menuOpen").addEventListener("click", () => { $("#mobileNav").classList.add("open"); $("#menuOpen").setAttribute("aria-expanded", true); $("#menuClose").focus(); });
+$("#menuClose").addEventListener("click", closeMenu);
+$$("#mobileNav a").forEach(a => a.addEventListener("click", closeMenu));
+
+/* ---------- Orari e stato apertura (ora di San Marino) ---------- */
+function renderHours(){
+  const now = new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/San_Marino"}));
+  const di = (now.getDay() + 6) % 7; // 0 = lunedì
+  const mins = now.getHours()*60 + now.getMinutes();
+  const toM = t => +t.slice(0,2)*60 + +t.slice(3);
+  $("#hours").innerHTML = HOURS.map((h,i) => `<tr class="${i===di?'today':''}"><th scope="row">${h[0]}</th><td>${h[1] ? h.slice(1).map(r=>r.join("–")).join(" · ") : "Chiuso"}</td></tr>`).join("");
+  const today = HOURS[di].slice(1).filter(Boolean);
+  const open = today.some(r => mins >= toM(r[0]) && mins < toM(r[1]));
+  let next = "";
+  if (!open){
+    const later = today.find(r => toM(r[0]) > mins);
+    if (later) next = ` · riapre alle ${later[0]}`;
+    else { for (let k=1;k<=7;k++){ const d = HOURS[(di+k)%7]; if (d[1]){ next = ` · riapre ${k===1?"domani":d[0].toLowerCase()} alle ${d[1][0]}`; break; } } }
+  }
+  $("#status").classList.toggle("open", open);
+  $("#status span").textContent = open ? "Aperto ora" : "Chiuso ora" + next;
+}
+
+/* ---------- Newsletter ---------- */
+$("#newsForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("#newsEmail").value.trim();
+  $("#newsMsg").style.color = "";
+  if (!/^\S+@\S+\.\S+$/.test(v)){ $("#newsMsg").style.color = "var(--accent)"; $("#newsMsg").textContent = "Inserisci un indirizzo email valido."; return; }
+  $("#newsMsg").textContent = "Grazie! Ti terremo aggiornata sulle novità.";
+  e.target.reset();
+});
+
+/* ---------- Avvio ---------- */
+$("#year").textContent = new Date().getFullYear();
+renderGrid(); renderCart(); renderFavCount(); renderHours();
+setInterval(renderHours, 60000);
+</script>
+</body>
+</html>
