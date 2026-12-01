@@ -1,0 +1,36 @@
+<aside class="drawer" id="CartDrawer" role="dialog" aria-modal="true" aria-labelledby="CartDrawerTitle" hidden data-section-id="{{ section.id }}">
+  <div class="drawer__head">
+    <h2 id="CartDrawerTitle">{{ 'cart.title' | t }}</h2>
+    <button type="button" class="icon-btn" data-close aria-label="{{ 'cart.close' | t }}">{% render 'icon', name: 'close' %}</button>
+  </div>
+  <div class="drawer__body" data-cart-body>
+    {%- if cart.item_count > 0 -%}
+      {% render 'cart-lines' %}
+    {%- else -%}
+      <div class="cart-empty"><p>{{ 'cart.empty' | t }}</p><span>{{ 'cart.empty_hint' | t }}</span></div>
+    {%- endif -%}
+  </div>
+  <div class="drawer__foot" data-cart-foot>
+    {%- if cart.item_count > 0 -%}
+      {%- for discount in cart.cart_level_discount_applications -%}
+        <div class="row row--muted"><span>{{ discount.title }}</span><span>−{{ discount.total_allocated_amount | money }}</span></div>
+      {%- endfor -%}
+      <div class="row row--total"><span>{{ 'cart.subtotal' | t }}</span><span data-cart-total>{{ cart.total_price | money }}</span></div>
+      <p class="row--muted" style="margin:0 0 1rem">{{ 'cart.taxes_shipping' | t }}</p>
+      <form action="{{ routes.cart_url }}" method="post">
+        <button type="submit" name="checkout" class="btn btn--block">{{ 'cart.checkout' | t }}</button>
+      </form>
+      <p style="text-align:center;margin:.8rem 0 0"><a class="link" href="{{ routes.cart_url }}">{{ 'cart.view_full' | t }}</a></p>
+    {%- else -%}
+      <a class="btn btn--block" href="{{ routes.all_products_collection_url }}">{{ 'cart.continue' | t }}</a>
+    {%- endif -%}
+  </div>
+  <span hidden data-cart-count-value>{{ cart.item_count }}</span>
+</aside>
+
+{% schema %}
+{
+  "name": "Carrello laterale",
+  "settings": []
+}
+{% endschema %}

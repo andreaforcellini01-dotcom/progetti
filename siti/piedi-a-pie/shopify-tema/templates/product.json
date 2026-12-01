@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "blocks": {
+        "pt1": { "type": "point", "settings": { "text": "Spedizione gratuita da 120 € · ritiro gratuito a Dogana" } },
+        "pt2": { "type": "point", "settings": { "text": "Cambio taglia gratuito in negozio" } },
+        "cl1": { "type": "collapsible", "settings": { "heading": "Spedizioni e resi", "content": "<p>Spedizione in 2–4 giorni lavorativi, gratuita da 120 €. Ritiro gratuito in negozio a Dogana. Cambi e resi entro 14 giorni dalla consegna.</p>" } },
+        "cl2": { "type": "collapsible", "settings": { "heading": "Hai un dubbio sulla taglia?", "content": "<p>Chiamaci allo <a href=\"tel:+3780549909092\">0549 909092</a>: misuriamo noi il modello e ti consigliamo il numero giusto.</p>" } }
+      },
+      "block_order": ["pt1", "pt2", "cl1", "cl2"],
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

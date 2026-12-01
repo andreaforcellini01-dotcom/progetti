@@ -1,0 +1,61 @@
+<section class="section" id="{{ section.settings.anchor | default: 'chi-siamo' | handle }}" aria-labelledby="About-{{ section.id }}">
+  <div class="wrap about{% if section.settings.image_right %} about--reverse{% endif %}">
+    <figure class="about__pic">
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', widths: '500, 800, 1100, 1400', sizes: '(min-width: 860px) 45vw, 100vw' }}
+      {%- else -%}
+        <img src="{{ 'negozio.jpg' | asset_url }}" alt="" loading="lazy" width="1400" height="933">
+      {%- endif -%}
+      {%- if section.settings.quote != blank -%}<figcaption>{{ section.settings.quote | escape }}</figcaption>{%- endif -%}
+    </figure>
+    <div>
+      {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      <h2 id="About-{{ section.id }}">{{ section.settings.heading }}</h2>
+      <div class="rte">{{ section.settings.text }}</div>
+      {%- if section.blocks.size > 0 -%}
+        <div class="values">
+          {%- for block in section.blocks -%}
+            <div {{ block.shopify_attributes }}><h3>{{ block.settings.title | escape }}</h3><p>{{ block.settings.text | escape }}</p></div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Chi siamo",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Foto" },
+    { "type": "checkbox", "id": "image_right", "label": "Foto a destra", "default": false },
+    { "type": "text", "id": "quote", "label": "Citazione sulla foto", "default": "«Una boutique dove ci si prova le scarpe con calma.»" },
+    { "type": "text", "id": "eyebrow", "label": "Testo piccolo", "default": "Chi siamo" },
+    { "type": "text", "id": "heading", "label": "Titolo", "default": "Piedi a Piè, <em>passo dopo passo.</em>" },
+    { "type": "richtext", "id": "text", "label": "Testo", "default": "<p>Siamo una boutique di calzature e moda donna a Dogana, all'ingresso della Repubblica di San Marino, lungo Via III Settembre.</p><p>Scegliamo ogni stagione scarpe, capi e accessori che ci piacciono davvero: décolleté e sandali per le occasioni, sneakers e stivali per tutti i giorni, abiti e capispalla da abbinare. Poche taglie per modello, tanta attenzione a chi entra in negozio.</p><p>Con lo shop online portiamo la stessa selezione a casa tua: se hai un dubbio su numero o vestibilità, chiamaci e ti consigliamo come faremmo in negozio.</p>" },
+    { "type": "text", "id": "anchor", "label": "Ancora (per i link)", "default": "chi-siamo", "info": "Per collegare questa sezione dal menu usa /#chi-siamo" }
+  ],
+  "blocks": [
+    {
+      "type": "value",
+      "name": "Punto di forza",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Titolo", "default": "Selezione curata" },
+        { "type": "text", "id": "text", "label": "Testo", "default": "Modelli scelti a mano, stagione dopo stagione." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Chi siamo",
+      "blocks": [
+        { "type": "value", "settings": { "title": "Selezione curata", "text": "Modelli scelti a mano, stagione dopo stagione." } },
+        { "type": "value", "settings": { "title": "Consiglio su misura", "text": "Ti aiutiamo con taglia, calzata e abbinamenti." } },
+        { "type": "value", "settings": { "title": "Prova in negozio", "text": "Ordina online e prova al ritiro." } },
+        { "type": "value", "settings": { "title": "Vicino a te", "text": "Facile da raggiungere, a due passi dal confine." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

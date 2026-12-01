@@ -1,0 +1,81 @@
+{%- liquid
+  assign coll = section.settings.collection
+  if coll == blank
+    assign coll = collections.all
+  endif
+  assign limit = section.settings.limit
+  assign types = coll.all_types
+  assign has_sale = false
+  for p in coll.products limit: limit
+    if p.compare_at_price > p.price
+      assign has_sale = true
+    endif
+  endfor
+-%}
+<section class="section section--paper" id="shop" aria-labelledby="Shop-{{ section.id }}" data-featured>
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+        <h2 id="Shop-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      </div>
+      {%- if section.settings.text != blank -%}<div class="lead">{{ section.settings.text }}</div>{%- endif -%}
+    </div>
+
+    {%- if section.settings.show_filters and coll.products_count > 0 -%}
+      <div class="toolbar">
+        <div class="chips" role="group" aria-label="{{ 'collections.filter_by' | t }}">
+          <button type="button" class="chip" data-chip="all" aria-pressed="true">{{ 'collections.all' | t }}</button>
+          {%- for t in types -%}
+            {%- if t != blank -%}<button type="button" class="chip" data-chip="{{ t | handle }}" aria-pressed="false">{{ t }}</button>{%- endif -%}
+          {%- endfor -%}
+          {%- if has_sale -%}<button type="button" class="chip" data-chip="sale" aria-pressed="false">{{ 'collections.sale' | t }}</button>{%- endif -%}
+        </div>
+        <label class="sort">{{ 'collections.sort_by' | t }}
+          <select class="select" data-sort>
+            <option value="default">{{ 'collections.sort_new' | t }}</option>
+            <option value="asc">{{ 'collections.sort_price_asc' | t }}</option>
+            <option value="desc">{{ 'collections.sort_price_desc' | t }}</option>
+          </select>
+        </label>
+      </div>
+      <p class="count" data-count aria-live="polite"></p>
+    {%- endif -%}
+
+    <div class="grid" style="--cols: {{ section.settings.columns }}" data-grid>
+      {%- for product in coll.products limit: limit -%}
+        {%- if forloop.index <= 4 -%}{%- assign ld = 'eager' -%}{%- else -%}{%- assign ld = 'lazy' -%}{%- endif -%}
+        {% render 'product-card', product: product, loading: ld %}
+      {%- else -%}
+        {%- for i in (1..4) -%}
+          <article class="card">
+            <div class="card__ph">{{ 'product-' | append: i | placeholder_svg_tag: 'placeholder-svg' }}</div>
+            <div class="card__meta"><h3>{{ 'products.example_title' | t }}</h3><p class="price">{{ 4900 | money }}</p></div>
+          </article>
+        {%- endfor -%}
+      {%- endfor -%}
+      <p class="empty" data-empty hidden>{{ 'collections.empty_filter' | t }}</p>
+    </div>
+
+    {%- if section.settings.show_view_all and coll.products_count > limit -%}
+      <div class="view-all"><a class="btn btn--ghost" href="{{ coll.url }}">{{ 'collections.view_all' | t }}</a></div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Vetrina prodotti",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Testo piccolo", "default": "Shop online" },
+    { "type": "text", "id": "heading", "label": "Titolo", "default": "Nuovi arrivi" },
+    { "type": "richtext", "id": "text", "label": "Testo", "default": "<p>Taglie limitate: molti modelli sono pezzi unici o quasi. Se non trovi il tuo numero, scrivici.</p>" },
+    { "type": "collection", "id": "collection", "label": "Collezione", "info": "Se vuota mostra tutti i prodotti." },
+    { "type": "range", "id": "limit", "label": "Numero di prodotti", "min": 4, "max": 24, "step": 1, "default": 16 },
+    { "type": "range", "id": "columns", "label": "Colonne su computer", "min": 2, "max": 5, "step": 1, "default": 4 },
+    { "type": "checkbox", "id": "show_filters", "label": "Mostra filtri per tipo e ordinamento", "default": true, "info": "I filtri usano il campo \"Tipo\" dei prodotti (es. Scarpe, Abbigliamento, Accessori)." },
+    { "type": "checkbox", "id": "show_view_all", "label": "Mostra pulsante \"Vedi tutti\"", "default": true }
+  ],
+  "presets": [{ "name": "Vetrina prodotti" }]
+}
+{% endschema %}

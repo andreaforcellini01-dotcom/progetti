@@ -1,0 +1,50 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Piedi a Piè",
+    "theme_version": "1.0.0",
+    "theme_author": "Piedi a Piè",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://help.shopify.com/"
+  },
+  {
+    "name": "Colori",
+    "settings": [
+      { "type": "color", "id": "color_background", "label": "Sfondo", "default": "#f7f3ee" },
+      { "type": "color", "id": "color_paper", "label": "Sfondo chiaro (schede e pannelli)", "default": "#fffdfa" },
+      { "type": "color", "id": "color_sand", "label": "Sfondo sabbia (sezione orari)", "default": "#ece4da" },
+      { "type": "color", "id": "color_text", "label": "Testo", "default": "#1c1917" },
+      { "type": "color", "id": "color_accent", "label": "Colore d'accento", "default": "#9c5b45" }
+    ]
+  },
+  {
+    "name": "Logo e icona",
+    "settings": [
+      { "type": "text", "id": "footer_logo_text", "label": "Nome del negozio (piè di pagina e pagina password)", "default": "Piedi a Piè" },
+      { "type": "image_picker", "id": "favicon", "label": "Icona del sito (favicon)", "info": "Quadrata, 32 × 32 px o più." }
+    ]
+  },
+  {
+    "name": "Carrello",
+    "settings": [
+      { "type": "range", "id": "free_shipping_threshold", "label": "Soglia spedizione gratuita", "min": 0, "max": 300, "step": 5, "unit": "€", "default": 120, "info": "Mostra la barra \"ti mancano X € alla spedizione gratuita\". 0 = nascondi. La tariffa vera va impostata in Impostazioni > Spedizione e consegna." }
+    ]
+  },
+  {
+    "name": "Schede prodotto",
+    "settings": [
+      { "type": "checkbox", "id": "card_show_vendor", "label": "Mostra marca/fornitore", "default": false, "info": "Attivalo quando nei prodotti hai inserito le marche." },
+      { "type": "checkbox", "id": "card_hover_image", "label": "Mostra la seconda foto al passaggio del mouse", "default": true },
+      { "type": "paragraph", "content": "Per l'etichetta \"Nuovo\" aggiungi il tag nuovo al prodotto. Lo sconto in % compare da solo se imposti un \"prezzo di confronto\"." }
+    ]
+  },
+  {
+    "name": "Social",
+    "settings": [
+      { "type": "text", "id": "social_instagram", "label": "Instagram (link completo)" },
+      { "type": "text", "id": "social_facebook", "label": "Facebook (link completo)" },
+      { "type": "text", "id": "social_tiktok", "label": "TikTok (link completo)" },
+      { "type": "text", "id": "social_whatsapp", "label": "WhatsApp (numero con prefisso, es. +378 ...)" }
+    ]
+  }
+]

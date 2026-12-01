@@ -1,0 +1,83 @@
+{%- paginate collection.products by section.settings.per_page -%}
+<div class="wrap">
+  <header class="collection-hero">
+    <p class="eyebrow">{{ 'collections.collection' | t }}</p>
+    <h1 class="h1">{{ collection.title }}</h1>
+    {%- if collection.description != blank -%}<div class="rte">{{ collection.description }}</div>{%- endif -%}
+  </header>
+
+  {%- if section.settings.menu.links.size > 0 -%}
+    <nav class="chips" style="margin-bottom:1.4rem" aria-label="{{ 'collections.categories' | t }}">
+      {%- for link in section.settings.menu.links -%}
+        <a class="chip" href="{{ link.url }}" {% if link.active or link.current %}aria-current="page"{% endif %}>{{ link.title }}</a>
+      {%- endfor -%}
+    </nav>
+  {%- endif -%}
+
+  <form class="toolbar" data-collection-form>
+    {%- if section.settings.show_filters and collection.filters.size > 0 -%}
+      <div class="filters">
+        {%- for filter in collection.filters -%}
+          {%- if filter.type == 'list' or filter.type == 'boolean' -%}
+            <div class="filter-group">
+              <span>{{ filter.label }}</span>
+              {%- for value in filter.values -%}
+                {%- if value.active -%}
+                  <a class="chip is-active" href="{{ value.url_to_remove }}">{{ value.label }}<span class="x" aria-hidden="true">×</span></a>
+                {%- elsif value.count > 0 -%}
+                  <a class="chip" href="{{ value.url_to_add }}">{{ value.label }}</a>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- assign any_active = false -%}
+        {%- for filter in collection.filters -%}{%- if filter.active_values.size > 0 -%}{%- assign any_active = true -%}{%- endif -%}{%- endfor -%}
+        {%- if any_active -%}<a class="link" href="{{ collection.url }}?sort_by={{ collection.sort_by | default: collection.default_sort_by }}">{{ 'collections.clear_filters' | t }}</a>{%- endif -%}
+      </div>
+    {%- endif -%}
+    <label class="sort" style="margin-left:auto">{{ 'collections.sort_by' | t }}
+      <select class="select" name="sort_by" data-sort-url>
+        {%- assign current_sort = collection.sort_by | default: collection.default_sort_by -%}
+        {%- for option in collection.sort_options -%}
+          <option value="{{ option.value }}" {% if option.value == current_sort %}selected{% endif %}>{{ option.name }}</option>
+        {%- endfor -%}
+      </select>
+    </label>
+    {%- for filter in collection.filters -%}
+      {%- for value in filter.active_values -%}<input type="hidden" name="{{ value.param_name }}" value="{{ value.value }}">{%- endfor -%}
+    {%- endfor -%}
+    <noscript><button class="btn" type="submit">{{ 'collections.apply' | t }}</button></noscript>
+  </form>
+
+  <p class="count">
+    {%- if collection.products_count == 1 -%}{{ 'collections.one_item' | t }}{%- else -%}{{ 'collections.items' | t: count: collection.products_count }}{%- endif -%}
+  </p>
+
+  <div class="grid" style="--cols: {{ section.settings.columns }}">
+    {%- for product in collection.products -%}
+      {%- if forloop.index <= 4 -%}{%- assign ld = 'eager' -%}{%- else -%}{%- assign ld = 'lazy' -%}{%- endif -%}
+      {% render 'product-card', product: product, loading: ld %}
+    {%- else -%}
+      <div class="empty"><p>{{ 'collections.empty' | t }}</p><a class="link" href="{{ routes.all_products_collection_url }}">{{ 'collections.view_all' | t }}</a></div>
+    {%- endfor -%}
+  </div>
+
+  {%- if paginate.pages > 1 -%}
+    {% render 'pagination', paginate: paginate %}
+  {%- endif -%}
+  <div style="height:clamp(4rem,8vw,6rem)"></div>
+</div>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Collezione",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Menu categorie (pulsanti in alto)", "info": "Facoltativo: es. un menu con Scarpe, Abbigliamento, Accessori." },
+    { "type": "checkbox", "id": "show_filters", "label": "Mostra filtri (taglia, colore, ...)", "default": true, "info": "I filtri si configurano con l'app gratuita Shopify Search & Discovery." },
+    { "type": "range", "id": "per_page", "label": "Prodotti per pagina", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "range", "id": "columns", "label": "Colonne su computer", "min": 2, "max": 5, "step": 1, "default": 4 }
+  ]
+}
+{% endschema %}

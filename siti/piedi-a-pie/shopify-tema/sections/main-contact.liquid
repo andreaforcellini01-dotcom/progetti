@@ -1,0 +1,21 @@
+<div class="wrap wrap--narrow">
+  <header class="page-head"><h1 class="h1">{{ page.title }}</h1></header>
+  {%- if page.content != blank -%}<div class="rte" style="margin-bottom:2rem">{{ page.content }}</div>{%- endif -%}
+  <div class="page-body">
+    {%- form 'contact', class: 'form' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="form-msg form-msg--ok full" role="status">{{ 'contact.success' | t }}</p>
+      {%- elsif form.errors -%}
+        <p class="form-msg form-msg--err full" role="alert">{{ form.errors | default_errors }}</p>
+      {%- endif -%}
+      <label>{{ 'contact.name' | t }}<input type="text" name="contact[name]" autocomplete="name" value="{{ form.name }}"></label>
+      <label>{{ 'contact.email' | t }}<input type="email" name="contact[email]" autocomplete="email" required value="{{ form.email }}"></label>
+      <label class="full">{{ 'contact.phone' | t }}<input type="tel" name="contact[phone]" autocomplete="tel" value="{{ form.phone }}"></label>
+      <label class="full">{{ 'contact.message' | t }}<textarea name="contact[body]" rows="6">{{ form.body }}</textarea></label>
+      <div class="full"><button type="submit" class="btn">{{ 'contact.send' | t }}</button></div>
+    {%- endform -%}
+  </div>
+</div>
+{% schema %}
+{ "name": "Modulo contatti", "settings": [] }
+{% endschema %}

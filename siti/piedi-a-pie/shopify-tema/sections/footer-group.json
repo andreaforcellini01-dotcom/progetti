@@ -1,0 +1,21 @@
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "f1": { "type": "text", "settings": { "heading": "", "text": "<p>Scarpe, abbigliamento e accessori donna. Boutique a Dogana e shop online.</p>" } },
+        "f2": { "type": "menu", "settings": { "heading": "Shop", "menu": "main-menu" } },
+        "f3": { "type": "menu", "settings": { "heading": "Assistenza", "menu": "footer" } },
+        "f4": { "type": "text", "settings": { "heading": "Negozio", "text": "<p>Via III Settembre 218<br>47891 Dogana (RSM)<br><a href=\"tel:+3780549909092\">0549 909092</a></p>" } }
+      },
+      "block_order": ["f1", "f2", "f3", "f4"],
+      "settings": {
+        "show_payment_icons": true,
+        "show_policies": true
+      }
+    }
+  },
+  "order": ["footer"]
+}

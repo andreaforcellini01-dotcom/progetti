@@ -1,0 +1,53 @@
+<section class="section{% if section.settings.tight %} section--tight-top{% endif %}" id="{{ section.settings.anchor | default: 'info' | handle }}" aria-labelledby="Faq-{{ section.id }}">
+  <div class="wrap faq">
+    <div>
+      {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      <h2 id="Faq-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      {%- if section.settings.text != blank -%}<div class="lead" style="margin-top:1.2rem">{{ section.settings.text }}</div>{%- endif -%}
+    </div>
+    <div>
+      {%- for block in section.blocks -%}
+        <details {% if forloop.first and section.settings.open_first %}open{% endif %} {{ block.shopify_attributes }}>
+          <summary>{{ block.settings.question | escape }}</summary>
+          <div class="rte">{{ block.settings.answer }}</div>
+        </details>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Domande frequenti",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Testo piccolo", "default": "Informazioni utili" },
+    { "type": "text", "id": "heading", "label": "Titolo", "default": "Spedizioni, resi e pagamenti" },
+    { "type": "richtext", "id": "text", "label": "Testo", "default": "<p>Hai un'altra domanda? Chiamaci allo <a href=\"tel:+3780549909092\">0549 909092</a>.</p>" },
+    { "type": "checkbox", "id": "open_first", "label": "Prima domanda aperta", "default": true },
+    { "type": "checkbox", "id": "tight", "label": "Riduci spazio sopra", "default": true },
+    { "type": "text", "id": "anchor", "label": "Ancora (per i link)", "default": "info" }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Domanda",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Domanda", "default": "Quanto costa la spedizione?" },
+        { "type": "richtext", "id": "answer", "label": "Risposta", "default": "<p>Scrivi qui la risposta.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Domande frequenti",
+      "blocks": [
+        { "type": "question", "settings": { "question": "Quanto costa la spedizione e quanto ci mette?", "answer": "<p>La spedizione in Italia e a San Marino costa 7,90 € ed è gratuita per ordini da 120 €. Gli ordini partono entro 1–2 giorni lavorativi e arrivano in genere in 2–4 giorni lavorativi. Riceverai il codice per seguire il pacco via email.</p>" } },
+        { "type": "question", "settings": { "question": "Posso ritirare in negozio?", "answer": "<p>Sì, gratuitamente. Scegli «Ritiro in negozio» al momento del pagamento: ti avvisiamo quando il tuo acquisto è pronto in Via III Settembre 218 a Dogana. Puoi anche provarlo prima di portarlo via.</p>" } },
+        { "type": "question", "settings": { "question": "Come funzionano cambi e resi?", "answer": "<p>Hai 14 giorni dalla consegna per richiedere un cambio taglia o un reso. Gli articoli devono essere integri, non usati e nella confezione originale. Il cambio in negozio è sempre gratuito.</p>" } },
+        { "type": "question", "settings": { "question": "Che metodi di pagamento accettate?", "answer": "<p>Online: PayPal e carte di credito e debito. In negozio anche contanti e bancomat.</p>" } },
+        { "type": "question", "settings": { "question": "Come scelgo il numero giusto?", "answer": "<p>Le nostre scarpe usano la numerazione europea. Se un modello calza stretto o largo lo indichiamo nella scheda prodotto; per qualsiasi dubbio chiamaci e misuriamo noi il modello per te.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

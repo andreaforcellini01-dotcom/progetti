@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="{{ settings.color_background }}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  {%- if settings.favicon != blank -%}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+  {%- endif -%}
+  <title>
+    {{ page_title }}
+    {%- if current_tags %} &ndash; {{ current_tags | join: ', ' }}{% endif -%}
+    {%- if current_page != 1 %} &ndash; Pagina {{ current_page }}{% endif -%}
+    {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  </title>
+  {%- if page_description -%}
+    <meta name="description" content="{{ page_description | escape }}">
+  {%- endif -%}
+  {% render 'meta-tags' %}
+
+  {{ 'jost.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+  {{ 'cormorant-garamond.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+  <style>
+    @font-face { font-family: "Cormorant Garamond"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("{{ 'cormorant-garamond.woff2' | asset_url }}") format("woff2"); }
+    @font-face { font-family: "Cormorant Garamond"; font-style: italic; font-weight: 300 700; font-display: swap; src: url("{{ 'cormorant-garamond-italic.woff2' | asset_url }}") format("woff2"); }
+    @font-face { font-family: "Jost"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("{{ 'jost.woff2' | asset_url }}") format("woff2"); }
+  </style>
+
+  <style>
+    :root {
+      --ivory: {{ settings.color_background }};
+      --paper: {{ settings.color_paper }};
+      --sand: {{ settings.color_sand }};
+      --ink: {{ settings.color_text }};
+      --accent: {{ settings.color_accent }};
+    }
+  </style>
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'theme.js' | asset_url }}" defer></script>
+  <script>
+    window.theme = {
+      routes: {
+        cart_add_url: '{{ routes.cart_add_url }}',
+        cart_change_url: '{{ routes.cart_change_url }}',
+        cart_url: '{{ routes.cart_url }}',
+        root_url: '{{ routes.root_url }}'
+      },
+      currency: {{ cart.currency.iso_code | json }},
+      locale: {{ request.locale.iso_code | json }},
+      strings: {
+        selectSize: {{ 'products.select_option' | t | json }},
+        soldOut: {{ 'products.sold_out' | t | json }},
+        addToCart: {{ 'products.add_to_cart' | t | json }},
+        unavailable: {{ 'products.unavailable' | t | json }},
+        added: {{ 'cart.added' | t | json }},
+        error: {{ 'cart.error' | t | json }},
+        openNow: {{ 'store.open_now' | t | json }},
+        closedNow: {{ 'store.closed_now' | t | json }},
+        reopensAt: {{ 'store.reopens_at_js' | t | json }},
+        reopensTomorrow: {{ 'store.reopens_tomorrow_js' | t | json }},
+        oneItem: {{ 'collections.one_item' | t | json }},
+        items: {{ 'collections.items_js' | t | json }},
+        lowStock: {{ 'products.low_stock_js' | t | json }}
+      }
+    };
+  </script>
+  {{ content_for_header }}
+</head>
+<body class="template-{{ template.name }}">
+  <a class="skip" href="#main">{{ 'general.skip_to_content' | t }}</a>
+  {% sections 'header-group' %}
+
+  <main id="main" tabindex="-1">
+    {{ content_for_layout }}
+  </main>
+
+  {% sections 'footer-group' %}
+  {% section 'cart-drawer' %}
+
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button type="button" class="toast__btn" data-open-cart>{{ 'cart.view' | t }}</button>
+  </div>
+</body>
+</html>

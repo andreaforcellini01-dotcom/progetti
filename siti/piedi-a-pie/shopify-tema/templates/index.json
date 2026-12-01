@@ -1,0 +1,90 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "height": "medium",
+        "overlay": 60,
+        "eyebrow": "Boutique donna · Dogana, San Marino",
+        "heading": "Il passo giusto, <em>ogni giorno.</em>",
+        "text": "<p>Scarpe, abiti e accessori scelti uno per uno. Acquista online con consegna a casa, oppure ritira in negozio.</p>",
+        "button_1_label": "Scopri le scarpe",
+        "button_1_link": "/collections/scarpe",
+        "button_2_label": "Abbigliamento",
+        "button_2_link": "/collections/abbigliamento"
+      }
+    },
+    "categories": {
+      "type": "categories",
+      "blocks": {
+        "c1": { "type": "category", "settings": { "title": "Scarpe", "link": "/collections/scarpe", "fallback": "decollete-rosse.jpg" } },
+        "c2": { "type": "category", "settings": { "title": "Abbigliamento", "link": "/collections/abbigliamento", "fallback": "blazer-cammello.jpg" } },
+        "c3": { "type": "category", "settings": { "title": "Accessori", "link": "/collections/accessori", "fallback": "pochette.jpg" } }
+      },
+      "block_order": ["c1", "c2", "c3"],
+      "settings": { "eyebrow": "Collezione", "heading": "Cosa cerchi oggi?", "button_label": "Vedi tutto", "button_link": "/collections/all" }
+    },
+    "featured": {
+      "type": "featured-products",
+      "settings": {
+        "eyebrow": "Shop online",
+        "heading": "Nuovi arrivi",
+        "text": "<p>Taglie limitate: molti modelli sono pezzi unici o quasi. Se non trovi il tuo numero, scrivici.</p>",
+        "limit": 16,
+        "columns": 4,
+        "show_filters": true,
+        "show_view_all": true
+      }
+    },
+    "perks": {
+      "type": "perks",
+      "blocks": {
+        "p1": { "type": "perk", "settings": { "icon": "truck", "title": "Spedizione", "text": "Gratuita da 120 €" } },
+        "p2": { "type": "perk", "settings": { "icon": "store", "title": "Ritiro in negozio", "text": "Gratuito, a Dogana" } },
+        "p3": { "type": "perk", "settings": { "icon": "return", "title": "Reso facile", "text": "Entro 14 giorni" } },
+        "p4": { "type": "perk", "settings": { "icon": "card", "title": "Pagamenti sicuri", "text": "Carte e PayPal" } }
+      },
+      "block_order": ["p1", "p2", "p3", "p4"],
+      "settings": {}
+    },
+    "about": {
+      "type": "about",
+      "blocks": {
+        "v1": { "type": "value", "settings": { "title": "Selezione curata", "text": "Modelli scelti a mano, stagione dopo stagione." } },
+        "v2": { "type": "value", "settings": { "title": "Consiglio su misura", "text": "Ti aiutiamo con taglia, calzata e abbinamenti." } },
+        "v3": { "type": "value", "settings": { "title": "Prova in negozio", "text": "Ordina online e prova al ritiro." } },
+        "v4": { "type": "value", "settings": { "title": "Vicino a te", "text": "Facile da raggiungere, a due passi dal confine." } }
+      },
+      "block_order": ["v1", "v2", "v3", "v4"],
+      "settings": {}
+    },
+    "faq": {
+      "type": "faq",
+      "blocks": {
+        "q1": { "type": "question", "settings": { "question": "Quanto costa la spedizione e quanto ci mette?", "answer": "<p>La spedizione in Italia e a San Marino costa 7,90 € ed è gratuita per ordini da 120 €. Gli ordini partono entro 1–2 giorni lavorativi e arrivano in genere in 2–4 giorni lavorativi. Riceverai il codice per seguire il pacco via email.</p>" } },
+        "q2": { "type": "question", "settings": { "question": "Posso ritirare in negozio?", "answer": "<p>Sì, gratuitamente. Scegli «Ritiro in negozio» al momento del pagamento: ti avvisiamo quando il tuo acquisto è pronto in Via III Settembre 218 a Dogana. Puoi anche provarlo prima di portarlo via.</p>" } },
+        "q3": { "type": "question", "settings": { "question": "Come funzionano cambi e resi?", "answer": "<p>Hai 14 giorni dalla consegna per richiedere un cambio taglia o un reso. Gli articoli devono essere integri, non usati e nella confezione originale. Il cambio in negozio è sempre gratuito.</p>" } },
+        "q4": { "type": "question", "settings": { "question": "Che metodi di pagamento accettate?", "answer": "<p>Online: PayPal e carte di credito e debito. In negozio anche contanti e bancomat.</p>" } },
+        "q5": { "type": "question", "settings": { "question": "Come scelgo il numero giusto?", "answer": "<p>Le nostre scarpe usano la numerazione europea. Se un modello calza stretto o largo lo indichiamo nella scheda prodotto; per qualsiasi dubbio chiamaci e misuriamo noi il modello per te.</p>" } }
+      },
+      "block_order": ["q1", "q2", "q3", "q4", "q5"],
+      "settings": {}
+    },
+    "visit": {
+      "type": "visit",
+      "blocks": {
+        "d1": { "type": "day", "settings": { "day": "1", "label": "Lunedì" } },
+        "d2": { "type": "day", "settings": { "day": "2", "label": "Martedì" } },
+        "d3": { "type": "day", "settings": { "day": "3", "label": "Mercoledì" } },
+        "d4": { "type": "day", "settings": { "day": "4", "label": "Giovedì" } },
+        "d5": { "type": "day", "settings": { "day": "5", "label": "Venerdì" } },
+        "d6": { "type": "day", "settings": { "day": "6", "label": "Sabato" } },
+        "d7": { "type": "day", "settings": { "day": "0", "label": "Domenica", "closed": true } }
+      },
+      "block_order": ["d1", "d2", "d3", "d4", "d5", "d6", "d7"],
+      "settings": {}
+    },
+    "newsletter": { "type": "newsletter", "settings": {} }
+  },
+  "order": ["hero", "categories", "featured", "perks", "about", "faq", "visit", "newsletter"]
+}

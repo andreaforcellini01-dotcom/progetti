@@ -1,0 +1,64 @@
+{%- liquid
+  assign h = section.settings.height
+  case h
+    when 'small'
+      assign hero_h = 'min(60vh, 560px)'
+    when 'large'
+      assign hero_h = 'min(92vh, 880px)'
+    else
+      assign hero_h = 'min(86vh, 760px)'
+  endcase
+  assign overlay = section.settings.overlay | divided_by: 100.0
+-%}
+<section class="hero" style="--hero-h: {{ hero_h }}; --hero-o: {{ overlay }}" aria-labelledby="Hero-{{ section.id }}">
+  {%- if section.settings.image != blank -%}
+    {%- assign pos = section.settings.image.presentation.focal_point | default: 'center 40%' -%}
+    {%- assign pos_style = 'object-position: ' | append: pos -%}
+    {{ section.settings.image | image_url: width: 2400 | image_tag:
+      class: 'hero__img',
+      loading: 'eager',
+      fetchpriority: 'high',
+      widths: '750, 1100, 1500, 1800, 2400',
+      sizes: '100vw',
+      style: pos_style }}
+  {%- else -%}
+    <img class="hero__img" src="{{ 'hero-boutique.jpg' | asset_url }}" alt="" width="1800" height="1202" fetchpriority="high">
+  {%- endif -%}
+  <div class="wrap">
+    {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+    <h2 class="hero__title" id="Hero-{{ section.id }}">
+      {{- section.settings.heading -}}
+    </h2>
+    {%- if section.settings.text != blank -%}<div class="hero__text">{{ section.settings.text }}</div>{%- endif -%}
+    <div class="ctas">
+      {%- if section.settings.button_1_label != blank -%}
+        <a class="btn btn--light" href="{{ section.settings.button_1_link | default: routes.all_products_collection_url }}">{{ section.settings.button_1_label | escape }}</a>
+      {%- endif -%}
+      {%- if section.settings.button_2_label != blank -%}
+        <a class="btn btn--outline-light" href="{{ section.settings.button_2_link | default: routes.all_products_collection_url }}">{{ section.settings.button_2_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Immagine di apertura",
+  "tag": "div",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Immagine", "info": "Consigliata orizzontale, almeno 2000 px di larghezza." },
+    { "type": "select", "id": "height", "label": "Altezza", "default": "medium", "options": [
+      { "value": "small", "label": "Bassa" }, { "value": "medium", "label": "Media" }, { "value": "large", "label": "Alta" }
+    ] },
+    { "type": "range", "id": "overlay", "label": "Scurimento immagine", "min": 0, "max": 90, "step": 5, "unit": "%", "default": 60 },
+    { "type": "text", "id": "eyebrow", "label": "Testo piccolo sopra il titolo", "default": "Boutique donna · Dogana, San Marino" },
+    { "type": "text", "id": "heading", "label": "Titolo", "default": "Il passo giusto, <em>ogni giorno.</em>", "info": "Metti tra <em> e </em> la parte in corsivo." },
+    { "type": "richtext", "id": "text", "label": "Testo", "default": "<p>Scarpe, abiti e accessori scelti uno per uno. Acquista online con consegna a casa, oppure ritira in negozio.</p>" },
+    { "type": "text", "id": "button_1_label", "label": "Pulsante 1 – testo", "default": "Scopri le scarpe" },
+    { "type": "url", "id": "button_1_link", "label": "Pulsante 1 – link" },
+    { "type": "text", "id": "button_2_label", "label": "Pulsante 2 – testo", "default": "Abbigliamento" },
+    { "type": "url", "id": "button_2_link", "label": "Pulsante 2 – link" }
+  ],
+  "presets": [{ "name": "Immagine di apertura" }]
+}
+{% endschema %}

@@ -1,0 +1,46 @@
+{%- if section.blocks.size > 0 -%}
+<div class="perks" style="--n: {{ section.blocks.size }}" aria-label="{{ 'general.services' | t }}">
+  {%- for block in section.blocks -%}
+    <div class="perk" {{ block.shopify_attributes }}>
+      {% render 'icon', name: block.settings.icon %}
+      <strong>{{ block.settings.title | escape }}</strong>
+      <span>{{ block.settings.text | escape }}</span>
+    </div>
+  {%- endfor -%}
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Servizi",
+  "tag": "section",
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "perk",
+      "name": "Servizio",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icona", "default": "truck", "options": [
+          { "value": "truck", "label": "Camion" }, { "value": "store", "label": "Negozio" },
+          { "value": "return", "label": "Reso" }, { "value": "card", "label": "Carta" },
+          { "value": "gift", "label": "Regalo" }, { "value": "heart", "label": "Cuore" },
+          { "value": "star", "label": "Stella" }, { "value": "phone", "label": "Telefono" }
+        ] },
+        { "type": "text", "id": "title", "label": "Titolo", "default": "Spedizione" },
+        { "type": "text", "id": "text", "label": "Testo", "default": "Gratuita da 120 €" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Servizi",
+      "blocks": [
+        { "type": "perk", "settings": { "icon": "truck", "title": "Spedizione", "text": "Gratuita da 120 €" } },
+        { "type": "perk", "settings": { "icon": "store", "title": "Ritiro in negozio", "text": "Gratuito, a Dogana" } },
+        { "type": "perk", "settings": { "icon": "return", "title": "Reso facile", "text": "Entro 14 giorni" } },
+        { "type": "perk", "settings": { "icon": "card", "title": "Pagamenti sicuri", "text": "Carte e PayPal" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

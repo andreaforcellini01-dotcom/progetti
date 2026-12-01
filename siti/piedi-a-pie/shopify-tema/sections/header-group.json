@@ -1,0 +1,28 @@
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "announcement": {
+      "type": "announcement-bar",
+      "blocks": {
+        "a1": { "type": "message", "settings": { "text": "Spedizione gratuita da 120 €" } },
+        "a2": { "type": "message", "settings": { "text": "Ritiro gratuito in negozio a Dogana" } },
+        "a3": { "type": "message", "settings": { "text": "Reso facile entro 14 giorni" } }
+      },
+      "block_order": ["a1", "a2", "a3"],
+      "settings": {}
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "menu": "main-menu",
+        "logo_text": "Piedi <em>a</em> Piè",
+        "show_store_link": true,
+        "store_link": "/#visita",
+        "show_search": true,
+        "show_account": true
+      }
+    }
+  },
+  "order": ["announcement", "header"]
+}

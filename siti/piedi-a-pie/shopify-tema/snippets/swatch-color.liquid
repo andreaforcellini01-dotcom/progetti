@@ -1,0 +1,38 @@
+{%- comment -%}
+  Restituisce il colore CSS di un valore di opzione "Colore".
+  Usa il campione impostato in Shopify (se c'è), altrimenti riconosce i nomi più comuni.
+  Parametro: value (product_option_value)
+{%- endcomment -%}
+{%- if value.swatch.color -%}
+  {{- value.swatch.color -}}
+{%- else -%}
+  {%- assign h = value.name | default: value | handle -%}
+  {%- case h -%}
+    {%- when 'rosso', 'red' -%}#a3242b
+    {%- when 'bordeaux', 'vinaccia' -%}#5e1a26
+    {%- when 'nero', 'black' -%}#1c1917
+    {%- when 'bianco', 'white', 'off-white' -%}#f3f0ea
+    {%- when 'panna', 'avorio', 'crema' -%}#efe6d4
+    {%- when 'nude', 'cipria' -%}#d9b9a0
+    {%- when 'rosa', 'pink' -%}#e3a9b4
+    {%- when 'beige', 'sabbia' -%}#cdb79a
+    {%- when 'cammello', 'camel' -%}#b08a66
+    {%- when 'cuoio', 'marrone', 'cognac', 'tabacco', 'brown' -%}#7a4a2b
+    {%- when 'taupe', 'tortora' -%}#8b7d72
+    {%- when 'grigio', 'grey', 'gray' -%}#6f6a66
+    {%- when 'oro', 'gold', 'platino' -%}#c9a45c
+    {%- when 'argento', 'silver' -%}#bfc1c2
+    {%- when 'blu', 'blue', 'navy', 'blu-navy' -%}#24335a
+    {%- when 'blu-notte' -%}#1e2a4a
+    {%- when 'azzurro', 'celeste', 'righe-azzurre' -%}#8fb1cf
+    {%- when 'jeans', 'denim' -%}#4c6a8f
+    {%- when 'verde', 'green', 'oliva' -%}#6a7f3a
+    {%- when 'smeraldo' -%}#1f6b5a
+    {%- when 'ottanio', 'petrolio' -%}#1f4a55
+    {%- when 'giallo', 'yellow', 'senape' -%}#d6a733
+    {%- when 'arancio', 'arancione', 'orange' -%}#d7713a
+    {%- when 'viola', 'lilla', 'glicine' -%}#8e7aa8
+    {%- when 'naturale', 'rafia', 'paglia' -%}#d8b98f
+    {%- else -%}var(--sand)
+  {%- endcase -%}
+{%- endif -%}

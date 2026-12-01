@@ -1,0 +1,118 @@
+<section class="section section--sand" id="{{ section.settings.anchor | default: 'visita' | handle }}" aria-labelledby="Visit-{{ section.id }}">
+  <div class="wrap visit-grid">
+    <div>
+      {%- if section.settings.eyebrow != blank -%}<p class="eyebrow">{{ section.settings.eyebrow | escape }}</p>{%- endif -%}
+      <h2 id="Visit-{{ section.id }}">{{ section.settings.heading | escape }}</h2>
+      <ul class="contact-list">
+        {%- if section.settings.address != blank -%}
+          <li>{% render 'icon', name: 'pin' %}
+            <div><small>{{ 'store.address' | t }}</small>
+              <a href="https://www.google.com/maps/search/?api=1&query={{ section.settings.map_query | default: section.settings.address | url_encode }}" target="_blank" rel="noopener">{{ section.settings.address | escape | newline_to_br }}</a>
+            </div></li>
+        {%- endif -%}
+        {%- if section.settings.phone != blank -%}
+          <li>{% render 'icon', name: 'phone' %}
+            <div><small>{{ 'store.phone' | t }}</small><a href="tel:{{ section.settings.phone_intl | default: section.settings.phone | remove: ' ' }}">{{ section.settings.phone | escape }}</a></div></li>
+        {%- endif -%}
+        {%- if section.settings.email != blank -%}
+          <li>{% render 'icon', name: 'mail' %}
+            <div><small>{{ 'store.email' | t }}</small><a href="mailto:{{ section.settings.email }}">{{ section.settings.email | escape }}</a></div></li>
+        {%- endif -%}
+        {%- if section.settings.whatsapp != blank -%}
+          <li>{% render 'icon', name: 'whatsapp' %}
+            <div><small>WhatsApp</small><a href="https://wa.me/{{ section.settings.whatsapp | remove: ' ' | remove: '+' }}" target="_blank" rel="noopener">{{ section.settings.whatsapp | escape }}</a></div></li>
+        {%- endif -%}
+      </ul>
+
+      {%- if section.blocks.size > 0 -%}
+        <p class="status" data-status><i></i><span></span></p>
+        <table class="hours" aria-label="{{ 'store.hours' | t }}" data-hours data-tz="{{ section.settings.timezone }}">
+          <tbody>
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign ranges = ''
+                if block.settings.closed == false
+                  if block.settings.open_1 != blank and block.settings.close_1 != blank
+                    assign ranges = block.settings.open_1 | append: '-' | append: block.settings.close_1
+                  endif
+                  if block.settings.open_2 != blank and block.settings.close_2 != blank
+                    if ranges != ''
+                      assign ranges = ranges | append: ','
+                    endif
+                    assign ranges = ranges | append: block.settings.open_2 | append: '-' | append: block.settings.close_2
+                  endif
+                endif
+              -%}
+              <tr data-day="{{ block.settings.day }}" data-ranges="{{ ranges }}" {{ block.shopify_attributes }}>
+                <th scope="row" data-today="{{ 'store.today' | t }}">{{ block.settings.label | escape }}</th>
+                <td>
+                  {%- if ranges == '' -%}{{ 'store.closed' | t }}{%- else -%}{{ ranges | replace: '-', '–' | replace: ',', ' · ' }}{%- endif -%}
+                </td>
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+      {%- endif -%}
+      {%- if section.settings.note != blank -%}<div class="note">{{ section.settings.note }}</div>{%- endif -%}
+    </div>
+    {%- if section.settings.show_map -%}
+      <div class="map">
+        <iframe title="{{ 'store.map_title' | t: address: section.settings.address | escape }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps?q={{ section.settings.map_query | default: section.settings.address | url_encode }}&output=embed"></iframe>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Orari e contatti",
+  "max_blocks": 7,
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Testo piccolo", "default": "Vieni a trovarci" },
+    { "type": "text", "id": "heading", "label": "Titolo", "default": "La boutique a Dogana" },
+    { "type": "textarea", "id": "address", "label": "Indirizzo", "default": "Via III Settembre 218\n47891 Dogana – Repubblica di San Marino" },
+    { "type": "text", "id": "map_query", "label": "Indirizzo per la mappa", "default": "Via III Settembre 218, 47891 Dogana, San Marino" },
+    { "type": "text", "id": "phone", "label": "Telefono (come mostrarlo)", "default": "0549 909092" },
+    { "type": "text", "id": "phone_intl", "label": "Telefono per la chiamata (con prefisso)", "default": "+3780549909092" },
+    { "type": "text", "id": "email", "label": "Email" },
+    { "type": "text", "id": "whatsapp", "label": "WhatsApp (con prefisso, es. +378 ...)" },
+    { "type": "checkbox", "id": "show_map", "label": "Mostra mappa", "default": true },
+    { "type": "text", "id": "timezone", "label": "Fuso orario", "default": "Europe/San_Marino", "info": "Serve per mostrare \"Aperto ora / Chiuso ora\"." },
+    { "type": "richtext", "id": "note", "label": "Nota sotto gli orari", "default": "<p>Dall'Italia componi 0549 909092; dall'estero +378 0549 909092.</p>" },
+    { "type": "text", "id": "anchor", "label": "Ancora (per i link)", "default": "visita" }
+  ],
+  "blocks": [
+    {
+      "type": "day",
+      "name": "Giorno",
+      "settings": [
+        { "type": "select", "id": "day", "label": "Giorno", "default": "1", "options": [
+          { "value": "1", "label": "Lunedì" }, { "value": "2", "label": "Martedì" }, { "value": "3", "label": "Mercoledì" },
+          { "value": "4", "label": "Giovedì" }, { "value": "5", "label": "Venerdì" }, { "value": "6", "label": "Sabato" }, { "value": "0", "label": "Domenica" }
+        ] },
+        { "type": "text", "id": "label", "label": "Nome mostrato", "default": "Lunedì" },
+        { "type": "checkbox", "id": "closed", "label": "Chiuso tutto il giorno", "default": false },
+        { "type": "text", "id": "open_1", "label": "Mattina – apertura (hh:mm)", "default": "09:30" },
+        { "type": "text", "id": "close_1", "label": "Mattina – chiusura (hh:mm)", "default": "12:30" },
+        { "type": "text", "id": "open_2", "label": "Pomeriggio – apertura (hh:mm)", "default": "15:30" },
+        { "type": "text", "id": "close_2", "label": "Pomeriggio – chiusura (hh:mm)", "default": "19:30" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Orari e contatti",
+      "blocks": [
+        { "type": "day", "settings": { "day": "1", "label": "Lunedì" } },
+        { "type": "day", "settings": { "day": "2", "label": "Martedì" } },
+        { "type": "day", "settings": { "day": "3", "label": "Mercoledì" } },
+        { "type": "day", "settings": { "day": "4", "label": "Giovedì" } },
+        { "type": "day", "settings": { "day": "5", "label": "Venerdì" } },
+        { "type": "day", "settings": { "day": "6", "label": "Sabato" } },
+        { "type": "day", "settings": { "day": "0", "label": "Domenica", "closed": true } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,95 @@
+<div class="header-wrapper" {{ section.shopify_attributes }}>
+<header class="header">
+  <div class="wrap">
+    <nav class="nav" aria-label="{{ 'general.main_navigation' | t }}">
+      {%- for link in section.settings.menu.links -%}
+        <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title }}</a>
+      {%- endfor -%}
+    </nav>
+    <button type="button" class="icon-btn menu-btn" data-menu-open aria-label="{{ 'general.open_menu' | t }}" aria-expanded="false" aria-controls="mobileNav">
+      {% render 'icon', name: 'menu' %}
+    </button>
+
+    {%- if request.page_type == 'index' -%}<h1 class="logo">{%- else -%}<div class="logo">{%- endif -%}
+      <a href="{{ routes.root_url }}" style="text-decoration:none">
+        {%- if section.settings.logo != blank -%}
+          {%- assign logo_style = 'max-height:' | append: section.settings.logo_height | append: 'px' -%}
+          {{ section.settings.logo | image_url: height: 120 | image_tag: alt: shop.name, style: logo_style, loading: 'eager' }}
+        {%- else -%}
+          <span class="sr">{{ shop.name }}</span><span aria-hidden="true">{{ section.settings.logo_text | default: shop.name }}</span>
+        {%- endif -%}
+      </a>
+    {%- if request.page_type == 'index' -%}</h1>{%- else -%}</div>{%- endif -%}
+
+    <div class="tools">
+      {%- if section.settings.show_search -%}
+        <a class="icon-btn hide-xs" href="{{ routes.search_url }}" data-search-toggle aria-label="{{ 'general.search' | t }}" aria-expanded="false" aria-controls="searchBar">
+          {% render 'icon', name: 'search' %}
+        </a>
+      {%- endif -%}
+      {%- if section.settings.show_store_link and section.settings.store_link != blank -%}
+        <a class="icon-btn hide-xs" href="{{ section.settings.store_link }}" aria-label="{{ 'general.store_location' | t }}">
+          {% render 'icon', name: 'pin' %}
+        </a>
+      {%- endif -%}
+      {%- if section.settings.show_account and shop.customer_accounts_enabled -%}
+        <a class="icon-btn hide-xs" href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" aria-label="{{ 'general.account' | t }}">
+          {% render 'icon', name: 'user' %}
+        </a>
+      {%- endif -%}
+      <a class="icon-btn" href="{{ routes.cart_url }}" data-open-cart aria-label="{{ 'cart.title' | t }}">
+        {% render 'icon', name: 'bag' %}
+        <span class="badge" data-cart-count {% if cart.item_count == 0 %}hidden{% endif %}>{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+{%- if section.settings.show_search -%}
+<div class="search-bar" id="searchBar" hidden>
+  <div class="wrap">
+    <form action="{{ routes.search_url }}" method="get" role="search">
+      <label class="sr" for="headerSearch">{{ 'general.search' | t }}</label>
+      <input id="headerSearch" type="search" name="q" placeholder="{{ 'general.search_placeholder' | t }}" autocomplete="off">
+      <input type="hidden" name="options[prefix]" value="last">
+      <button type="submit" class="icon-btn" aria-label="{{ 'general.search' | t }}">{% render 'icon', name: 'search' %}</button>
+    </form>
+  </div>
+</div>
+{%- endif -%}
+</div>
+
+<nav class="mobile-nav" id="mobileNav" aria-label="{{ 'general.mobile_navigation' | t }}">
+  <button type="button" class="icon-btn close" data-menu-close aria-label="{{ 'general.close_menu' | t }}">{% render 'icon', name: 'close' %}</button>
+  {%- for link in section.settings.menu.links -%}
+    <a href="{{ link.url }}">{{ link.title }}</a>
+    {%- for child in link.links -%}
+      <a href="{{ child.url }}" style="font-size:1.4rem;padding-left:1rem">{{ child.title }}</a>
+    {%- endfor -%}
+  {%- endfor -%}
+  {%- if section.settings.show_search -%}<a href="{{ routes.search_url }}">{{ 'general.search' | t }}</a>{%- endif -%}
+  {%- if section.settings.show_store_link and section.settings.store_link != blank -%}<a href="{{ section.settings.store_link }}">{{ 'general.store_location' | t }}</a>{%- endif -%}
+  {%- if section.settings.show_account and shop.customer_accounts_enabled -%}
+    <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}">{{ 'general.account' | t }}</a>
+  {%- endif -%}
+</nav>
+
+{% schema %}
+{
+  "name": "Intestazione",
+  "class": "header-section",
+  "settings": [
+    { "type": "header", "content": "Logo" },
+    { "type": "image_picker", "id": "logo", "label": "Logo (immagine)", "info": "Se vuoto viene usato il logo testuale qui sotto." },
+    { "type": "range", "id": "logo_height", "label": "Altezza logo", "min": 24, "max": 60, "step": 2, "unit": "px", "default": 40 },
+    { "type": "text", "id": "logo_text", "label": "Logo testuale", "default": "Piedi <em>a</em> Piè", "info": "Metti tra <em> e </em> la parte da mostrare in corsivo colorato." },
+    { "type": "header", "content": "Navigazione" },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
+    { "type": "checkbox", "id": "show_search", "label": "Mostra ricerca", "default": true },
+    { "type": "checkbox", "id": "show_account", "label": "Mostra icona account", "default": true },
+    { "type": "checkbox", "id": "show_store_link", "label": "Mostra icona \"Dove siamo\"", "default": true },
+    { "type": "text", "id": "store_link", "label": "Link \"Dove siamo\"", "default": "/#visita", "info": "Indirizzo della sezione orari e contatti. Di solito /#visita" }
+  ],
+  "enabled_on": { "groups": ["header"] }
+}
+{% endschema %}

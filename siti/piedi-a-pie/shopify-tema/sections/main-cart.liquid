@@ -1,0 +1,40 @@
+<div class="wrap">
+  <header class="page-head"><h1 class="h1">{{ 'cart.title' | t }}</h1></header>
+  <div class="page-body" data-cart-page>
+    {%- if cart.item_count > 0 -%}
+      <form action="{{ routes.cart_url }}" method="post" class="cart-page" id="CartPageForm">
+        <div data-cart-body>{% render 'cart-lines' %}</div>
+        <div class="summary">
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <div class="row row--muted"><span>{{ discount.title }}</span><span>−{{ discount.total_allocated_amount | money }}</span></div>
+          {%- endfor -%}
+          <div class="row row--total"><span>{{ 'cart.subtotal' | t }}</span><span>{{ cart.total_price | money }}</span></div>
+          <p class="row--muted" style="margin:0 0 1rem">{{ 'cart.taxes_shipping' | t }}</p>
+          {%- if section.settings.show_note -%}
+            <label class="opt-label" for="CartNote" style="margin-top:0">{{ 'cart.note' | t }}</label>
+            <textarea id="CartNote" class="cart-note" name="note" rows="3">{{ cart.note }}</textarea>
+          {%- endif -%}
+          <button type="submit" name="checkout" class="btn btn--block" style="margin-top:1rem">{{ 'cart.checkout' | t }}</button>
+          {%- if additional_checkout_buttons and section.settings.show_dynamic -%}
+            <div style="margin-top:.8rem">{{ content_for_additional_checkout_buttons }}</div>
+          {%- endif -%}
+          <noscript><button type="submit" name="update" class="btn btn--ghost btn--block" style="margin-top:.6rem">{{ 'cart.update' | t }}</button></noscript>
+        </div>
+      </form>
+    {%- else -%}
+      <div class="cart-empty">
+        <p>{{ 'cart.empty' | t }}</p>
+        <a class="btn" href="{{ routes.all_products_collection_url }}" style="margin-top:1rem">{{ 'cart.continue' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Carrello",
+  "settings": [
+    { "type": "checkbox", "id": "show_note", "label": "Mostra campo note per l'ordine", "default": true },
+    { "type": "checkbox", "id": "show_dynamic", "label": "Mostra pulsanti di pagamento rapido (es. PayPal)", "default": true }
+  ]
+}
+{% endschema %}

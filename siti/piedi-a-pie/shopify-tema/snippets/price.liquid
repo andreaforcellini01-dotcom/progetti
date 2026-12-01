@@ -1,0 +1,26 @@
+{%- comment -%}
+  Prezzo con eventuale prezzo barrato. Parametri: product (obbligatorio), variant (facoltativo)
+{%- endcomment -%}
+{%- liquid
+  assign target = variant | default: product.selected_or_first_available_variant
+  if variant
+    assign p = target.price
+    assign cap = target.compare_at_price
+  else
+    assign p = product.price
+    assign cap = product.compare_at_price
+  endif
+-%}
+<p class="price" data-price>
+  {%- if cap > p -%}
+    <s><span class="sr">{{ 'products.regular_price' | t }}</span>{{ cap | money }}</s>
+    <span class="now"><span class="sr">{{ 'products.sale_price' | t }}</span>{{ p | money }}</span>
+  {%- else -%}
+    {%- if variant == blank and product.price_varies -%}
+      {%- assign p_money = p | money -%}
+      <span>{{ 'products.from_price' | t: price: p_money }}</span>
+    {%- else -%}
+      <span>{{ p | money }}</span>
+    {%- endif -%}
+  {%- endif -%}
+</p>

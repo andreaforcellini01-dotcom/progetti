@@ -1,0 +1,16 @@
+{
+  "current": "Default",
+  "presets": {
+    "Default": {
+      "color_background": "#f7f3ee",
+      "color_paper": "#fffdfa",
+      "color_sand": "#ece4da",
+      "color_text": "#1c1917",
+      "color_accent": "#9c5b45",
+      "footer_logo_text": "Piedi a Piè",
+      "free_shipping_threshold": 120,
+      "card_show_vendor": false,
+      "card_hover_image": true
+    }
+  }
+}

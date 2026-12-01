@@ -1,0 +1,37 @@
+<div class="wrap">
+  <header class="page-head">
+    <h1 class="h1">{{ 'search.title' | t }}</h1>
+    <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
+      <label class="sr" for="SearchPage">{{ 'general.search' | t }}</label>
+      <input id="SearchPage" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'general.search_placeholder' | t }}">
+      <input type="hidden" name="options[prefix]" value="last">
+      <button type="submit">{{ 'general.search' | t }}</button>
+    </form>
+    {%- if search.performed -%}<p class="count" style="margin-top:1.2rem">{{ 'search.results' | t: count: search.results_count, terms: search.terms }}</p>{%- endif -%}
+  </header>
+  <div class="page-body">
+    {%- if search.performed -%}
+      {%- paginate search.results by 24 -%}
+        {%- assign products = search.results | where: 'object_type', 'product' -%}
+        {%- if products.size > 0 -%}
+          <div class="grid">
+            {%- for item in products -%}{% render 'product-card', product: item, loading: 'lazy' %}{%- endfor -%}
+          </div>
+        {%- endif -%}
+        {%- for item in search.results -%}
+          {%- unless item.object_type == 'product' -%}
+            <a class="search-result" href="{{ item.url }}">
+              <span></span>
+              <span><strong>{{ item.title }}</strong><br><span class="row--muted">{{ item.content | strip_html | truncatewords: 24 }}</span></span>
+            </a>
+          {%- endunless -%}
+        {%- endfor -%}
+        {%- if search.results_count == 0 -%}<div class="empty"><p>{{ 'search.none' | t }}</p></div>{%- endif -%}
+        {%- if paginate.pages > 1 -%}{% render 'pagination', paginate: paginate %}{%- endif -%}
+      {%- endpaginate -%}
+    {%- endif -%}
+  </div>
+</div>
+{% schema %}
+{ "name": "Ricerca", "settings": [] }
+{% endschema %}

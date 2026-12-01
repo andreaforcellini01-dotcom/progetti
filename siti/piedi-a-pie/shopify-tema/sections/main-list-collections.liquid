@@ -1,0 +1,21 @@
+<div class="wrap">
+  <header class="page-head"><h1 class="h1">{{ 'collections.all_collections' | t }}</h1></header>
+  <div class="cats cats--3 page-body" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
+    {%- for collection in collections -%}
+      {%- if collection.products_count > 0 -%}
+        <a class="cat" href="{{ collection.url }}">
+          {%- assign img = collection.featured_image | default: collection.products.first.featured_media.preview_image -%}
+          {%- if img -%}
+            {{ img | image_url: width: 900 | image_tag: loading: 'lazy', widths: '400, 600, 900', sizes: '(min-width: 760px) 33vw, 50vw', alt: collection.title }}
+          {%- else -%}
+            {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+          <span class="cat__label"><strong>{{ collection.title }}</strong><small>{{ collection.products_count }}</small></span>
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</div>
+{% schema %}
+{ "name": "Elenco collezioni", "settings": [] }
+{% endschema %}
