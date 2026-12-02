@@ -24,18 +24,18 @@ Conviene farlo da computer: l'app Shopify del telefono non permette di caricare 
 
 Servono perché i pulsanti della home portano a `/collections/scarpe`, `/collections/abbigliamento` e `/collections/accessori`.
 
-Per ognuna: **Prodotti → Collezioni → Crea collezione**
+Per ognuna: **Prodotti → Collezioni → Aggiungi collezione**
 
 - Titolo: `Scarpe` (poi `Abbigliamento`, poi `Accessori`)
-- Tipo di collezione: **Automatica**
-- Condizione: **Tipo di prodotto** · **è uguale a** · `Scarpe` (o `Abbigliamento`, `Accessori`)
-- Salva.
+- Nel riquadro **Fonti** → **Prodotti** imposta la condizione: **Tipo** · **è uguale a** · `Scarpe` (o `Abbigliamento`, `Accessori`)
+- Salva. Con i prodotti di prova devono risultare: Scarpe 5, Abbigliamento 8, Accessori 1.
+- Controlla in fondo alla pagina (sezione motori di ricerca) che l'indirizzo finisca con `/collections/scarpe` e non con `scarpe-1`. Se Shopify aveva già creato collezioni con lo stesso nome (vuote, senza condizioni), cancellale prima.
 
 Così ogni nuovo prodotto finisce da solo nella collezione giusta, basta compilare il campo **Tipo**.
 
 ## 4. Sistema il menu
 
-**Negozio online → Navigazione → Menu principale**: metti queste voci
+**Contenuto → Menu → Menu principale** (nelle versioni vecchie di Shopify: Negozio online → Navigazione): togli Home e Novità e metti queste voci
 
 | Voce | Link |
 |---|---|
@@ -44,7 +44,7 @@ Così ogni nuovo prodotto finisce da solo nella collezione giusta, basta compila
 | Accessori | Collezioni → Accessori |
 | Chi siamo | `/#chi-siamo` |
 
-Il menu **Footer** compare nella colonna "Assistenza" del piè di pagina: aggiungi lì le informative (resi, privacy, spedizioni).
+Il menu **Footer** (sempre in Contenuto → Menu) compare nella colonna "Assistenza" del piè di pagina: aggiungi lì le informative (resi, privacy, spedizioni).
 
 ## 5. Impostazioni da fare in Shopify (non dipendono dal tema)
 
