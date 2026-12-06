@@ -14,6 +14,7 @@ Tutti i miei progetti in un unico posto.
 |---|---|---|
 | Piedi a Piè (bozza) – e-commerce scarpe e moda donna | `siti/piedi-a-pie/` | [apri](https://andreaforcellini01-dotcom.github.io/progetti/siti/piedi-a-pie/) |
 | Too Chic Hairstyle (bozza) – sito parrucchiere | `siti/too-chic/` | [apri](https://andreaforcellini01-dotcom.github.io/progetti/siti/too-chic/) |
+| Fisioterapia Ganzerli (bozza) – rifacimento sito studio di fisioterapia | `siti/fisioterapia-ganzerli/` | [apri](https://andreaforcellini01-dotcom.github.io/progetti/siti/fisioterapia-ganzerli/) |
 
 I siti sono pubblicati con GitHub Pages su
 https://andreaforcellini01-dotcom.github.io/progetti/

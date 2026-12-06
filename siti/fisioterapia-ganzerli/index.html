@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fisioterapia Ganzerli – Fisioterapia, osteopatia e massaggi a Borgo Maggiore</title>
+<!-- BOZZA: togliere questa riga quando il sito va online definitivamente -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Fisioterapia Ganzerli, Borgo Maggiore (San Marino). Fisioterapia, osteopatia, tecarterapia, laser, onde d'urto e i massaggi ayurvedici del Centro benessere Mary. Prenota la tua visita.">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:title" content="Fisioterapia Ganzerli – Borgo Maggiore, San Marino">
+<meta property="og:description" content="Fisioterapia, osteopatia e Centro benessere Mary. Prenota la tua visita.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:image" content="img/hero.jpg">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="preload" as="image" href="img/hero.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MedicalClinic",
+  "name": "Fisioterapia Ganzerli",
+  "legalName": "Fisioterapia Ganzerli S.r.l.",
+  "url": "https://www.fisioterapiaganzerli.com/",
+  "medicalSpecialty": ["PhysicalTherapy", "Osteopathic"],
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Borgo Maggiore",
+    "addressCountry": "SM"
+  }
+}
+</script>
+<style>
+/*
+  Fisioterapia Ganzerli — rifacimento del sito (bozza)
+  Colori presi dal sito attuale: azzurro #E7F6F8, verde #68CF28, verde scuro #22914A.
+  Il verde chiaro non regge il testo bianco (contrasto 2:1), quindi sui pulsanti
+  il testo è scuro. Per il testo verde si usa una variante più scura del #22914A.
+*/
+:root {
+  --paper: #fbfaf7;
+  --paper-2: #f3f1ec;
+  --aqua: #e7f6f8;
+  --aqua-line: #cbe7eb;
+  --green: #68cf28;
+  --green-hover: #5bbd1f;
+  --green-brand: #22914a;
+  --green-ink: #166b37;
+  --ink: #1c2420;
+  --ink-2: #3f4a45;
+  --muted: #66716c;
+  --line: #e3e0d8;
+  --night: #17211c;
+  --night-2: #202c26;
+  --night-line: #34423a;
+  --sand: #efe6da;
+
+  --f-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-serif: "Newsreader", Georgia, "Times New Roman", serif;
+
+  --wrap: 76rem;
+  --pad: clamp(1.25rem, 4vw, 2.5rem);
+  --header-h: 72px;
+  --radius: 6px;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 12px); }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--f-sans);
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+p { margin: 0 0 1em; }
+h1, h2, h3 { margin: 0; font-weight: 400; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--green-brand); outline-offset: 3px; border-radius: 2px; }
+
+.wrap { width: min(100% - var(--pad) * 2, var(--wrap)); margin-inline: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--ink); color: #fff; padding: .6rem 1rem; border-radius: var(--radius); }
+.skip:focus { top: 1rem; }
+
+/* ---------- tipografia ---------- */
+.eyebrow {
+  display: flex; align-items: center; gap: .75rem;
+  margin: 0 0 1.25rem;
+  font-size: .75rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--green-ink);
+}
+.eyebrow .n { font-variant-numeric: tabular-nums; color: var(--muted); }
+.eyebrow .n::after { content: ""; display: inline-block; width: 1.5rem; height: 1px; background: currentColor; vertical-align: middle; margin-left: .75rem; opacity: .6; }
+.display {
+  font-family: var(--f-serif);
+  font-size: clamp(2.5rem, 5.4vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -.02em;
+  font-variation-settings: "opsz" 72;
+}
+.h2 {
+  font-family: var(--f-serif);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -.015em;
+  font-variation-settings: "opsz" 60;
+}
+.h2 em, .display em { font-style: italic; color: var(--green-ink); }
+.lead { font-size: clamp(1.125rem, 1.4vw, 1.25rem); line-height: 1.6; color: var(--ink-2); }
+
+/* ---------- pulsanti ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: .6rem;
+  min-height: 48px; padding: .8rem 1.35rem;
+  border: 0; border-radius: var(--radius);
+  font-weight: 600; font-size: 1rem; line-height: 1.2; text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s ease, transform .15s ease;
+}
+.btn svg { width: 18px; height: 18px; flex: none; transition: transform .2s ease; }
+.btn:hover svg { transform: translateX(3px); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--green); color: #0d2414; }
+.btn-primary:hover { background: var(--green-hover); }
+.btn-dark { background: var(--ink); color: #fff; }
+.btn-dark:hover { background: #000; }
+.link-arrow {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-weight: 600; text-decoration: none; color: var(--green-ink);
+  border-bottom: 1px solid currentColor; padding-bottom: 1px;
+}
+.link-arrow:hover { color: var(--ink); }
+
+/* ---------- testata ---------- */
+.topbar { background: var(--aqua); border-bottom: 1px solid var(--aqua-line); font-size: .8125rem; color: var(--ink-2); }
+.topbar .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 38px; }
+.topbar a { text-decoration: none; font-weight: 500; }
+.topbar a:hover { text-decoration: underline; }
+.topbar .badge { display: inline-flex; align-items: center; gap: .45rem; }
+.topbar .badge svg { width: 15px; height: 15px; color: var(--green-brand); flex: none; }
+
+.header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(251, 250, 247, .92);
+  backdrop-filter: saturate(140%) blur(10px);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s ease;
+}
+.header.is-stuck { border-bottom-color: var(--line); }
+.header .wrap { display: flex; align-items: center; gap: 2rem; height: var(--header-h); }
+.brand { flex: none; display: block; }
+.brand img { width: 188px; height: auto; }
+.nav { margin-left: auto; }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: .25rem; }
+.nav a {
+  display: block; padding: .55rem .8rem;
+  font-size: .9375rem; font-weight: 500; text-decoration: none; color: var(--ink-2);
+  border-radius: var(--radius);
+}
+.nav a:hover { color: var(--ink); background: var(--paper-2); }
+.nav a[aria-current="true"] { color: var(--green-ink); }
+.header .btn { min-height: 42px; padding: .6rem 1.05rem; font-size: .9375rem; }
+.menu-toggle { display: none; }
+
+@media (max-width: 960px) {
+  :root { --header-h: 64px; }
+  .brand img { width: 160px; }
+  .header .wrap { gap: 1rem; }
+  .header .btn { display: none; }
+  .menu-toggle {
+    display: inline-flex; align-items: center; gap: .5rem; margin-left: auto;
+    min-height: 44px; padding: .5rem .85rem;
+    background: transparent; border: 1px solid var(--line); border-radius: var(--radius);
+    font-weight: 600; font-size: .9375rem; cursor: pointer;
+  }
+  .menu-toggle .bars { position: relative; width: 16px; height: 10px; }
+  .menu-toggle .bars::before, .menu-toggle .bars::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 2px; background: currentColor; transition: transform .2s ease, top .2s ease;
+  }
+  .menu-toggle .bars::before { top: 0; }
+  .menu-toggle .bars::after { top: 8px; }
+  .menu-toggle[aria-expanded="true"] .bars::before { top: 4px; transform: rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] .bars::after { top: 4px; transform: rotate(-45deg); }
+  .nav {
+    position: fixed; inset: var(--header-h) 0 auto 0;
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: .5rem var(--pad) 1.25rem;
+    display: none;
+  }
+  .nav.is-open { display: block; }
+  .nav ul { flex-direction: column; gap: 0; }
+  .nav a { padding: .9rem 0; font-size: 1.125rem; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .nav a:hover { background: none; }
+  .topbar .area { display: none; }
+}
+@media (max-width: 560px) { .topbar .long { display: none; } }
+
+/* ---------- hero ---------- */
+.hero { position: relative; }
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  min-height: min(calc(100svh - var(--header-h) - 38px), 760px);
+}
+.hero-copy {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(3rem, 7vw, 6rem) clamp(2rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5rem) 0;
+  padding-left: max(var(--pad), calc((100vw - var(--wrap)) / 2));
+}
+.hero .display { max-width: 12ch; margin-bottom: 1.5rem; }
+.hero .lead { max-width: 34rem; margin-bottom: 2rem; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.75rem; }
+.hero-media { position: relative; margin: 0; background: var(--sand); }
+.hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: 58% 40%; }
+.hero-media figcaption {
+  position: absolute; left: 1.25rem; bottom: 1.25rem;
+  max-width: 20rem;
+  background: var(--paper); color: var(--ink-2);
+  padding: .9rem 1.1rem; border-radius: var(--radius);
+  font-size: .875rem; line-height: 1.45;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+.hero-media figcaption strong { display: block; color: var(--ink); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; min-height: 0; }
+  .hero-copy { padding: 2.75rem var(--pad) 2.5rem; }
+  .hero-media { aspect-ratio: 4 / 3; }
+  .hero-media figcaption { display: none; }
+}
+
+/* ---------- indice delle discipline ---------- */
+.index { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); }
+.index ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+.index li + li { border-left: 1px solid var(--line); }
+.index a {
+  display: grid; grid-template-columns: auto 1fr auto; gap: .25rem 1rem; align-items: baseline;
+  height: 100%;
+  padding: 1.75rem clamp(1rem, 2.5vw, 2rem);
+  text-decoration: none;
+  transition: background-color .2s ease;
+}
+.index li:first-child a { padding-left: 0; }
+.index a:hover { background: var(--paper-2); }
+.index li:first-child a:hover { background: none; }
+.index .n { font-size: .8125rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.index .t { font-family: var(--f-serif); font-size: 1.5rem; line-height: 1.2; }
+.index .arrow { color: var(--green-ink); transition: transform .2s ease; }
+.index a:hover .arrow { transform: translateX(4px); }
+.index .d { grid-column: 2 / 3; font-size: .9375rem; color: var(--muted); line-height: 1.5; }
+@media (max-width: 800px) {
+  .index ol { grid-template-columns: 1fr; }
+  .index li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .index a, .index li:first-child a { padding: 1.25rem 0; }
+}
+
+/* ---------- sezioni ---------- */
+.section { padding: clamp(4.5rem, 9vw, 8rem) 0; }
+.section-head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+.section-head .lead { margin: 0; }
+@media (max-width: 900px) { .section-head { grid-template-columns: 1fr; } }
+
+/* Fisioterapia */
+.physio-intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+.physio-intro figure { margin: 0; }
+.physio-intro figure img { border-radius: var(--radius); aspect-ratio: 3 / 2; object-fit: cover; }
+.physio-intro figcaption { margin-top: .75rem; font-size: .8125rem; color: var(--muted); }
+.approaches h3 { font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+.approaches ul { list-style: none; margin: 0 0 2rem; padding: 0; border-top: 1px solid var(--line); }
+.approaches li { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--line); font-weight: 500; }
+.approaches li span { color: var(--muted); font-weight: 400; font-size: .9375rem; text-align: right; }
+@media (max-width: 900px) { .physio-intro { grid-template-columns: 1fr; } }
+
+/* Terapie strumentali: elenco + scheda */
+.therapies { margin-top: clamp(4rem, 8vw, 6.5rem); }
+.therapies-head { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+.therapies-head h3 { font-family: var(--f-serif); font-size: clamp(1.625rem, 2.4vw, 2rem); line-height: 1.15; }
+.therapies-head p { margin: 0; color: var(--muted); font-size: .9375rem; max-width: 30rem; }
+.therapy-box {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  border: 1px solid var(--aqua-line); border-radius: 10px; overflow: hidden;
+  background: #fff;
+}
+.therapy-list { list-style: none; margin: 0; padding: .5rem; background: var(--aqua); counter-reset: t; }
+.therapy-list button {
+  counter-increment: t;
+  display: flex; align-items: center; gap: 1rem; width: 100%;
+  padding: .85rem 1rem; border: 0; border-radius: var(--radius);
+  background: transparent; text-align: left; cursor: pointer;
+  font-size: 1.0625rem; font-weight: 500; color: var(--ink-2);
+  transition: background-color .15s ease, color .15s ease;
+}
+.therapy-list button::before {
+  content: counter(t, decimal-leading-zero);
+  font-size: .75rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; width: 1.4rem;
+}
+.therapy-list button:hover { background: rgba(255,255,255,.6); color: var(--ink); }
+.therapy-list button[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(23, 60, 66, .08); }
+.therapy-list button[aria-selected="true"]::after {
+  content: ""; margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+}
+.therapy-panel { padding: clamp(1.75rem, 4vw, 3rem); }
+.therapy-panel[hidden] { display: none; }
+.therapy-panel h4 { margin: 0 0 1rem; font-family: var(--f-serif); font-weight: 400; font-size: clamp(1.75rem, 2.8vw, 2.25rem); line-height: 1.1; }
+.therapy-panel p { color: var(--ink-2); max-width: 36rem; }
+.therapy-panel dl { margin: 1.75rem 0 0; display: grid; grid-template-columns: max-content 1fr; gap: .6rem 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .9375rem; }
+.therapy-panel dt { color: var(--muted); }
+.therapy-panel dd { margin: 0; }
+.therapy-note { margin: 1rem 0 0; font-size: .875rem; color: var(--muted); }
+/* senza JavaScript le schede restano tutte visibili una sotto l'altra */
+.no-js .therapy-box { grid-template-columns: 1fr; }
+.no-js .therapy-list { display: none; }
+.no-js .therapy-panel + .therapy-panel { border-top: 1px solid var(--line); }
+@media (max-width: 800px) {
+  .therapy-box { grid-template-columns: 1fr; }
+  .therapy-list { display: flex; gap: .25rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .therapy-list::-webkit-scrollbar { display: none; }
+  .therapy-list li { flex: none; scroll-snap-align: start; }
+  .therapy-list button { white-space: nowrap; padding: .6rem .9rem; font-size: .9375rem; }
+  .therapy-list button::before, .therapy-list button[aria-selected="true"]::after { display: none; }
+  .therapy-panel dl { grid-template-columns: 1fr; gap: .1rem; }
+  .therapy-panel dd + dt { margin-top: .6rem; }
+}
+
+/* Fascia appuntamento */
+.band { background: var(--green); color: #0d2414; }
+.band .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; flex-wrap: wrap; padding-block: clamp(2.25rem, 4vw, 3rem); }
+.band p { margin: 0; font-family: var(--f-serif); font-size: clamp(1.75rem, 3.2vw, 2.6rem); line-height: 1.1; letter-spacing: -.01em; }
+.band .btn { background: #fff; color: var(--ink); }
+.band .btn:hover { background: var(--ink); color: #fff; }
+
+/* Osteopatia */
+.osteo { background: var(--aqua); }
+.osteo-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.osteo-media { position: relative; padding-bottom: 14%; }
+.osteo-media img { border-radius: var(--radius); }
+.osteo-media .main { aspect-ratio: 4 / 3; object-fit: cover; width: 88%; }
+.osteo-media .inset {
+  position: absolute; right: 0; bottom: 0; width: 38%;
+  aspect-ratio: 2 / 3; object-fit: cover;
+  border: 6px solid var(--aqua);
+}
+.osteo blockquote {
+  margin: 2rem 0; padding: 0 0 0 1.25rem; border-left: 2px solid var(--green-brand);
+  font-family: var(--f-serif); font-style: italic; font-size: 1.375rem; line-height: 1.35; color: var(--ink);
+}
+.osteo blockquote cite { display: block; margin-top: .5rem; font-family: var(--f-sans); font-style: normal; font-size: .8125rem; color: var(--muted); }
+.reasons { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1.5rem; }
+.reasons li { position: relative; padding-left: 1.1rem; font-size: .96875rem; }
+.reasons li::before { content: ""; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--green-brand); }
+@media (max-width: 900px) {
+  .osteo-grid { grid-template-columns: 1fr; }
+  .osteo-media { order: 2; }
+}
+@media (max-width: 480px) { .reasons { grid-template-columns: 1fr; } }
+
+/* Centro benessere Mary */
+.mary { background: var(--night); color: #e9ece7; }
+.mary .eyebrow { color: #9fdc78; }
+.mary .eyebrow .n { color: #93a39a; }
+.mary .h2 em { color: #b5e597; }
+.mary .lead { color: #c4ccc6; }
+.mary-top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: end; margin-bottom: clamp(3rem, 6vw, 4.5rem); }
+.mary-top figure { margin: 0; }
+.mary-top img { border-radius: var(--radius); aspect-ratio: 3 / 2; object-fit: cover; }
+.mary-copy .h2 { margin-bottom: 1.5rem; }
+.mary-copy .sign { margin: 1.5rem 0 0; font-size: .9375rem; color: #93a39a; }
+.menu { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(2rem, 5vw, 4.5rem); border-top: 1px solid var(--night-line); }
+.menu li { display: grid; grid-template-columns: 2.25rem 1fr; padding: 1.25rem 0; border-bottom: 1px solid var(--night-line); }
+.menu .n { font-size: .75rem; font-weight: 600; color: #7f8f86; padding-top: .45rem; font-variant-numeric: tabular-nums; }
+.menu h3 { font-family: var(--f-serif); font-size: 1.5rem; line-height: 1.2; color: #fff; margin-bottom: .25rem; }
+.menu p { margin: 0; font-size: .9375rem; color: #aeb8b1; line-height: 1.55; }
+.mary-foot { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; margin-top: 2.5rem; }
+.mary-foot p { margin: 0; color: #aeb8b1; font-size: .9375rem; }
+@media (max-width: 900px) {
+  .mary-top { grid-template-columns: 1fr; }
+  .menu { grid-template-columns: 1fr; }
+}
+
+/* Tappetino per agopressione */
+.mat { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 6vw, 5.5rem); align-items: center; }
+.mat-visual {
+  position: relative; aspect-ratio: 5 / 4; border-radius: 10px; overflow: hidden;
+  background: var(--paper-2);
+  display: grid; place-items: center;
+}
+.mat-visual .pad {
+  height: 78%; aspect-ratio: 2 / 3; border-radius: 10px;
+  transform: rotate(-8deg);
+  background-color: #2f7a4b;
+  background-image:
+    radial-gradient(circle at 50% 50%, #8fe25c 0 2.2px, #4fb52a 2.4px 4.4px, transparent 4.8px);
+  background-size: 15px 15px;
+  box-shadow: 0 18px 30px -18px rgba(20, 50, 30, .55), 0 2px 0 rgba(0,0,0,.08);
+}
+.mat-visual .tag {
+  position: absolute; right: 1rem; bottom: 1rem;
+  background: #fff; border-radius: var(--radius); padding: .5rem .8rem;
+  font-size: .8125rem; font-weight: 600; color: var(--ink-2);
+}
+.mat h2 { margin-bottom: 1.25rem; }
+.steps { list-style: none; margin: 1.5rem 0 1.75rem; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2rem 1fr; padding: .75rem 0; border-top: 1px solid var(--line); }
+.steps li::before { content: counter(s); font-weight: 600; color: var(--green-ink); }
+.instore { display: inline-flex; align-items: center; gap: .6rem; font-weight: 600; }
+.instore svg { width: 20px; height: 20px; color: var(--green-brand); }
+@media (max-width: 900px) { .mat { grid-template-columns: 1fr; } }
+
+/* Contatti */
+.contact { position: relative; background: var(--paper-2); }
+.contact-photo { height: clamp(220px, 32vw, 420px); overflow: hidden; }
+.contact-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.contact-grid {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 4.5rem);
+  margin-top: calc(clamp(3rem, 6vw, 5rem) * -1);
+  position: relative;
+}
+.contact-info { background: var(--paper); border-radius: 10px; padding: clamp(1.75rem, 3.5vw, 2.75rem); align-self: start; }
+.contact-info .h2 { margin-bottom: 1.25rem; }
+.contact-info > p { color: var(--ink-2); }
+.facts { margin: 2rem 0 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.facts div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--line); font-size: .9688rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+/* dati che mancano: si vedono, così non sfuggono prima della pubblicazione */
+.todo { background: #fff4c2; padding: 0 .3em; border-radius: 3px; color: #6b5300; font-size: .9em; }
+
+.form { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: clamp(1.75rem, 3.5vw, 2.75rem); align-self: start; }
+.form h3 { font-family: var(--f-serif); font-size: 1.75rem; line-height: 1.15; margin-bottom: .35rem; }
+.form > p { color: var(--muted); font-size: .9375rem; margin-bottom: 1.75rem; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field { margin-bottom: 1.1rem; }
+.field label { display: block; margin-bottom: .4rem; font-size: .875rem; font-weight: 600; }
+.field label span { font-weight: 400; color: var(--muted); }
+.field input, .field textarea {
+  width: 100%; padding: .8rem .9rem;
+  background: var(--paper); border: 1px solid #d6d2c8; border-radius: var(--radius);
+  font-size: 1rem; line-height: 1.4;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.field textarea { min-height: 140px; resize: vertical; }
+.field input:hover, .field textarea:hover { border-color: #b9b4a8; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--green-brand); background: #fff; box-shadow: 0 0 0 3px rgba(34, 145, 74, .15); }
+.field[data-invalid] input, .field[data-invalid] textarea { border-color: #b42318; }
+.field .err { display: none; margin-top: .35rem; font-size: .8125rem; color: #b42318; }
+.field[data-invalid] .err { display: block; }
+.consent { display: flex; gap: .7rem; align-items: flex-start; margin: .25rem 0 1.5rem; font-size: .875rem; color: var(--ink-2); }
+.consent input { width: 18px; height: 18px; margin: .15rem 0 0; accent-color: var(--green-brand); flex: none; }
+.consent[data-invalid] { color: #b42318; }
+.form-status { margin: 1rem 0 0; padding: .9rem 1rem; border-radius: var(--radius); background: var(--aqua); font-size: .9375rem; }
+.form-status[hidden] { display: none; }
+@media (max-width: 900px) {
+  .contact-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) { .row { grid-template-columns: 1fr; gap: 0; } }
+
+/* Piè di pagina */
+.footer { background: var(--night); color: #c4ccc6; font-size: .9375rem; padding: clamp(3.5rem, 6vw, 5rem) 0 calc(2rem + env(safe-area-inset-bottom, 0px)); }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2.5rem; padding-bottom: 3rem; border-bottom: 1px solid var(--night-line); }
+.footer .name { font-family: var(--f-serif); font-size: 1.75rem; line-height: 1.15; color: #fff; margin-bottom: .75rem; }
+.footer h2 { font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #7f8f86; margin-bottom: 1rem; }
+.footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.footer a { text-decoration: none; }
+.footer a:hover { color: #fff; text-decoration: underline; }
+.footer-bottom { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-top: 1.5rem; font-size: .8125rem; color: #7f8f86; }
+.footer .todo { background: #3a3523; color: #f1dc8a; }
+@media (max-width: 800px) { .footer-grid { grid-template-columns: 1fr 1fr; } .footer-grid > :first-child { grid-column: 1 / -1; } }
+
+/* Barra prenota su telefono */
+.mobile-cta { display: none; }
+@media (max-width: 960px) {
+  .mobile-cta {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: flex; gap: .75rem; align-items: center; justify-content: space-between;
+    padding: .7rem var(--pad) calc(.7rem + env(safe-area-inset-bottom, 0px));
+    background: rgba(251, 250, 247, .96); border-top: 1px solid var(--line);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transform: translateY(110%); transition: transform .25s ease;
+  }
+  .mobile-cta.is-visible { transform: none; }
+  .mobile-cta span { font-size: .875rem; color: var(--muted); line-height: 1.3; }
+  .mobile-cta .btn { min-height: 44px; padding: .6rem 1.1rem; }
+  .footer { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Comparsa leggera allo scorrimento */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
+  .js .reveal.is-in { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body class="no-js">
+<script>document.body.classList.replace('no-js', 'js');</script>
+<a class="skip" href="#main">Vai al contenuto</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <span class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      Struttura sanitaria autorizzata<span class="long"> nella Repubblica di San Marino</span>
+    </span>
+    <!-- TODO: indirizzo dell'area riservata attuale -->
+    <a class="area" href="#">Area riservata</a>
+  </div>
+</div>
+
+<header class="header" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Fisioterapia Ganzerli, torna all'inizio">
+      <img src="img/logo.png" width="407" height="84" alt="Fisioterapia Ganzerli">
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">
+      <span class="bars" aria-hidden="true"></span> Menu
+    </button>
+    <nav class="nav" id="nav" aria-label="Sezioni">
+      <ul>
+        <li><a href="#fisioterapia">Fisioterapia</a></li>
+        <li><a href="#osteopatia">Osteopatia</a></li>
+        <li><a href="#benessere">Centro benessere</a></li>
+        <li><a href="#contatti">Contatti</a></li>
+      </ul>
+    </nav>
+    <!-- TODO: quando arriva l'indirizzo della pagina di prenotazione online, metterlo in tutti i link .js-book -->
+    <a class="btn btn-primary js-book" href="#contatti">Prenota</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Borgo Maggiore · San Marino</p>
+        <h1 class="display" id="hero-title">Fisioterapia, osteopatia e <em>massaggi</em>.</h1>
+        <p class="lead">Ti seguiamo nel recupero dopo un infortunio, un intervento o un dolore che non passa: con le mani, con le terapie strumentali e con tutto il tempo che serve.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary js-book" href="#contatti">
+            Prenota la tua visita
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="link-arrow" href="#terapie">Vedi le terapie</a>
+        </div>
+      </div>
+      <figure class="hero-media">
+        <img src="img/hero.jpg" width="1600" height="1067" alt="Una fisioterapista mobilizza la gamba di una paziente distesa sul lettino" fetchpriority="high">
+        <figcaption><strong>Recupero funzionale</strong>Qualunque sia la causa della menomazione o della disabilità motoria.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <nav class="index" aria-label="Cosa facciamo">
+    <div class="wrap">
+      <ol>
+        <li><a href="#fisioterapia"><span class="n">01</span><span class="t">Fisioterapia</span><span class="arrow" aria-hidden="true">→</span><span class="d">Terapia manuale, rieducazione e otto terapie strumentali.</span></a></li>
+        <li><a href="#osteopatia"><span class="n">02</span><span class="t">Osteopatia</span><span class="arrow" aria-hidden="true">→</span><span class="d">Colonna vertebrale e apparato muscolo-scheletrico, a ogni età.</span></a></li>
+        <li><a href="#benessere"><span class="n">03</span><span class="t">Centro benessere Mary</span><span class="arrow" aria-hidden="true">→</span><span class="d">Massaggi ayurvedici per il corpo e per la mente.</span></a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <!-- ============ FISIOTERAPIA ============ -->
+  <section class="section" id="fisioterapia" aria-labelledby="fisio-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="n">01</span>Fisioterapia</p>
+          <h2 class="h2" id="fisio-title">Prevenzione, cura e <em>riabilitazione</em>.</h2>
+        </div>
+        <p class="lead">Il fisioterapista assiste il paziente nel recupero funzionale per le menomazioni e le disabilità motorie, qualunque ne sia la causa. Valuta il problema, sceglie il trattamento e ti accompagna fino a quando torni a muoverti bene.</p>
+      </div>
+
+      <div class="physio-intro">
+        <figure class="reveal">
+          <img src="img/taping.jpg" width="1200" height="800" loading="lazy" alt="La fisioterapista applica un nastro elastico sulla spalla di una paziente">
+          <figcaption>Taping elastico durante una seduta di terapia manuale.</figcaption>
+        </figure>
+        <div class="approaches reveal">
+          <h3>Come lavoriamo</h3>
+          <ul>
+            <li>Terapia fisica <span>con apparecchiature</span></li>
+            <li>Terapia manuale <span>e manipolativa</span></li>
+            <li>Massoterapia</li>
+            <li>Terapia posturale</li>
+            <li>Chinesiterapia <span>esercizio terapeutico</span></li>
+            <li>Terapia occupazionale</li>
+          </ul>
+          <a class="btn btn-dark js-book" href="#contatti">
+            Prenota
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="therapies" id="terapie">
+        <div class="therapies-head reveal">
+          <h3>Terapie strumentali</h3>
+          <p>Scegli una terapia per leggere in cosa consiste. Quale usare lo decide il fisioterapista dopo averti visitato.</p>
+        </div>
+
+        <div class="therapy-box reveal">
+          <ul class="therapy-list" role="tablist" aria-label="Terapie strumentali" aria-orientation="vertical">
+            <li role="presentation"><button role="tab" id="tab-tecar" aria-controls="p-tecar" aria-selected="true">Tecar terapia</button></li>
+            <li role="presentation"><button role="tab" id="tab-co2" aria-controls="p-co2" aria-selected="false" tabindex="-1">Laser CO2</button></li>
+            <li role="presentation"><button role="tab" id="tab-yag" aria-controls="p-yag" aria-selected="false" tabindex="-1">Laser neodimio YAG</button></li>
+            <li role="presentation"><button role="tab" id="tab-onde" aria-controls="p-onde" aria-selected="false" tabindex="-1">Onde d'urto</button></li>
+            <li role="presentation"><button role="tab" id="tab-horiz" aria-controls="p-horiz" aria-selected="false" tabindex="-1">Horizontal Therapy</button></li>
+            <li role="presentation"><button role="tab" id="tab-tens" aria-controls="p-tens" aria-selected="false" tabindex="-1">TENS</button></li>
+            <li role="presentation"><button role="tab" id="tab-magneto" aria-controls="p-magneto" aria-selected="false" tabindex="-1">Magnetoterapia</button></li>
+            <li role="presentation"><button role="tab" id="tab-ir" aria-controls="p-ir" aria-selected="false" tabindex="-1">Infrarossi</button></li>
+          </ul>
+
+          <!-- Testi brevi e prudenti, da far rileggere allo studio -->
+          <div class="therapy-panel" role="tabpanel" id="p-tecar" aria-labelledby="tab-tecar" tabindex="0">
+            <h4>Tecar terapia</h4>
+            <p>Un'apparecchiatura a radiofrequenza fa produrre calore direttamente all'interno dei tessuti, senza scaldare la pelle dall'esterno. Il calore migliora la circolazione e aiuta i tessuti a recuperare.</p>
+            <dl><dt>Si usa spesso per</dt><dd>contratture, dolori muscolari e articolari, recupero dopo un trauma</dd><dt>La seduta</dt><dd>il fisioterapista muove l'elettrodo sulla zona da trattare, spesso insieme alla terapia manuale</dd></dl>
+          </div>
+          <div class="therapy-panel" role="tabpanel" id="p-co2" aria-labelledby="tab-co2" tabindex="0" hidden>
+            <h4>Laser CO2</h4>
+            <p>Un laser che lavora sugli strati più superficiali. Il fascio di luce ha un effetto antinfiammatorio e riduce il dolore nella zona trattata.</p>
+            <dl><dt>Si usa spesso per</dt><dd>infiammazioni e dolori localizzati vicino alla superficie</dd><dt>La seduta</dt><dd>pochi minuti, senza dolore</dd></dl>
+          </div>
+          <div class="therapy-panel" role="tabpanel" id="p-yag" aria-labelledby="tab-yag" tabindex="0" hidden>
+            <h4>Laser neodimio YAG</h4>
+            <p>Un laser ad alta potenza che arriva più in profondità del laser CO2, fino alle articolazioni e ai tendini.</p>
+            <dl><dt>Si usa spesso per</dt><dd>dolori articolari e tendinei, anche profondi</dd><dt>La seduta</dt><dd>si sente un calore leggero sulla zona trattata</dd></dl>
+          </div>
+          <div class="therapy-panel" role="tabpanel" id="p-onde" aria-labelledby="tab-onde" tabindex="0" hidden>
+            <h4>Onde d'urto</h4>
+            <p>Impulsi acustici ad alta energia concentrati su un punto preciso. Stimolano i tessuti a ripararsi e aiutano a sciogliere le calcificazioni.</p>
+            <dl><dt>Si usa spesso per</dt><dd>tendiniti, calcificazioni della spalla, fascite plantare, epicondilite</dd><dt>La seduta</dt><dd>breve; di solito ne servono alcune, a distanza di giorni</dd></dl>
+          </div>
+          <div class="therapy-panel" role="tabpanel" id="p-horiz" aria-labelledby="tab-horiz" tabindex="0" hidden>
+            <h4>Horizontal Therapy</h4>
+            <p>Un'elettroterapia che fa lavorare insieme più frequenze di corrente e arriva in profondità, dove si trova la causa del dolore.</p>
+            <dl><dt>Si usa spesso per</dt><dd>dolore acuto e cronico, mal di schiena, problemi muscolari</dd><dt>La seduta</dt><dd>elettrodi sulla pelle, ci si sdraia e si sente un formicolio leggero</dd></dl>
+          </div>
+          <div class="therapy-panel" role="tabpanel" id="p-tens" aria-labelledby="tab-tens" tabindex="0" hidden>
+            <h4>TENS</h4>
+            <p>Stimolazione elettrica dei nervi attraverso la pelle. Gli impulsi riducono la percezione del dolore nella zona trattata.</p>
+            <dl><dt>Si usa spesso per</dt><dd>dolori muscolari e articolari, cervicale, mal di schiena</dd><dt>La seduta</dt><dd>elettrodi adesivi, una sensazione di formicolio</dd></dl>
+          </div>
+          <div class="therapy-panel" role="tabpanel" id="p-magneto" aria-labelledby="tab-magneto" tabindex="0" hidden>
+            <h4>Magnetoterapia</h4>
+            <p>Campi magnetici a bassa frequenza che agiscono sui tessuti e sulle ossa. Non si sentono durante il trattamento.</p>
+            <dl><dt>Si usa spesso per</dt><dd>fratture, osteoporosi, infiammazioni di articolazioni e tessuti</dd><dt>La seduta</dt><dd>ci si sdraia vestiti, con la zona da trattare dentro l'apparecchio</dd></dl>
+          </div>
+          <div class="therapy-panel" role="tabpanel" id="p-ir" aria-labelledby="tab-ir" tabindex="0" hidden>
+            <h4>Infrarossi</h4>
+            <p>Calore superficiale che rilassa i muscoli e prepara la zona al massaggio o alla terapia manuale.</p>
+            <dl><dt>Si usa spesso per</dt><dd>tensioni e rigidità muscolari</dd><dt>La seduta</dt><dd>una lampada sulla zona da trattare, per alcuni minuti</dd></dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="band" aria-label="Prenotazione">
+    <div class="wrap">
+      <p>Fissa il tuo appuntamento online.</p>
+      <a class="btn js-book" href="#contatti">
+        Prenota
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ============ OSTEOPATIA ============ -->
+  <section class="section osteo" id="osteopatia" aria-labelledby="osteo-title">
+    <div class="wrap osteo-grid">
+      <div class="osteo-media reveal">
+        <img class="main" src="img/osteopatia.jpg" width="1200" height="800" loading="lazy" alt="L'osteopata valuta la mobilità della spalla di una paziente seduta">
+        <img class="inset" src="img/osteopatia-cranio.jpg" width="900" height="1350" loading="lazy" alt="Trattamento osteopatico della testa con la paziente distesa">
+      </div>
+      <div class="reveal">
+        <p class="eyebrow"><span class="n">02</span>Osteopatia</p>
+        <h2 class="h2" id="osteo-title">Una medicina <em>manuale</em>, per tutte le età.</h2>
+        <p class="lead" style="margin-top:1.5rem">L'osteopatia si occupa soprattutto delle alterazioni della meccanica della colonna vertebrale e dell'apparato muscolo-scheletrico. L'osteopata lavora solo con le mani: osserva come si muove il corpo e tratta le zone che hanno perso mobilità.</p>
+        <blockquote>
+          «Una disciplina clinica a sé stante.»
+          <cite>Così la definisce la British Medical Association</cite>
+        </blockquote>
+        <p style="font-weight:600;margin-bottom:.75rem">Ci si rivolge all'osteopata per</p>
+        <ul class="reasons">
+          <li>mal di schiena</li>
+          <li>dolore cervicale</li>
+          <li>rigidità delle articolazioni</li>
+          <li>problemi di postura</li>
+        </ul>
+        <a class="btn btn-primary js-book" href="#contatti">
+          Prenota una visita
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CENTRO BENESSERE MARY ============ -->
+  <section class="section mary" id="benessere" aria-labelledby="mary-title">
+    <div class="wrap">
+      <div class="mary-top">
+        <figure class="reveal">
+          <img src="img/benessere.jpg" width="1400" height="933" loading="lazy" alt="Massaggio con fagottini di erbe caldi sulla schiena, a luce calda">
+        </figure>
+        <div class="mary-copy reveal">
+          <p class="eyebrow"><span class="n">03</span>Centro benessere Mary</p>
+          <h2 class="h2" id="mary-title">Un'oasi di pace per il fisico e per la <em>mente</em>.</h2>
+          <p class="lead">Una nuova struttura dedicata alla cura del corpo, con i massaggi della tradizione ayurvedica.</p>
+          <p class="sign">La nostra decennale professionalità al servizio del tuo benessere.</p>
+        </div>
+      </div>
+
+      <!-- TODO: i nomi sono letti da una registrazione dello schermo; da ricontrollare con lo studio,
+           in particolare Undharshana, Muriabhyangam e Pinda e Otham, che non hanno ancora una descrizione. -->
+      <ul class="menu">
+        <li class="reveal"><span class="n">01</span><div><h3>Ayurvedico</h3><p>Il massaggio della tradizione indiana, con oli caldi scelti in base alla persona.</p></div></li>
+        <li class="reveal"><span class="n">02</span><div><h3>Abhyanga</h3><p>Massaggio di tutto il corpo con olio tiepido, lento e avvolgente.</p></div></li>
+        <li class="reveal"><span class="n">03</span><div><h3>Shirodhara</h3><p>Un filo continuo di olio tiepido versato sulla fronte. Profondamente rilassante.</p></div></li>
+        <li class="reveal"><span class="n">04</span><div><h3>Garshan</h3><p>Massaggio a secco con guanti di seta grezza, che riattiva la circolazione.</p></div></li>
+        <li class="reveal"><span class="n">05</span><div><h3>Undharshana</h3><p>Massaggio a secco con polveri di erbe, energico e tonificante.</p></div></li>
+        <li class="reveal"><span class="n">06</span><div><h3>Muriabhyangam</h3><p>Chiedi i dettagli in sede.</p></div></li>
+        <li class="reveal"><span class="n">07</span><div><h3>Pindasweda</h3><p>Massaggio con fagottini di erbe caldi, che scaldano e sciolgono le tensioni.</p></div></li>
+        <li class="reveal"><span class="n">08</span><div><h3>Pinda e Otham</h3><p>Chiedi i dettagli in sede.</p></div></li>
+      </ul>
+
+      <div class="mary-foot">
+        <p>Durata e prezzi dei trattamenti: chiedi in sede o scrivici.</p>
+        <a class="btn btn-primary js-book" href="#contatti">
+          Prenota un massaggio
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAPPETINO ============ -->
+  <section class="section" id="agopressione" aria-labelledby="mat-title">
+    <div class="wrap mat">
+      <div class="mat-visual reveal" aria-hidden="true">
+        <div class="pad"></div>
+        <span class="tag">In vendita in studio</span>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">Da usare a casa</p>
+        <h2 class="h2" id="mat-title">Tappetino per <em>agopressione</em>.</h2>
+        <p class="lead">Un tappetino coperto da centinaia di piccole punte che premono sulla pelle, come le dita durante un massaggio.</p>
+        <!-- TODO: sul sito attuale c'è un video del tappetino, da recuperare -->
+        <ol class="steps">
+          <li>Ti sdrai sul tappetino, sulla schiena o dove senti tensione.</li>
+          <li>I primi minuti pizzica; poi arriva una sensazione di calore.</li>
+          <li>Resti sdraiato e rilassato per circa 15–20 minuti.</li>
+        </ol>
+        <p class="instore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-6h4v6"/></svg>
+          In vendita presso la nostra sede.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTATTI ============ -->
+  <section class="contact" id="contatti" aria-labelledby="contact-title">
+    <div class="contact-photo">
+      <img src="img/studio.jpg" width="1600" height="1067" loading="lazy" alt="La sala di trattamento, luminosa, con un lettino davanti alla finestra">
+    </div>
+    <div class="wrap contact-grid" style="padding-bottom:clamp(4.5rem, 9vw, 7rem)">
+      <div class="contact-info reveal">
+        <p class="eyebrow">Contatti</p>
+        <h2 class="h2" id="contact-title">Prenota una visita o <em>scrivici</em>.</h2>
+        <p>Usa il modulo per farci una domanda, oppure fissa l'appuntamento direttamente online.</p>
+        <a class="btn btn-primary js-book" href="#form-title">
+          Prenota appuntamento
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <!-- TODO: indirizzo, telefono, email e orari dello studio (non si leggono nelle registrazioni) -->
+        <dl class="facts">
+          <div><dt>Dove</dt><dd>Borgo Maggiore, Repubblica di San Marino<br><span class="todo">via e numero civico</span></dd></div>
+          <div><dt>Telefono</dt><dd><span class="todo">da inserire</span></dd></div>
+          <div><dt>Email</dt><dd><span class="todo">da inserire</span></dd></div>
+          <div><dt>Orari</dt><dd><span class="todo">da inserire</span></dd></div>
+        </dl>
+      </div>
+
+      <!-- TODO: collegare il modulo a un servizio di invio (es. Formspree) o all'email dello studio -->
+      <form class="form reveal" id="contact-form" novalidate aria-labelledby="form-title">
+        <h3 id="form-title">Scrivici</h3>
+        <p>Ti rispondiamo appena possibile, di solito entro un giorno lavorativo.</p>
+        <div class="row">
+          <div class="field">
+            <label for="f-name">Nome e cognome</label>
+            <input id="f-name" name="nome" type="text" autocomplete="name" required>
+            <span class="err">Scrivi il tuo nome.</span>
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required>
+            <span class="err">Controlla l'indirizzo email.</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-subject">Oggetto <span>(facoltativo)</span></label>
+          <input id="f-subject" name="oggetto" type="text" placeholder="Es. informazioni sulla tecar terapia">
+        </div>
+        <div class="field">
+          <label for="f-msg">Messaggio</label>
+          <textarea id="f-msg" name="messaggio" required></textarea>
+          <span class="err">Scrivi il messaggio.</span>
+        </div>
+        <label class="consent">
+          <input type="checkbox" name="privacy" required>
+          <span>Acconsento al trattamento dei miei dati per ricevere una risposta. <a href="#">Informativa privacy</a></span>
+        </label>
+        <button class="btn btn-dark" type="submit">
+          Invia
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <p class="form-status" role="status" hidden></p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <p class="name">Fisioterapia Ganzerli</p>
+        <p>Fisioterapia, osteopatia e Centro benessere Mary a Borgo Maggiore, Repubblica di San Marino.</p>
+      </div>
+      <div>
+        <h2>Lo studio</h2>
+        <ul>
+          <li><a href="#fisioterapia">Fisioterapia</a></li>
+          <li><a href="#osteopatia">Osteopatia</a></li>
+          <li><a href="#benessere">Centro benessere Mary</a></li>
+          <li><a href="#agopressione">Tappetino per agopressione</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Pazienti</h2>
+        <ul>
+          <li><a class="js-book" href="#contatti">Prenota appuntamento</a></li>
+          <li><a href="#contatti">Contatti</a></li>
+          <li><a href="#">Area riservata</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> Fisioterapia Ganzerli S.r.l. · COE <span class="todo">da inserire</span></span>
+      <span><a href="#">Privacy</a> · Foto provvisorie: Pexels</span>
+    </div>
+  </div>
+</footer>
+
+<div class="mobile-cta" aria-hidden="true">
+  <span>Fisioterapia Ganzerli<br>Borgo Maggiore</span>
+  <a class="btn btn-primary js-book" href="#contatti" tabindex="-1">Prenota la visita</a>
+</div>
+
+<script>
+(() => {
+  /* Indirizzo della prenotazione online: quando c'è, basta scriverlo qui */
+  const BOOKING_URL = '';
+  if (BOOKING_URL) {
+    document.querySelectorAll('.js-book').forEach(a => {
+      a.href = BOOKING_URL; a.target = '_blank'; a.rel = 'noopener';
+    });
+  }
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* Testata: bordo quando si scorre, barra prenota su telefono dopo la hero */
+  const header = document.querySelector('.header');
+  const mobileCta = document.querySelector('.mobile-cta');
+  const hero = document.querySelector('.hero');
+  const contact = document.getElementById('contatti');
+  const onScroll = () => {
+    header.classList.toggle('is-stuck', window.scrollY > 4);
+    const pastHero = hero.getBoundingClientRect().bottom < 0;
+    const atContact = contact.getBoundingClientRect().top < window.innerHeight * 0.8;
+    mobileCta.classList.toggle('is-visible', pastHero && !atContact);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* Menu su telefono */
+  const toggle = document.querySelector('.menu-toggle');
+  const nav = document.getElementById('nav');
+  const setMenu = open => {
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('is-open', open);
+  };
+  toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+  /* Voce di menu attiva */
+  const links = [...nav.querySelectorAll('a')];
+  const sections = links.map(a => document.querySelector(a.getAttribute('href')));
+  const spy = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.getAttribute('href') === '#' + e.target.id
+        ? a.setAttribute('aria-current', 'true')
+        : a.removeAttribute('aria-current'));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach(s => s && spy.observe(s));
+
+  /* Terapie: schede con tastiera (frecce, Home, Fine) */
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  const select = tab => {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', e => {
+      const keys = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+      if (!(e.key in keys)) return;
+      e.preventDefault();
+      const next = tabs[(keys[e.key] + tabs.length) % tabs.length];
+      select(next); next.focus();
+      next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  });
+
+  /* Comparsa allo scorrimento */
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  }
+
+  /* Modulo contatti: controlli prima dell'invio */
+  const form = document.getElementById('contact-form');
+  const status = form.querySelector('.form-status');
+  form.addEventListener('input', e => {
+    const box = e.target.closest('.field, .consent');
+    if (box && e.target.checkValidity()) box.removeAttribute('data-invalid');
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let first = null;
+    form.querySelectorAll('[required]').forEach(input => {
+      const box = input.closest('.field, .consent');
+      const ok = input.type === 'checkbox' ? input.checked : input.value.trim() !== '' && input.checkValidity();
+      box.toggleAttribute('data-invalid', !ok);
+      if (!ok && !first) first = input;
+    });
+    if (first) { first.focus(); return; }
+    const name = form.elements.nome.value.trim().split(/\s+/)[0];
+    status.hidden = false;
+    /* BOZZA: il modulo non è ancora collegato, quindi non invia nulla */
+    status.textContent = `Grazie ${name}. Questa è una versione di prova del sito: il messaggio non è stato inviato.`;
+  });
+})();
+</script>
+</body>
+</html>
