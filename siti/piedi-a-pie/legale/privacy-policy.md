@@ -22,27 +22,32 @@ Per qualsiasi domanda sui tuoi dati: **[EMAIL]** – tel. 0549 909092.
 Raccogliamo solo i dati che ci servono. Ecco ogni momento in cui ciò avviene.
 
 ### Quando fai un ordine
+
 - **Dati:** nome e cognome, indirizzo di spedizione e di fatturazione, email, telefono (se lo inserisci), prodotti acquistati, importo, eventuali note all'ordine.
 - **Perché:** per preparare e spedire l'ordine, mandarti le email di conferma e di spedizione, gestire resi, rimborsi e garanzia, e rispettare gli obblighi fiscali e contabili.
 - **Base giuridica:** esecuzione del contratto di vendita e obblighi di legge.
 - **Pagamento:** i dati della carta o del conto PayPal li inserisci direttamente nella pagina di [PayPal / altro gestore]. **Noi non vediamo né conserviamo i dati della tua carta.** Riceviamo solo la conferma che il pagamento è andato a buon fine.
 
 ### Se crei un account cliente
+
 - **Dati:** nome, email, password (conservata in forma cifrata da Shopify, noi non la vediamo), indirizzi salvati e storico degli ordini.
 - **Perché:** per farti acquistare più velocemente e vedere i tuoi ordini.
 - **Base giuridica:** la tua richiesta (contratto). Puoi chiederci di cancellare l'account in qualsiasi momento.
 
 ### Se ti iscrivi alla newsletter
+
 - **Dati:** solo l'indirizzo email.
 - **Perché:** per mandarti novità, nuovi arrivi e promozioni del negozio.
 - **Base giuridica:** il tuo consenso. Puoi disiscriverti in ogni momento dal link in fondo a ogni email, o scrivendoci.
 
 ### Se ci scrivi dal modulo di contatto
+
 - **Dati:** nome, email, telefono (facoltativo) e il testo del messaggio.
 - **Perché:** solo per risponderti.
 - **Base giuridica:** la tua richiesta.
 
 ### Quando navighi sul sito
+
 - Il sito usa alcuni **cookie tecnici** indispensabili: ricordano il carrello, mantengono attiva la sessione, proteggono il checkout e ricordano le tue scelte sui cookie. Senza questi il negozio non funziona e non serve il consenso.
 - **[SOLO SE ATTIVATE]** Cookie di statistica di Shopify, per capire in forma aggregata quante persone visitano il sito e quali pagine guardano. Vengono usati solo se li accetti nel banner.
 - **Non** usiamo cookie pubblicitari né strumenti di tracciamento di Facebook, Instagram o Google. [Da aggiornare se in futuro si attivano.]
