@@ -12,9 +12,13 @@
 <meta property="og:description" content="Scarpe, abbigliamento e accessori donna. Shop online e boutique in Via III Settembre 218, Dogana.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap">
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:300 700;font-display:swap;src:url("fonts/cormorant-garamond.woff2") format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:300 700;font-display:swap;src:url("fonts/cormorant-garamond-italic.woff2") format("woff2")}
+@font-face{font-family:"Jost";font-style:normal;font-weight:100 900;font-display:swap;src:url("fonts/jost.woff2") format("woff2")}
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -231,6 +235,9 @@ details p{margin:0 0 1.4rem;color:var(--ink-soft);max-width:44rem}
 .status i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
 .status.open i{background:var(--ok)}
 .map{position:relative;min-height:380px;background:var(--paper);border:1px solid rgba(28,25,23,.08)}
+.map__consent{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center}
+.map__text{max-width:34ch;margin:0;font-size:.9rem;color:var(--muted)}
+.map__link{font-size:.85rem;text-decoration:underline}
 .map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.85) contrast(1.05)}
 
 /* ---------- Newsletter ---------- */
@@ -522,9 +529,16 @@ body.lock{overflow:hidden}
       </table>
       <p style="font-size:.82rem;color:var(--muted);margin-top:1rem">Dall'Italia componi 0549 909092; dall'estero +378 0549 909092.</p>
     </div>
-    <div class="map">
-      <iframe title="Mappa: Piedi a Piè, Via III Settembre 218, Dogana" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-        src="https://www.google.com/maps?q=Via%20III%20Settembre%20218%2C%2047891%20Dogana%2C%20San%20Marino&output=embed"></iframe>
+    <div class="map" data-map>
+      <template data-map-template>
+        <iframe title="Mappa: Piedi a Piè, Via III Settembre 218, Dogana" referrerpolicy="no-referrer"
+          src="https://www.google.com/maps?q=Via%20III%20Settembre%20218%2C%2047891%20Dogana%2C%20San%20Marino&output=embed"></iframe>
+      </template>
+      <div class="map__consent">
+        <p class="map__text">La mappa è fornita da Google Maps. Caricandola, Google riceve il tuo indirizzo IP e può impostare cookie.</p>
+        <button type="button" class="btn" data-map-load>Mostra la mappa</button>
+        <a class="map__link" href="https://www.google.com/maps/search/?api=1&query=Via%20III%20Settembre%20218%2C%2047891%20Dogana%2C%20San%20Marino" target="_blank" rel="noopener">Apri in Google Maps</a>
+      </div>
     </div>
   </div>
 </section>
@@ -1003,6 +1017,12 @@ $("#newsForm").addEventListener("submit", e => {
 $("#year").textContent = new Date().getFullYear();
 renderGrid(); renderCart(); renderFavCount(); renderHours();
 setInterval(renderHours, 60000);
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-map-load]"); if (!btn) return;
+  const map = btn.closest("[data-map]");
+  map.appendChild(map.querySelector("[data-map-template]").content.cloneNode(true));
+  map.querySelector(".map__consent").remove();
+});
 </script>
 </body>
 </html>
