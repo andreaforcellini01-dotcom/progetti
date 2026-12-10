@@ -94,7 +94,10 @@
     "closed_now": "Chiuso ora",
     "reopens_at_js": "riapre alle [time]",
     "reopens_tomorrow_js": "riapre domani alle [time]",
-    "map_title": "Mappa: {{ address }}"
+    "map_title": "Mappa: {{ address }}",
+    "map_consent": "La mappa è fornita da Google Maps. Caricandola, Google riceve il tuo indirizzo IP e può impostare cookie.",
+    "map_load": "Mostra la mappa",
+    "map_open": "Apri in Google Maps"
   },
   "newsletter": {
     "label": "La tua email",

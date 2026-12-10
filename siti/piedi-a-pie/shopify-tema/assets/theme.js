@@ -294,3 +294,15 @@
   /* ---------- Editor del tema: riapplica gli script quando si modifica una sezione ---------- */
   document.addEventListener('shopify:section:load', () => renderHours());
 })();
+
+/* Mappa caricata solo dopo il clic: prima nessun dato va a Google */
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-map-load]');
+  if (!btn) return;
+  var map = btn.closest('[data-map]');
+  var tpl = map && map.querySelector('[data-map-template]');
+  if (!tpl) return;
+  map.appendChild(tpl.content.cloneNode(true));
+  var consent = map.querySelector('.map__consent');
+  if (consent) consent.remove();
+});

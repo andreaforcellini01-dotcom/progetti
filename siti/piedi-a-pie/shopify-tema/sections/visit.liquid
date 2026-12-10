@@ -56,9 +56,17 @@
       {%- if section.settings.note != blank -%}<div class="note">{{ section.settings.note }}</div>{%- endif -%}
     </div>
     {%- if section.settings.show_map -%}
-      <div class="map">
-        <iframe title="{{ 'store.map_title' | t: address: section.settings.address | escape }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-          src="https://www.google.com/maps?q={{ section.settings.map_query | default: section.settings.address | url_encode }}&output=embed"></iframe>
+      {%- assign map_q = section.settings.map_query | default: section.settings.address | url_encode -%}
+      <div class="map" data-map>
+        <template data-map-template>
+          <iframe title="{{ 'store.map_title' | t: address: section.settings.address | escape }}" referrerpolicy="no-referrer"
+            src="https://www.google.com/maps?q={{ map_q }}&output=embed"></iframe>
+        </template>
+        <div class="map__consent">
+          <p class="map__text">{{ 'store.map_consent' | t }}</p>
+          <button type="button" class="btn" data-map-load>{{ 'store.map_load' | t }}</button>
+          <a class="map__link" href="https://www.google.com/maps/search/?api=1&query={{ map_q }}" target="_blank" rel="noopener">{{ 'store.map_open' | t }}</a>
+        </div>
       </div>
     {%- endif -%}
   </div>
