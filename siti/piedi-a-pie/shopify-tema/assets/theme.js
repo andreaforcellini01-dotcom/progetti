@@ -306,3 +306,25 @@ document.addEventListener('click', function (e) {
   var consent = map.querySelector('.map__consent');
   if (consent) consent.remove();
 });
+
+/* Banner cookie di Shopify: aggiunge una X per chiuderlo senza accettare.
+   Chiudere con la X equivale a "Declina": nessun cookie di statistica o marketing. */
+(function () {
+  function addClose(banner) {
+    if (!banner || banner.querySelector('.pap-consent-close')) return;
+    var decline = banner.querySelector('#shopify-pc__banner__btn-decline');
+    if (!decline) return;
+    var box = banner.querySelector('#shopify-pc__banner__body') || banner.firstElementChild || banner;
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'pap-consent-close';
+    x.setAttribute('aria-label', 'Chiudi senza accettare');
+    x.innerHTML = '&times;';
+    x.addEventListener('click', function () { decline.click(); });
+    box.appendChild(x);
+  }
+  function check() { addClose(document.getElementById('shopify-pc__banner')); }
+  check();
+  new MutationObserver(check).observe(document.documentElement, { childList: true, subtree: true });
+})();
