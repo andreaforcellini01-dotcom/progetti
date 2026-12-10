@@ -73,6 +73,7 @@ Shopify può trattare dati anche fuori dall'Unione europea (ad esempio in Canada
 ## 5. I tuoi diritti
 
 In qualsiasi momento puoi chiederci di:
+
 - sapere quali dati abbiamo su di te e riceverne una copia;
 - correggerli se sono sbagliati;
 - cancellarli, quando non dobbiamo conservarli per legge;
