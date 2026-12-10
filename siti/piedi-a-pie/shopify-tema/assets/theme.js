@@ -310,11 +310,12 @@ document.addEventListener('click', function (e) {
 /* Banner cookie di Shopify: aggiunge una X per chiuderlo senza accettare.
    Chiudere con la X equivale a "Declina": nessun cookie di statistica o marketing. */
 (function () {
-  function addClose(banner) {
-    if (!banner || banner.querySelector('.pap-consent-close')) return;
-    var decline = banner.querySelector('#shopify-pc__banner__btn-decline');
+  var DECLINE = '.shopify-pc__banner__btn-decline, #shopify-pc__banner__btn-decline';
+  function check() {
+    var decline = document.querySelector(DECLINE);
     if (!decline) return;
-    var box = banner.querySelector('#shopify-pc__banner__body') || banner.firstElementChild || banner;
+    var box = decline.closest('.shopify-pc__banner__dialog, #shopify-pc__banner__body, #shopify-pc__banner, [role="dialog"], section') || decline.parentElement;
+    if (!box || box.querySelector('.pap-consent-close')) return;
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
     var x = document.createElement('button');
     x.type = 'button';
@@ -324,7 +325,6 @@ document.addEventListener('click', function (e) {
     x.addEventListener('click', function () { decline.click(); });
     box.appendChild(x);
   }
-  function check() { addClose(document.getElementById('shopify-pc__banner')); }
   check();
   new MutationObserver(check).observe(document.documentElement, { childList: true, subtree: true });
 })();
