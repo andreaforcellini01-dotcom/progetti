@@ -91,11 +91,11 @@ export class Battle extends Phaser.Scene {
       const eff = B.terrainEffectsFor(fake, f);
       if (eff.length) lines.push({ who: `${f.side === 'p' ? 'Tu' : 'Nemico'} · ${f.name}`, eff });
     }
-    const h = 160 + lines.slice(0, 6).reduce((s, l) => s + 18 * Math.max(1, l.eff.length) + 8, 0);
+    const h = 160 + (lines.length ? lines.slice(0, 6).reduce((s, l) => s + 18 * Math.max(1, l.eff.length) + 8, 0) : 50);
     const m = modal(this, 620, h, `Terreno: ${t.name}`);
     m.ct.add(T(this, 480, m.y + 54, t.specialDesc, { size: 15, ox: 0.5, color: C.dim, wrap: 540, align: 'center' }));
     let y = m.y + 90;
-    if (!lines.length) m.ct.add(T(this, 480, y + 30, 'Nessuno in campo ha bonus o malus qui.', { size: 15, ox: 0.5 }));
+    if (!lines.length) m.ct.add(T(this, 480, y + 8, 'Nessuno in campo ha bonus o malus qui.', { size: 15, ox: 0.5 }));
     for (const l of lines.slice(0, 6)) {
       m.ct.add(T(this, m.x + 30, y, l.who, { size: 14, bold: true, color: l.who.startsWith('Tu') ? '#9cc4ff' : '#ff9c9c' }));
       l.eff.forEach((e, k) => m.ct.add(T(this, m.x + 270, y + k * 18, (e.good ? '+ ' : '- ') + e.text, { size: 13, color: e.good ? C.green : C.red })));
@@ -505,7 +505,7 @@ export class Battle extends Phaser.Scene {
   // ================= FINE =================
   finish(result) {
     const run = G.run;
-    B.writeBack(this.battle, ECONOMY.koReviveHp);
+    B.writeBack(this.battle, ECONOMY.koReviveHp, result === 'win' ? ECONOMY.winHeal : 0);
     this.actPanel.removeAll(true);
     if (result === 'win') {
       run.log.battles += 1;

@@ -103,16 +103,19 @@ export function enemiesFor(run, node) {
   if (node.type === 'domatore') {
     const scale = 0.72 + 0.04 * f;
     const pool = ['gatto', 'cane', 'lucertola', 'riccio'];
-    // con una squadra piccola il domatore porta un animale in piu' di te (massimo 3)
-    const size = Math.min(3, ((run.team && run.team.length) || 2) + 1);
+    // il domatore porta tanti animali quanti ne hai tu (massimo 3)
+    const size = Math.min(3, (run.team && run.team.length) || 2);
     return Array.from({ length: size }, () => {
       const cls = pick(CLASS_IDS);
       const common = Object.values(WEAPONS).filter(w => w.cls === cls && w.rarity === 'comune');
       return makeCharacter(pick(pool), cls, { scale, weapon: pick(common).id, title: 'del domatore' });
     });
   }
-  const count = f < 2 ? 1 : (Math.random() < 0.55 ? 2 : 1);
-  const scale = 0.68 + 0.05 * f + (count === 1 && f >= 2 ? 0.12 : 0);
+  // due selvatici solo dal piano 2 con almeno due compagni, o dal piano 4 in poi
+  const teamSize = (run.team && run.team.length) || 1;
+  const canTwo = (f >= 2 && teamSize >= 2) || f >= 4;
+  const count = canTwo && Math.random() < 0.55 ? 2 : 1;
+  const scale = 0.66 + 0.05 * f + (count === 1 && f >= 2 ? 0.12 : 0);
   return Array.from({ length: count }, () =>
     makeCharacter(pick(['gatto', 'cane', 'lucertola', 'riccio']), pick(CLASS_IDS), { scale, title: 'selvatico' }));
 }

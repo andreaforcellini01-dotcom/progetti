@@ -298,8 +298,9 @@ export function aiChoose(b, f) {
 }
 
 // Riporta HP e stato nella squadra a fine battaglia.
-export function writeBack(b, koReviveRatio) {
+export function writeBack(b, koReviveRatio, winHealRatio = 0) {
   for (const f of b.player) {
-    f.ref.hp = f.ko ? Math.max(1, Math.round(f.stats.hp * koReviveRatio)) : f.hp;
+    f.ref.hp = f.ko ? Math.max(1, Math.round(f.stats.hp * koReviveRatio))
+      : Math.min(f.stats.hp, f.hp + Math.round(f.stats.hp * winHealRatio));
   }
 }

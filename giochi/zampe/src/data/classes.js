@@ -25,7 +25,7 @@ export const CLASSES = {
   mago: {
     id: 'mago', name: 'Mago', role: 'Danno magico ad area',
     color: 0x6a4bd1,
-    bonus: { hp: -10, mag: 4, spi: 2 },
+    bonus: { hp: 0, mag: 5, spi: 2 },
     moves: [
       { id: 'dardo', name: 'Dardo magico', kind: 'mag', target: 'enemy', power: 1.0, cooldown: 0,
         desc: '100% Magia su un nemico qualsiasi.' },

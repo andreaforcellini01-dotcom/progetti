@@ -18,6 +18,7 @@ export class Reward extends Phaser.Scene {
     this.add.rectangle(480, 270, 960, 540, 0x14111e, 0.5);
     T(this, 480, 30, 'Vittoria!', { size: 44, bold: true, ox: 0.5, color: C.yellow, stroke: '#2a1d2e', strokeW: 8 });
 
+    if (ECONOMY.winHeal) T(this, 480, 80, `Chi è rimasto in piedi recupera il ${Math.round(ECONOMY.winHeal * 100)}% dei PV`, { size: 15, ox: 0.5, color: C.green });
     const coins = rewardCoins(type);
     run.coins += coins; run.log.coins += coins;
     panel(this, 330, 100, 300, 64);

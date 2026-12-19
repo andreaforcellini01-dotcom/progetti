@@ -27,6 +27,7 @@ export const ECONOMY = {
   recruitPrice: 100,
   restHeal: 0.4,
   koReviveHp: 0.2,
+  winHeal: 0.25,                   // dopo una vittoria chi e' in piedi recupera il 25% dei PV
   recruitChance: 0.5,
 };
 
