@@ -96,7 +96,13 @@ export function generateMap() {
         : ps.flatMap(pn => pn.tails.map(([, b]) => [b, cat(pn.type)]));
       let type;
       if (f === 0) type = 'battaglia';
-      else if (f === FLOORS - 1) type = ['riposo', 'shop', 'evento', 'battaglia'].find(t => allowed(t, node.tails)) || 'evento';
+      else if (f === FLOORS - 1) {
+        // ultima fila prima del boss: due tappe vicine non sono mai dello stesso tipo
+        const left = grid[f][grid[f].indexOf(node) - 1]?.type;
+        const ok = t => allowed(t, node.tails) && t !== left;
+        const calm = ['riposo', 'shop', 'evento'].filter(ok);
+        type = calm.length ? pick(calm) : ['battaglia'].find(ok) || ['riposo', 'shop', 'evento', 'battaglia'].find(t => allowed(t, node.tails)) || 'evento';
+      }
       else {
         for (let k = 0; k < 40 && !type; k++) { const t = weightedType(f); if (allowed(t, node.tails)) type = t; }
         type = type || ['evento', 'battaglia', 'riposo', 'shop'].find(t => allowed(t, node.tails)) || 'evento';
