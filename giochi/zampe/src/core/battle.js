@@ -1,0 +1,305 @@
+// Motore del combattimento a turni. Non sa nulla di grafica:
+// ogni azione restituisce una lista di "eventi" che la scena anima.
+import { ANIMALS } from '../data/animals.js';
+import { CLASSES } from '../data/classes.js';
+import { TERRAINS, TERRAIN_ANIMAL_MOD, TERRAIN_CLASS_MOD } from '../data/terrains.js';
+import { WEAPONS } from '../data/items.js';
+import { computeStats, charName, movePowerMult, moveCooldown } from './stats.js';
+
+const rand = () => Math.random();
+const ULT_MAX = 100;
+
+export function createBattle(playerChars, enemyChars, terrainId) {
+  const mk = (ch, side, pos) => {
+    const stats = computeStats(ch);
+    return {
+      id: `${side}${pos}`, side, pos, ref: ch,
+      name: charName(ch), animal: ch.animal, cls: ch.cls, title: ch.title,
+      stats, hp: Math.min(ch.hp, stats.hp),
+      moveLevels: ch.moveLevels.slice(), weapon: ch.weapon,
+      cooldowns: {}, charge: 0, ultUsed: false,
+      st: { poison: 0, poisonDmg: 0, stun: 0, taunt: 0, defBuff: 0, shield: 0, critNext: false },
+      setteVite: false, firstHitDone: false, ko: false,
+    };
+  };
+  const b = {
+    terrain: terrainId, round: 0,
+    player: playerChars.map((c, i) => mk(c, 'p', i)),
+    enemy: enemyChars.map((c, i) => mk(c, 'e', i)),
+  };
+  for (const f of all(b)) if (f.hp <= 0) f.ko = true;
+  return b;
+}
+
+export const all = b => [...b.player, ...b.enemy];
+export const alive = list => list.filter(f => !f.ko);
+export const allies = (b, f) => (f.side === 'p' ? b.player : b.enemy);
+export const foes = (b, f) => (f.side === 'p' ? b.enemy : b.player);
+export const byId = (b, id) => all(b).find(f => f.id === id);
+const T = b => TERRAINS[b.terrain];
+
+// ----- modificatori del terreno -----
+export function animalTerrainMod(b, f) {
+  const t = T(b);
+  if (t.animalsUp.includes(f.animal)) return TERRAIN_ANIMAL_MOD;
+  if (t.animalsDown.includes(f.animal)) return -TERRAIN_ANIMAL_MOD;
+  return 0;
+}
+export function classTerrainMod(b, f) {
+  const t = T(b);
+  if (t.classesUp.includes(f.cls)) return TERRAIN_CLASS_MOD;
+  if (t.classesDown.includes(f.cls)) return -TERRAIN_CLASS_MOD;
+  return 0;
+}
+
+export function effStat(b, f, k) {
+  let v = f.stats[k];
+  const am = animalTerrainMod(b, f);
+  if (k === 'def' || k === 'spi' || k === 'spd') v *= 1 + am;
+  if (k === 'spd' && T(b).special === 'slow' && am <= 0) v *= 0.9;
+  if (k === 'def' && f.st.taunt > 0) v *= 1 + f.st.defBuff;
+  return v;
+}
+
+// Testo per il pannello "Chi guadagna e chi perde".
+export function terrainEffectsFor(b, f) {
+  const out = [];
+  const am = animalTerrainMod(b, f), cm = classTerrainMod(b, f);
+  if (am > 0) out.push({ good: true, text: `${ANIMALS[f.animal].name}: +10% Difesa, Spirito e Velocità` });
+  if (am < 0) out.push({ good: false, text: `${ANIMALS[f.animal].name}: -10% Difesa, Spirito e Velocità` });
+  if (cm > 0) out.push({ good: true, text: `${CLASSES[f.cls].name}: +10% danno delle mosse` });
+  if (cm < 0) out.push({ good: false, text: `${CLASSES[f.cls].name}: -10% danno delle mosse` });
+  const t = T(b);
+  if (t.special === 'slow' && am <= 0) out.push({ good: false, text: 'Neve: -10% Velocità' });
+  if (t.special === 'burn' && f.animal !== 'lucertola') out.push({ good: false, text: 'Vulcano: -3% HP a fine round' });
+  if (t.hot && f.animal === 'lucertola') out.push({ good: true, text: 'Sangue freddo: +5% HP a inizio turno' });
+  return out;
+}
+
+// ----- mosse -----
+export function getMove(f, ref) {
+  return ref === 'ult' ? CLASSES[f.cls].ultimate : CLASSES[f.cls].moves[ref];
+}
+
+export function moveReady(f, ref) {
+  if (ref === 'ult') return !f.ultUsed && f.charge >= ULT_MAX;
+  return !(f.cooldowns[ref] > 0);
+}
+
+export function validTargets(b, actor, move) {
+  if (move.target === 'self') return [actor];
+  if (move.target === 'ally') return alive(allies(b, actor));
+  if (move.target === 'allEnemies' || move.target === 'randomEnemies') return alive(foes(b, actor));
+  let list = alive(foes(b, actor));
+  const taunters = list.filter(x => x.st.taunt > 0);
+  if (taunters.length) return taunters;
+  if (move.melee && list.length) {
+    const front = Math.min(...list.map(x => x.pos));
+    list = list.filter(x => x.pos === front);
+  }
+  return list;
+}
+
+export function turnOrder(b) {
+  return alive(all(b))
+    .map(f => ({ f, s: effStat(b, f, 'spd') * (0.9 + rand() * 0.2) }))
+    .sort((x, y) => y.s - x.s)
+    .map(x => x.f.id);
+}
+
+// Inizio del turno di un personaggio: ricariche, rigenerazione, stordimento.
+export function startTurn(b, f) {
+  const ev = [];
+  for (const k of Object.keys(f.cooldowns)) if (f.cooldowns[k] > 0) f.cooldowns[k] -= 1;
+  if (f.animal === 'lucertola' && T(b).hot && f.hp < f.stats.hp) {
+    let amt = Math.round(f.stats.hp * 0.05 * (T(b).special === 'lowHeal' ? 0.85 : 1));
+    amt = Math.min(amt, f.stats.hp - f.hp);
+    if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, amount: amt, note: 'Sangue freddo' }); }
+  }
+  if (f.st.stun > 0) {
+    f.st.stun -= 1;
+    ev.push({ t: 'text', target: f.id, text: `${f.name} è stordito e salta il turno` });
+    return { events: ev, skip: true };
+  }
+  return { events: ev, skip: false };
+}
+
+export function endTurn(b, f) {
+  const ev = [];
+  if (f.ko) return ev;
+  if (f.st.poison > 0) {
+    f.st.poison -= 1;
+    const dmg = Math.max(1, f.st.poisonDmg);
+    applyDamage(b, null, f, dmg, ev, { poison: true });
+  }
+  if (f.st.taunt > 0) f.st.taunt -= 1;
+  return ev;
+}
+
+export function endRound(b) {
+  const ev = [];
+  if (T(b).special === 'burn') {
+    for (const f of alive(all(b))) {
+      if (f.animal === 'lucertola') continue;
+      applyDamage(b, null, f, Math.max(1, Math.round(f.stats.hp * 0.03)), ev, { burn: true });
+    }
+  }
+  return ev;
+}
+
+export function outcome(b) {
+  if (!alive(b.enemy).length) return 'win';
+  if (!alive(b.player).length) return 'lose';
+  return null;
+}
+
+function applyDamage(b, attacker, target, amount, ev, info = {}) {
+  let dmg = Math.max(1, Math.round(amount));
+  let absorbed = 0;
+  if (target.st.shield > 0 && !info.poison && !info.burn) {
+    absorbed = Math.min(target.st.shield, dmg);
+    target.st.shield -= absorbed;
+    dmg -= absorbed;
+  }
+  let survived = false;
+  if (dmg >= target.hp && target.animal === 'gatto' && !target.setteVite) {
+    target.setteVite = true; survived = true;
+    dmg = target.hp - 1;
+  }
+  target.hp = Math.max(0, target.hp - dmg);
+  if (!info.poison && !info.burn) target.charge = Math.min(ULT_MAX, target.charge + (dmg / target.stats.hp) * 45);
+  ev.push({ t: 'dmg', target: target.id, amount: dmg, absorbed, crit: !!info.crit, poison: !!info.poison, burn: !!info.burn });
+  if (survived) ev.push({ t: 'survive', target: target.id, text: 'Sette vite!' });
+  if (target.hp <= 0) { target.ko = true; target.st = { poison: 0, poisonDmg: 0, stun: 0, taunt: 0, defBuff: 0, shield: 0, critNext: false }; ev.push({ t: 'ko', target: target.id }); }
+  return dmg;
+}
+
+function damageRoll(b, actor, target, move, level, forceCrit) {
+  const phys = move.kind === 'phys';
+  const A = phys ? actor.stats.att : actor.stats.mag;
+  let D = effStat(b, target, phys ? 'def' : 'spi');
+  if (move.ignoreDef) D *= 1 - move.ignoreDef;
+  let M = 1 + classTerrainMod(b, actor);
+  M *= movePowerMult(level);
+  const w = actor.weapon && WEAPONS[actor.weapon];
+  if (w && w.passive && w.passive.type === 'movePower' && w.passive.move === move.id) M *= 1 + w.passive.bonus;
+  if (actor.animal === 'cane') M *= 1 + 0.05 * (alive(allies(b, actor)).length - 1);
+  if (actor.animal === 'volpe' && !actor.firstHitDone) M *= 1.5;
+  if (target.animal === 'tasso' && phys) M *= 0.8;
+  let critChance = 0.05 + (actor.animal === 'gufo' ? 0.1 : 0) + (T(b).id === 'notte' ? 0.05 : 0);
+  if (w && w.passive && w.passive.type === 'crit') critChance += w.passive.bonus;
+  const crit = forceCrit || rand() < critChance;
+  if (crit) M *= 1.5;
+  M *= 0.9 + rand() * 0.2;
+  const dmg = move.power * A * 2.5 * (20 / (20 + D)) * M;
+  return { dmg, crit };
+}
+
+// Esegue una mossa. ref = 0, 1, 2 oppure 'ult'.
+export function act(b, actor, ref, targetId) {
+  const move = getMove(actor, ref);
+  const level = ref === 'ult' ? 1 : actor.moveLevels[ref];
+  const ev = [{ t: 'move', actor: actor.id, move: move.name, ult: ref === 'ult', kind: move.kind, target: move.target, cls: actor.cls }];
+
+  if (ref === 'ult') { actor.ultUsed = true; actor.charge = 0; }
+  else {
+    const cd = moveCooldown(move, level);
+    if (cd) actor.cooldowns[ref] = cd + 1; // +1 perche' scala all'inizio del prossimo turno
+    actor.charge = Math.min(ULT_MAX, actor.charge + 15);
+  }
+
+  const valid = validTargets(b, actor, move);
+  let targets;
+  if (move.target === 'allEnemies') targets = valid;
+  else if (move.target === 'randomEnemies') targets = [];
+  else targets = [valid.find(x => x.id === targetId) || valid[0]].filter(Boolean);
+
+  // mosse di supporto
+  if (move.kind === 'support') {
+    const tg = targets[0] || actor;
+    if (move.taunt) { tg.st.taunt = move.taunt + 1; tg.st.defBuff = move.defBuff || 0; ev.push({ t: 'status', target: tg.id, status: 'taunt', text: 'Provocazione' }); }
+    if (move.shield) {
+      let amt = Math.round(move.shield * actor.stats.mag * (1 + classTerrainMod(b, actor)) * movePowerMult(level));
+      if (T(b).special === 'lowHeal') amt = Math.round(amt * 0.85);
+      tg.st.shield += amt; ev.push({ t: 'shield', target: tg.id, amount: amt });
+    }
+    if (move.critNext) { tg.st.critNext = true; ev.push({ t: 'status', target: tg.id, status: 'crit', text: 'Mira!' }); }
+    return ev;
+  }
+
+  const hitOne = (tg) => {
+    if (tg.ko) return;
+    if (T(b).special === 'dodge' && rand() < 0.1) { ev.push({ t: 'miss', target: tg.id }); return; }
+    const forceCrit = actor.st.critNext;
+    const { dmg, crit } = damageRoll(b, actor, tg, move, level, forceCrit);
+    const dealt = applyDamage(b, actor, tg, dmg, ev, { crit });
+    if (move.melee && tg.animal === 'riccio' && !actor.ko) {
+      ev.push({ t: 'text', target: actor.id, text: 'Aculei!' });
+      applyDamage(b, null, actor, Math.max(1, dealt * 0.15), ev, { burn: true });
+    }
+    if (!tg.ko && move.poison) {
+      let turns = move.poison;
+      const w = actor.weapon && WEAPONS[actor.weapon];
+      if (w && w.passive && w.passive.type === 'poisonTerrain' && w.passive.terrain === b.terrain) turns += w.passive.bonus;
+      tg.st.poison = Math.max(tg.st.poison, turns);
+      tg.st.poisonDmg = Math.round(tg.stats.hp * 0.05);
+      ev.push({ t: 'status', target: tg.id, status: 'poison', text: 'Avvelenato' });
+    }
+    if (!tg.ko && move.stun) { tg.st.stun = move.stun; ev.push({ t: 'status', target: tg.id, status: 'stun', text: 'Stordito' }); }
+  };
+
+  if (move.target === 'randomEnemies') {
+    for (let i = 0; i < (move.hits || 1); i++) {
+      const pool = alive(foes(b, actor));
+      if (!pool.length) break;
+      hitOne(pool[Math.floor(rand() * pool.length)]);
+    }
+  } else {
+    for (const tg of targets) hitOne(tg);
+  }
+  actor.st.critNext = false;
+  actor.firstHitDone = true;
+  return ev;
+}
+
+// ----- intelligenza artificiale dei nemici -----
+export function aiChoose(b, f) {
+  const pick = arr => arr[Math.floor(rand() * arr.length)];
+  const lowest = arr => arr.slice().sort((x, y) => x.hp / x.stats.hp - y.hp / y.stats.hp)[0];
+  const opp = alive(foes(b, f));
+  const mates = alive(allies(b, f));
+  const tgtFor = move => {
+    const v = validTargets(b, f, move);
+    if (!v.length) return null;
+    return rand() < 0.6 ? lowest(v).id : pick(v).id;
+  };
+  if (moveReady(f, 'ult')) return { ref: 'ult', target: tgtFor(getMove(f, 'ult')) };
+  const moves = CLASSES[f.cls].moves;
+  const options = [];
+  moves.forEach((m, i) => {
+    if (!moveReady(f, i) || i === 0) return;
+    if (m.target === 'allEnemies' && opp.length >= 2) options.push({ ref: i, w: 3 });
+    else if (m.target === 'allEnemies') options.push({ ref: i, w: 1 });
+    if (m.poison && opp.some(o => o.st.poison === 0)) options.push({ ref: i, w: 2 });
+    if (m.taunt && mates.length > 1 && f.hp / f.stats.hp > 0.5) options.push({ ref: i, w: 1.5 });
+    if (m.shield && mates.some(x => x.hp / x.stats.hp < 0.6)) options.push({ ref: i, w: 2.5 });
+    if (m.critNext) options.push({ ref: i, w: 1 });
+  });
+  options.push({ ref: 0, w: 2.5 });
+  const total = options.reduce((s, o) => s + o.w, 0);
+  let r = rand() * total, choice = options[options.length - 1];
+  for (const o of options) { r -= o.w; if (r <= 0) { choice = o; break; } }
+  const move = moves[choice.ref];
+  let target = null;
+  if (move.shield) target = lowest(mates).id;
+  else if (move.poison) { const v = validTargets(b, f, move).filter(o => o.st.poison === 0); target = (v.length ? pick(v) : pick(validTargets(b, f, move))).id; }
+  else target = tgtFor(move);
+  return { ref: choice.ref, target };
+}
+
+// Riporta HP e stato nella squadra a fine battaglia.
+export function writeBack(b, koReviveRatio) {
+  for (const f of b.player) {
+    f.ref.hp = f.ko ? Math.max(1, Math.round(f.stats.hp * koReviveRatio)) : f.hp;
+  }
+}
