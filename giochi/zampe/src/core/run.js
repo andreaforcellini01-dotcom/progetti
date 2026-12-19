@@ -61,35 +61,30 @@ function allowed(type, tails) {
   });
 }
 
-export const LANES = 3;
+export const LANES = 4;
 
-// Mappa a 3 percorsi: ogni percorso sale dritto, e in alcuni punti un sentiero
-// porta al percorso accanto (come un incrocio). Il boss chiude tutti e tre.
+// Mappa a reticolo (ispirata a Pokelike): file da 4 e da 3 tappe alternate e sfalsate.
+// Ogni tappa e' collegata alle vicine del piano sopra, quindi si hanno quasi sempre
+// 2 strade e si puo' arrivare a qualsiasi colonna. I sentieri non si incrociano.
 export function generateMap() {
   const nodes = [], edges = [];
   const grid = [];
-  const wobble = Array.from({ length: LANES }, () => Math.random() * Math.PI * 2);
   for (let f = 0; f < FLOORS; f++) {
+    const wide = f % 2 === 0, n = wide ? LANES : LANES - 1;
     const row = [];
-    for (let l = 0; l < LANES; l++) {
-      const p = (l + 0.5) / LANES + Math.sin(f * 1.1 + wobble[l]) * 0.035;
-      const node = { id: `n${f}_${l}`, floor: f, lane: l, p, type: null };
+    for (let l = 0; l < n; l++) {
+      const col = wide ? l : l + 0.5; // posizione in colonne (0..3)
+      const p = (col + 0.5) / LANES + (Math.random() - 0.5) * 0.04;
+      const node = { id: `n${f}_${l}`, floor: f, lane: col, p, type: null };
       nodes.push(node); row.push(node);
     }
     grid.push(row);
   }
-  for (let f = 0; f < FLOORS - 1; f++) for (let l = 0; l < LANES; l++) edges.push([grid[f][l].id, grid[f + 1][l].id]);
-  // 3 o 4 sentieri tra percorsi vicini, su piani diversi e senza linee che si incrociano
-  const crossFloors = [];
-  const want = randInt(3, 4);
-  for (let tries = 0; crossFloors.length < want && tries < 50; tries++) {
-    const f = randInt(1, FLOORS - 3);
-    if (!crossFloors.includes(f)) crossFloors.push(f);
-  }
-  for (const f of crossFloors) {
-    const a = randInt(0, LANES - 2);          // tra il percorso a e a+1
-    const [from, to] = Math.random() < 0.5 ? [a, a + 1] : [a + 1, a];
-    edges.push([grid[f][from].id, grid[f + 1][to].id]);
+  for (let f = 0; f < FLOORS - 1; f++) {
+    const up = grid[f + 1];
+    for (const node of grid[f]) {
+      for (const m of up) if (Math.abs(m.lane - node.lane) === 0.5) edges.push([node.id, m.id]);
+    }
   }
   const parents = id => edges.filter(e => e[1] === id).map(e => nodes.find(n => n.id === e[0]));
 
@@ -101,7 +96,7 @@ export function generateMap() {
         : ps.flatMap(pn => pn.tails.map(([, b]) => [b, cat(pn.type)]));
       let type;
       if (f === 0) type = 'battaglia';
-      else if (f === FLOORS - 1) type = ['riposo', 'shop', 'evento'].find(t => allowed(t, node.tails));
+      else if (f === FLOORS - 1) type = ['riposo', 'shop', 'evento', 'battaglia'].find(t => allowed(t, node.tails)) || 'evento';
       else {
         for (let k = 0; k < 40 && !type; k++) { const t = weightedType(f); if (allowed(t, node.tails)) type = t; }
         type = type || ['evento', 'battaglia', 'riposo', 'shop'].find(t => allowed(t, node.tails)) || 'evento';
