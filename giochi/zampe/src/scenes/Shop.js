@@ -18,14 +18,11 @@ export class Shop extends Phaser.Scene {
     this.add.rectangle(480, 270, 960, 540, 0x14111e, 0.45);
 
     if (!run.shop || run.shop.node !== this.nodeId) {
-      const ws = Object.values(WEAPONS);
-      const common = ws.filter(w => w.rarity === 'comune'), rare = ws.filter(w => w.rarity === 'rara');
-      const teamCls = run.team.map(c => c.cls);
-      const prefer = list => { const fit = list.filter(w => teamCls.includes(w.cls)); return pick(fit.length && Math.random() < 0.7 ? fit : list); };
-      run.shop = { node: this.nodeId, weapons: [prefer(common).id, prefer(rare).id], sold: [], recruit: randomRecruit(1, recruitLevel(run.team)) };
+      run.shop = { node: this.nodeId, sold: [], rerolls: 0, ...this.newStock(run) };
       saveRun(run);
     }
     const shop = run.shop;
+    shop.rerolls = shop.rerolls || 0;
 
     // il negoziante
     this.add.ellipse(130, 468, 110, 20, 0x000000, 0.3);
@@ -100,7 +97,29 @@ export class Shop extends Phaser.Scene {
       }, { disabled: sold || !!it.disabled, size: it.disabled && !sold ? 12 : 14, color: 0x3f9a4a });
     });
 
+    // cambia la merce (armi e recluta): ogni cambio costa di piu'
+    const rerollPrice = ECONOMY.rerollPrice + ECONOMY.rerollStep * shop.rerolls;
+    T(this, 130, 270, shop.rerolls ? `Merce cambiata ${shop.rerolls} ${shop.rerolls === 1 ? 'volta' : 'volte'}` : 'Non ti piace la merce?', { size: 13, ox: 0.5, color: C.dim, stroke: '#14111e', strokeW: 3 });
+    button(this, 130, 310, 200, 36, `Cambia merce · ${rerollPrice}`, () => {
+      if (run.coins < rerollPrice) { floatText(this, 130, 250, 'Croccantini insufficienti', C.red, 16); return; }
+      run.coins -= rerollPrice;
+      Object.assign(shop, this.newStock(run));
+      shop.rerolls += 1;
+      shop.sold = shop.sold.filter(id => !id.startsWith('w_') && id !== 'recluta');
+      saveRun(run);
+      this.scene.restart({ nodeId: this.nodeId });
+    }, { color: 0x6a4bd1, size: 14 });
+
     button(this, 130, 516, 200, 40, 'Esci dallo shop', () => { run.shop = null; goMap(this); }, { color: 0xc0463a, size: 17 });
+  }
+
+  // armi (una comune e una rara, di solito per le classi della squadra) e un animale da reclutare
+  newStock(run) {
+    const ws = Object.values(WEAPONS);
+    const common = ws.filter(w => w.rarity === 'comune'), rare = ws.filter(w => w.rarity === 'rara');
+    const teamCls = run.team.map(c => c.cls);
+    const prefer = list => { const fit = list.filter(w => teamCls.includes(w.cls)); return pick(fit.length && Math.random() < 0.7 ? fit : list); };
+    return { weapons: [prefer(common).id, prefer(rare).id], recruit: randomRecruit(1, recruitLevel(run.team)) };
   }
 
   chooseTerrain(list, cb) {

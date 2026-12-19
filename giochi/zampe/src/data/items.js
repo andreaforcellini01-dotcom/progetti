@@ -27,7 +27,8 @@ export const ECONOMY = {
   recruitPrice: 100,
   restHeal: 0.4,
   koReviveHp: 0.2,
-  winHeal: 0.25,                   // dopo una vittoria chi e' in piedi recupera il 25% dei PV
+  winHeal: 0.10,                   // dopo una vittoria chi e' in piedi recupera il 10% dei PV
+  rerollPrice: 20, rerollStep: 15, // cambiare la merce dello shop: 20, poi 35, 50...
   recruitChance: 0.5,
 };
 

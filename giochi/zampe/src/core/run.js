@@ -14,7 +14,7 @@ export const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
 export const NODE_TYPES = {
   battaglia: { name: 'Battaglia', desc: '1-2 animali selvatici' },
-  domatore: { name: 'Domatore', desc: 'Una squadra di 3 animali, più forte' },
+  domatore: { name: 'Domatore', desc: 'Tanti animali quanti i tuoi, più forti' },
   shop: { name: 'Shop', desc: 'Cure, potenziamenti, armi' },
   evento: { name: 'Evento', desc: 'Una scena con una scelta' },
   riposo: { name: 'Riposo', desc: 'Cura o potenzia una mossa' },
@@ -47,41 +47,80 @@ function weightedType(floor) {
   return 'battaglia';
 }
 
+// Battaglie e domatori contano entrambi come combattimento.
+const cat = t => (t === 'battaglia' || t === 'domatore' ? 'lotta' : t);
+
+// Regole lungo qualsiasi percorso: niente due shop o due riposi di fila,
+// al massimo 2 combattimenti di fila e 2 eventi di fila.
+function allowed(type, tails) {
+  const c = cat(type);
+  return tails.every(([a, b]) => {
+    if ((c === 'shop' || c === 'riposo') && b === c) return false;
+    if (a === c && b === c) return false;
+    return true;
+  });
+}
+
+export const LANES = 3;
+
+// Mappa a 3 percorsi: ogni percorso sale dritto, e in alcuni punti un sentiero
+// porta al percorso accanto (come un incrocio). Il boss chiude tutti e tre.
 export function generateMap() {
   const nodes = [], edges = [];
-  const floors = [];
+  const grid = [];
+  const wobble = Array.from({ length: LANES }, () => Math.random() * Math.PI * 2);
   for (let f = 0; f < FLOORS; f++) {
-    const n = f === 0 ? 3 : randInt(2, 4);
     const row = [];
-    for (let i = 0; i < n; i++) {
-      let type = f === 0 ? 'battaglia' : weightedType(f);
-      if (f === FLOORS - 1) type = i === 0 || Math.random() < 0.7 ? 'riposo' : 'shop';
-      const node = { id: `n${f}_${i}`, floor: f, p: (i + 0.5) / n, type };
+    for (let l = 0; l < LANES; l++) {
+      const p = (l + 0.5) / LANES + Math.sin(f * 1.1 + wobble[l]) * 0.035;
+      const node = { id: `n${f}_${l}`, floor: f, lane: l, p, type: null };
       nodes.push(node); row.push(node);
     }
-    floors.push(row);
+    grid.push(row);
   }
-  // almeno uno shop al piano 3, niente piani tutti uguali
-  if (!floors[3].some(n => n.type === 'shop')) pick(floors[3]).type = 'shop';
-  if (!floors[2].some(n => n.type === 'battaglia' || n.type === 'domatore')) floors[2][0].type = 'battaglia';
+  for (let f = 0; f < FLOORS - 1; f++) for (let l = 0; l < LANES; l++) edges.push([grid[f][l].id, grid[f + 1][l].id]);
+  // 3 o 4 sentieri tra percorsi vicini, su piani diversi e senza linee che si incrociano
+  const crossFloors = [];
+  const want = randInt(3, 4);
+  for (let tries = 0; crossFloors.length < want && tries < 50; tries++) {
+    const f = randInt(1, FLOORS - 3);
+    if (!crossFloors.includes(f)) crossFloors.push(f);
+  }
+  for (const f of crossFloors) {
+    const a = randInt(0, LANES - 2);          // tra il percorso a e a+1
+    const [from, to] = Math.random() < 0.5 ? [a, a + 1] : [a + 1, a];
+    edges.push([grid[f][from].id, grid[f + 1][to].id]);
+  }
+  const parents = id => edges.filter(e => e[1] === id).map(e => nodes.find(n => n.id === e[0]));
+
+  // tipi, piano per piano, rispettando le regole per ogni percorso che arriva al nodo
+  for (let f = 0; f < FLOORS; f++) {
+    for (const node of grid[f]) {
+      const ps = parents(node.id);
+      node.tails = f === 0 ? [[null, null]]
+        : ps.flatMap(pn => pn.tails.map(([, b]) => [b, cat(pn.type)]));
+      let type;
+      if (f === 0) type = 'battaglia';
+      else if (f === FLOORS - 1) type = ['riposo', 'shop', 'evento'].find(t => allowed(t, node.tails));
+      else {
+        for (let k = 0; k < 40 && !type; k++) { const t = weightedType(f); if (allowed(t, node.tails)) type = t; }
+        type = type || ['evento', 'battaglia', 'riposo', 'shop'].find(t => allowed(t, node.tails)) || 'evento';
+      }
+      node.type = type;
+    }
+  }
+  // almeno uno shop a meta' mappa (piano 3, altrimenti 4 o 2), se le regole lo permettono
+  if (!grid.slice(2, 5).some(row => row.some(n => n.type === 'shop'))) {
+    for (const f of [3, 4, 2]) {
+      const ok = grid[f].filter(n => n.type !== 'riposo' && allowed('shop', n.tails)
+        && !edges.some(e => e[0] === n.id && nodes.find(m => m.id === e[1]).type === 'shop'));
+      if (ok.length) { pick(ok).type = 'shop'; break; }
+    }
+  }
+  for (const n of nodes) delete n.tails;
   const boss = { id: 'boss', floor: BOSS_FLOOR, p: 0.5, type: 'boss' };
   nodes.push(boss);
-
-  for (let f = 0; f < FLOORS - 1; f++) {
-    const next = floors[f + 1];
-    for (const a of floors[f]) {
-      const sorted = next.slice().sort((x, y) => Math.abs(x.p - a.p) - Math.abs(y.p - a.p));
-      edges.push([a.id, sorted[0].id]);
-      if (sorted[1] && Math.abs(sorted[1].p - a.p) < 0.4 && Math.random() < 0.6) edges.push([a.id, sorted[1].id]);
-    }
-    for (const b of next) {
-      if (!edges.some(e => e[1] === b.id)) {
-        const nearest = floors[f].slice().sort((x, y) => Math.abs(x.p - b.p) - Math.abs(y.p - b.p))[0];
-        edges.push([nearest.id, b.id]);
-      }
-    }
-  }
-  for (const a of floors[FLOORS - 1]) edges.push([a.id, boss.id]);
+  for (const a of grid[FLOORS - 1]) edges.push([a.id, boss.id]);
   return { nodes, edges };
 }
 
@@ -115,7 +154,7 @@ export function enemiesFor(run, node) {
   const teamSize = (run.team && run.team.length) || 1;
   const canTwo = (f >= 2 && teamSize >= 2) || f >= 4;
   const count = canTwo && Math.random() < 0.55 ? 2 : 1;
-  const scale = 0.66 + 0.05 * f + (count === 1 && f >= 2 ? 0.12 : 0);
+  const scale = 0.62 + 0.055 * f + (count === 1 && f >= 2 ? 0.12 : 0);
   return Array.from({ length: count }, () =>
     makeCharacter(pick(['gatto', 'cane', 'lucertola', 'riccio']), pick(CLASS_IDS), { scale, title: 'selvatico' }));
 }
