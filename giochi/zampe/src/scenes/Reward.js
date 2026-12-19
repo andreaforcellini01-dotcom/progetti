@@ -86,7 +86,7 @@ export class Reward extends Phaser.Scene {
     const run = G.run;
     const L = this.stepLayer = this.add.container(0, 0);
     L.add(panel(this, 230, 190, 500, 220));
-    L.add(T(this, 480, 204, 'Il domatore ti lascia un\'arma', { size: 20, bold: true, ox: 0.5 }));
+    L.add(T(this, 480, 204, 'L\'élite lascia cadere un\'arma', { size: 20, bold: true, ox: 0.5 }));
     L.add(T(this, 480, 244, `${w.name} (${w.rarity})`, { size: 22, bold: true, ox: 0.5, color: w.rarity === 'rara' ? '#b8a0ff' : C.yellow }));
     L.add(T(this, 480, 280, `Per la classe: ${CLASSES[w.cls].name}\n${w.desc}`, { size: 15, ox: 0.5, align: 'center', color: C.dim }));
     const can = run.team.filter(c => c.cls === w.cls);

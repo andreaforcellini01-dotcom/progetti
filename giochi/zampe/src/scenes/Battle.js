@@ -44,7 +44,7 @@ export class Battle extends Phaser.Scene {
     const layer = this.add.container(0, 0);
     this.add.image(0, 0, 'bg_map').setOrigin(0).setScale(3).setAlpha(0.5).setDepth(-1);
     layer.add(T(this, 480, 24, this.isBoss ? 'Il boss combatte sempre in Foresta' : 'La ruota dei terreni', { size: 28, bold: true, ox: 0.5, color: C.yellow, stroke: '#14111e', strokeW: 6 }));
-    const typeName = { battaglia: 'Animali selvatici', domatore: 'Un domatore ti sfida', boss: 'Boss: il Tasso guerriero' }[this.node.type];
+    const typeName = { battaglia: 'Animali selvatici', domatore: 'Scontro élite', boss: 'Boss: il Tasso guerriero' }[this.node.type];
     layer.add(T(this, 480, 62, typeName, { size: 16, ox: 0.5, color: C.ink, stroke: '#14111e', strokeW: 4 }));
 
     const wheel = this.add.container(cx, cy);

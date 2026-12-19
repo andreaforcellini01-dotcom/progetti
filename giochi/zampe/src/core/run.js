@@ -14,7 +14,7 @@ export const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
 export const NODE_TYPES = {
   battaglia: { name: 'Battaglia', desc: '1-2 animali selvatici' },
-  domatore: { name: 'Domatore', desc: 'Tanti animali quanti i tuoi, più forti' },
+  domatore: { name: 'Élite', desc: 'Nemici forti, tanti quanti i tuoi. Premi migliori' },
   shop: { name: 'Shop', desc: 'Cure, potenziamenti, armi' },
   evento: { name: 'Evento', desc: 'Una scena con una scelta' },
   riposo: { name: 'Riposo', desc: 'Cura o potenzia una mossa' },
@@ -142,12 +142,12 @@ export function enemiesFor(run, node) {
   if (node.type === 'domatore') {
     const scale = 0.72 + 0.04 * f;
     const pool = ['gatto', 'cane', 'lucertola', 'riccio'];
-    // il domatore porta tanti animali quanti ne hai tu (massimo 3)
+    // lo scontro élite porta tanti animali quanti ne hai tu (massimo 3)
     const size = Math.min(3, (run.team && run.team.length) || 2);
     return Array.from({ length: size }, () => {
       const cls = pick(CLASS_IDS);
       const common = Object.values(WEAPONS).filter(w => w.cls === cls && w.rarity === 'comune');
-      return makeCharacter(pick(pool), cls, { scale, weapon: pick(common).id, title: 'del domatore' });
+      return makeCharacter(pick(pool), cls, { scale, weapon: pick(common).id, title: 'élite' });
     });
   }
   // due selvatici solo dal piano 2 con almeno due compagni, o dal piano 4 in poi
