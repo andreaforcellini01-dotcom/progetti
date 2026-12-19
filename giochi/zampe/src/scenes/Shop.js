@@ -26,12 +26,12 @@ export class Shop extends Phaser.Scene {
 
     // il negoziante
     this.add.ellipse(130, 468, 110, 20, 0x000000, 0.3);
-    const keeper = this.add.image(130, 470, 'f_riccio_none').setOrigin(0.5, 1).setScale(4);
+    const keeper = this.add.image(130, 470, 'f_corvo_none').setOrigin(0.5, 1).setScale(4);
     this.tweens.add({ targets: keeper, scaleY: 4.12, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     panel(this, 30, 150, 220, 112, { color: 0xfff6e8, line: 0x2a1d2e, alpha: 1 });
-    T(this, 42, 160, 'Benvenuto nella mia bottega! Prezzi da sottobosco, niente sconti.', { size: 15, color: '#2a1d2e', wrap: 196 });
+    T(this, 42, 160, 'Cra! Tutto ciò che luccica ha un prezzo. E io i prezzi li conosco tutti.', { size: 15, color: '#2a1d2e', wrap: 196 });
 
-    T(this, 600, 18, 'Shop del riccio', { size: 30, bold: true, ox: 0.5, color: C.yellow, stroke: '#14111e', strokeW: 6 });
+    T(this, 600, 18, 'Shop del corvo', { size: 30, bold: true, ox: 0.5, color: C.yellow, stroke: '#14111e', strokeW: 6 });
     this.coins = coinLabel(this, 290, 34, run.coins);
 
     const items = [];
