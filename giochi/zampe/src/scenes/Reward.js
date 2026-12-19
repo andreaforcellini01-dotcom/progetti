@@ -1,14 +1,15 @@
-import { T, C, button, panel, coinLabel, cardFace, chooseCharacter, modal, CARD_W } from '../ui/widgets.js';
+import { T, C, button, panel, coinLabel, cardFace, chooseCharacter, modal, hpBar, CARD_W } from '../ui/widgets.js';
 import { ANIMALS } from '../data/animals.js';
 import { CLASSES, CLASS_IDS } from '../data/classes.js';
 import { WEAPONS, ECONOMY, MAX_TEAM } from '../data/items.js';
-import { makeCharacter, charName } from '../core/stats.js';
+import { makeCharacter, charName, gainXp, xpForBattle, xpToNext, recruitLevel } from '../core/stats.js';
+import { XP } from '../data/items.js';
 import { rewardCoins, pick } from '../core/run.js';
 import { G, goMap } from '../state.js';
 
 export class Reward extends Phaser.Scene {
   constructor() { super('Reward'); }
-  init(data) { this.data2 = data; }
+  init(data) { this.data2 = data; this.stepLayer = null; }
 
   create() {
     const run = G.run;
@@ -21,9 +22,10 @@ export class Reward extends Phaser.Scene {
     if (ECONOMY.winHeal) T(this, 480, 80, `Chi è rimasto in piedi recupera il ${Math.round(ECONOMY.winHeal * 100)}% dei PV`, { size: 15, ox: 0.5, color: C.green });
     const coins = rewardCoins(type);
     run.coins += coins; run.log.coins += coins;
-    panel(this, 330, 100, 300, 64);
-    coinLabel(this, 360, 132, `+${coins}`);
-    T(this, 452, 132, `Croccantini (totale ${run.coins})`, { size: 15, oy: 0.5, color: C.dim });
+    panel(this, 40, 100, 270, 72);
+    coinLabel(this, 66, 136, `+${coins}`);
+    T(this, 156, 136, `Croccantini\n(totale ${run.coins})`, { size: 14, oy: 0.5, color: C.dim });
+    this.showXp(xpForBattle(defeated, this.data2.floor || 0, type));
 
     this.queue = [];
     if (type === 'domatore') {
@@ -38,6 +40,38 @@ export class Reward extends Phaser.Scene {
       if (recruitable.length && Math.random() < ECONOMY.recruitChance) this.queue.push(() => this.offerRecruit(pick(recruitable)));
     }
     this.next();
+  }
+
+  // PE a tutta la squadra, con barra che si riempie e scritta se si sale di livello
+  showXp(amount) {
+    const run = G.run;
+    panel(this, 326, 100, 594, 72);
+    run.team.forEach((ch, i) => {
+      const y = 108 + i * 21;
+      const res = gainXp(ch, amount);
+      T(this, 340, y, charName(ch), { size: 13, bold: true });
+      const lv = T(this, 500, y, `Liv. ${res.from}`, { size: 13, bold: true, color: C.yellow });
+      const g = hpBar(this, 120, 7); g.setPosition(700, y + 5);
+      const bar = { set: r => g.set(r, 0, 0x9a7ae0) };
+      const full = ch.level >= XP.maxLevel;
+      const target = full ? 1 : ch.xp / xpToNext(ch.level);
+      T(this, 560, y, `+${amount} PE`, { size: 13, color: C.green });
+      if (res.to > res.from) {
+        bar.set(0);
+        this.tweens.addCounter({ from: 0, to: 1, duration: 500, delay: 300 + i * 150, onUpdate: tw => bar.set(tw.getValue()),
+          onComplete: () => {
+            lv.setText(`Liv. ${res.to}`);
+            const up = T(this, 772, y, 'Sale di livello!', { size: 13, bold: true, color: C.yellow });
+            this.tweens.add({ targets: up, scale: { from: 1.3, to: 1 }, duration: 250 });
+            bar.set(0);
+            this.tweens.addCounter({ from: 0, to: target, duration: 300, onUpdate: tw => bar.set(tw.getValue()) });
+          } });
+      } else {
+        const start = Math.max(0, (ch.xp - amount) / xpToNext(ch.level));
+        bar.set(start);
+        this.tweens.addCounter({ from: start, to: target, duration: 500, delay: 300 + i * 150, onUpdate: tw => bar.set(tw.getValue()) });
+      }
+    });
   }
 
   next() {
@@ -74,7 +108,7 @@ export class Reward extends Phaser.Scene {
     L.add(T(this, 480, 192, `${ANIMALS[foe.animal].wild} vuole unirsi a te!`, { size: 20, bold: true, ox: 0.5 }));
     L.add(T(this, 480, 222, 'Scegli la sua classe. Arriva con il 60% degli HP.', { size: 14, ox: 0.5, color: C.dim }));
     options.forEach((cls, i) => {
-      const ch = makeCharacter(foe.animal, cls, { hpRatio: 0.6 });
+      const ch = makeCharacter(foe.animal, cls, { hpRatio: 0.6, level: recruitLevel(run.team) });
       const x = 380 + i * 200;
       const card = cardFace(this, ch); card.setPosition(x, 330);
       L.add(card);

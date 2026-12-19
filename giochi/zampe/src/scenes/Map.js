@@ -34,8 +34,9 @@ export class MapScene extends Phaser.Scene {
       g.fillStyle(0x2a2440, 1); g.fillRoundedRect(24, y, 266, 84, 6);
       this.add.image(62, y + 80, fighterKey(ch.animal, ch.cls)).setOrigin(0.5, 1).setScale(1.6);
       T(this, 104, y + 8, charName(ch), { size: 14, bold: true });
-      const bar = hpBar(this, 120, 8); bar.setPosition(164, y + 32); bar.set(ch.hp / st.hp);
-      T(this, 232, y + 28, `${ch.hp}/${st.hp}`, { size: 12, color: C.dim });
+      const bar = hpBar(this, 86, 8); bar.setPosition(200, y + 32); bar.set(ch.hp / st.hp);
+      T(this, 248, y + 28, `${ch.hp}/${st.hp}`, { size: 12, color: C.dim });
+      T(this, 104, y + 27, `Liv. ${ch.level || 1}`, { size: 12, bold: true, color: C.yellow });
       T(this, 104, y + 46, ch.weapon ? WEAPONS[ch.weapon].name : 'Nessuna arma', { size: 12, color: ch.weapon ? C.yellow : '#6e6585' });
       T(this, 104, y + 62, `Mosse liv. ${ch.moveLevels.join(' · ')}`, { size: 12, color: C.dim });
       const z = this.add.zone(157, y + 42, 266, 84).setInteractive({ useHandCursor: true });

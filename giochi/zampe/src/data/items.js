@@ -31,5 +31,14 @@ export const ECONOMY = {
   recruitChance: 0.5,
 };
 
+// Esperienza: ogni nemico sconfitto da' PE a tutta la squadra.
+export const XP = {
+  perEnemy: 10, perFloor: 3,      // PE per nemico: 10 + 3 per ogni piano
+  domatoreMult: 1.5,              // i nemici del domatore valgono di piu'
+  first: 15, step: 10,            // PE per salire: 15 per il livello 2, poi +10 a ogni livello
+  maxLevel: 10,
+  statPerLevel: 0.06,             // +6% a tutte le statistiche per livello
+};
+
 export const MAX_TEAM = 3;
 export const MAX_MOVE_LEVEL = 3;

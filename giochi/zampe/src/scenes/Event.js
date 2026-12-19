@@ -1,7 +1,7 @@
 import { T, C, button, panel, chooseMove, chooseCharacter } from '../ui/widgets.js';
 import { WEAPONS, MAX_TEAM, MAX_MOVE_LEVEL, ECONOMY } from '../data/items.js';
 import { TERRAINS } from '../data/terrains.js';
-import { computeStats, charName } from '../core/stats.js';
+import { computeStats, charName, recruitLevel } from '../core/stats.js';
 import { pick, randomRecruit, wheelTerrains, clearRun } from '../core/run.js';
 import { G, goMap } from '../state.js';
 
@@ -85,7 +85,7 @@ export class EventScene extends Phaser.Scene {
     const pool = EVENTS.filter(e => !run.seenEvents.includes(e.id));
     const ev = { ...(pool.length ? pick(pool) : pick(EVENTS)) };
     run.seenEvents.push(ev.id);
-    if (ev.img === 'recruit') ev.recruit = randomRecruit(0.8);
+    if (ev.img === 'recruit') ev.recruit = randomRecruit(0.8, recruitLevel(G.run.team));
 
     this.cameras.main.fadeIn(250, 20, 17, 30);
     this.add.image(0, 0, 'bg_foresta').setOrigin(0).setScale(3);

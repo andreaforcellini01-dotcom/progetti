@@ -3,7 +3,7 @@ import { fighterKey } from '../ui/textures.js';
 import { TERRAINS } from '../data/terrains.js';
 import { CLASSES } from '../data/classes.js';
 import { WEAPONS, WEAPON_PRICE, ECONOMY, MAX_TEAM, MAX_MOVE_LEVEL } from '../data/items.js';
-import { computeStats, charName } from '../core/stats.js';
+import { computeStats, charName, recruitLevel } from '../core/stats.js';
 import { wheelTerrains, randomRecruit, pick, saveRun } from '../core/run.js';
 import { G, goMap } from '../state.js';
 
@@ -22,7 +22,7 @@ export class Shop extends Phaser.Scene {
       const common = ws.filter(w => w.rarity === 'comune'), rare = ws.filter(w => w.rarity === 'rara');
       const teamCls = run.team.map(c => c.cls);
       const prefer = list => { const fit = list.filter(w => teamCls.includes(w.cls)); return pick(fit.length && Math.random() < 0.7 ? fit : list); };
-      run.shop = { node: this.nodeId, weapons: [prefer(common).id, prefer(rare).id], sold: [], recruit: randomRecruit(1) };
+      run.shop = { node: this.nodeId, weapons: [prefer(common).id, prefer(rare).id], sold: [], recruit: randomRecruit(1, recruitLevel(run.team)) };
       saveRun(run);
     }
     const shop = run.shop;

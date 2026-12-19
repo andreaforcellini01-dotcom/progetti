@@ -1,8 +1,8 @@
 // Componenti di interfaccia riutilizzabili.
 import { ANIMALS } from '../data/animals.js';
 import { CLASSES } from '../data/classes.js';
-import { WEAPONS, MAX_MOVE_LEVEL } from '../data/items.js';
-import { computeStats, charName, STAT_NAMES } from '../core/stats.js';
+import { WEAPONS, MAX_MOVE_LEVEL, XP } from '../data/items.js';
+import { computeStats, charName, STAT_NAMES, xpToNext } from '../core/stats.js';
 import { fighterKey } from './textures.js';
 
 export const FONT = '"Pixelify Sans", monospace';
@@ -113,6 +113,7 @@ export function cardFace(scene, ch, o = {}) {
   const cl = T(scene, 0, -h / 2 + 98, cls.name, { size: 12, color: C.yellow, ox: 0.5, bold: true });
   const stats = T(scene, -w / 2 + 12, -h / 2 + 114, `HP ${st.hp}  ATT ${st.att}\nMAG ${st.mag}  VEL ${st.spd}`, { size: 11, lineSpacing: 1 });
   ct.add([g, name, paw, spr, cl, stats]);
+  if (!ch.title) ct.add(T(scene, -w / 2 + 10, -h / 2 + 25, `Liv. ${ch.level || 1}`, { size: 11, bold: true, color: '#3b2a6b' }));
   return ct;
 }
 
@@ -137,7 +138,7 @@ export function charDetails(ch) {
   const st = computeStats(ch);
   const a = ANIMALS[ch.animal], cls = CLASSES[ch.cls];
   const lines = [
-    `${charName(ch)}   HP ${ch.hp}/${st.hp}`,
+    `${charName(ch)}   Livello ${ch.level || 1}${(ch.level || 1) >= XP.maxLevel ? ' (massimo)' : ` (PE ${ch.xp || 0}/${xpToNext(ch.level || 1)})`}   HP ${ch.hp}/${st.hp}`,
     `ATT ${st.att}  MAG ${st.mag}  DIF ${st.def}  SPI ${st.spi}  VEL ${st.spd}`,
     `Tratto: ${a.trait.name}. ${a.trait.desc}`,
   ];

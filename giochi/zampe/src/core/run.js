@@ -131,8 +131,8 @@ export function rewardCoins(type) {
   return randInt(a, b);
 }
 
-export function randomRecruit(hpRatio = 1) {
-  return makeCharacter(pick(RECRUITABLE), pick(CLASS_IDS), { hpRatio });
+export function randomRecruit(hpRatio = 1, level = 1) {
+  return makeCharacter(pick(RECRUITABLE), pick(CLASS_IDS), { hpRatio, level });
 }
 
 // ----- salvataggio -----

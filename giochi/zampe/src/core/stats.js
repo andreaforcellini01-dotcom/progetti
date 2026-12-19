@@ -1,6 +1,6 @@
 import { ANIMALS } from '../data/animals.js';
 import { CLASSES } from '../data/classes.js';
-import { WEAPONS } from '../data/items.js';
+import { WEAPONS, XP } from '../data/items.js';
 
 let uidCounter = 0;
 export function newUid(prefix = 'c') {
@@ -20,6 +20,8 @@ export function makeCharacter(animal, cls, opts = {}) {
     moveLevels: opts.moveLevels || [1, 1, 1],
     scale: opts.scale || 1,        // moltiplicatore per i nemici piu' forti
     title: opts.title || null,     // es. "selvatico", "Boss"
+    level: opts.level || 1,
+    xp: 0,
     hp: 0,
   };
   ch.hp = computeStats(ch).hp;
@@ -35,9 +37,41 @@ export function computeStats(ch) {
   for (const k of STAT_KEYS) {
     let v = (a[k] || 0) + (c[k] || 0) + (w[k] || 0);
     if (ch.scale !== 1) v = k === 'hp' ? v * ch.scale : v * (1 + (ch.scale - 1) * 0.5);
+    v *= 1 + XP.statPerLevel * ((ch.level || 1) - 1);
     out[k] = Math.round(v);
   }
   return out;
+}
+
+// ----- livelli -----
+export function xpToNext(level) {
+  return XP.first + XP.step * (level - 1);
+}
+
+// Aggiunge PE e fa salire di livello; gli HP massimi guadagnati si aggiungono anche agli HP attuali.
+export function gainXp(ch, amount) {
+  const from = ch.level || 1;
+  ch.level = from; ch.xp = (ch.xp || 0) + amount;
+  while (ch.level < XP.maxLevel && ch.xp >= xpToNext(ch.level)) {
+    ch.xp -= xpToNext(ch.level);
+    const before = computeStats(ch).hp;
+    ch.level += 1;
+    ch.hp += computeStats(ch).hp - before;
+  }
+  if (ch.level >= XP.maxLevel) ch.xp = 0;
+  return { from, to: ch.level };
+}
+
+export function xpForBattle(enemies, floor, type) {
+  const mult = type === 'domatore' ? XP.domatoreMult : 1;
+  return Math.round(enemies.length * (XP.perEnemy + XP.perFloor * floor) * mult);
+}
+
+// Chi si unisce alla squadra arriva un livello sotto la media del gruppo.
+export function recruitLevel(team) {
+  if (!team || !team.length) return 1;
+  const avg = team.reduce((s, c) => s + (c.level || 1), 0) / team.length;
+  return Math.max(1, Math.round(avg) - 1);
 }
 
 export function charName(ch) {

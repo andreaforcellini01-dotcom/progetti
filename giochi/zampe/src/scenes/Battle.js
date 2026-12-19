@@ -16,7 +16,12 @@ const STATUS_COL = { poison: '#9be05a', stun: '#f6d24a', taunt: '#ff8a6a', crit:
 export class Battle extends Phaser.Scene {
   constructor() { super('Battle'); }
 
-  init(data) { this.nodeId = data.nodeId; }
+  init(data) {
+    this.nodeId = data.nodeId;
+    // la scena viene riusata a ogni battaglia: azzera lo stato della precedente
+    this.started = false; this.battle = null; this.order = [];
+    this.targeting = null; this.tInfo = null; this.markers = null;
+  }
 
   create() {
     const run = G.run;
@@ -218,7 +223,7 @@ export class Battle extends Phaser.Scene {
     const spr = this.add.image(s.x, s.y, fighterKey(ch.animal, ch.cls)).setOrigin(0.5, 1).setScale(SCALE).setDepth(s.y);
     if (side === 'e') spr.setFlipX(true);
     const ui = this.add.container(s.x, s.y - 128).setDepth(300).setAlpha(0);
-    const name = T(this, 0, -18, ch.title === 'Boss' ? 'BOSS · Tasso guerriero' : `${chShort(ch)}`, { size: 13, bold: true, ox: 0.5, stroke: '#14111e', strokeW: 4 });
+    const name = T(this, 0, -18, ch.title === 'Boss' ? 'BOSS · Tasso guerriero' : side === 'p' ? `${chShort(ch)} · Liv. ${ch.level || 1}` : chShort(ch), { size: 13, bold: true, ox: 0.5, stroke: '#14111e', strokeW: 4 });
     const bar = hpBar(this, 92, 9);
     const hpT = T(this, 50, -3, '', { size: 12, bold: true, stroke: '#14111e', strokeW: 3 });
     const charge = this.add.graphics();
