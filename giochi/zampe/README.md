@@ -23,4 +23,4 @@ Non serve nessun passaggio di build.
 ## Librerie
 
 - [Phaser 3.90](https://phaser.io) (licenza MIT), in `vendor/`
-- Font [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) (licenza SIL OFL), in `fonts/`
+- Font [Jersey 15](https://github.com/scfried/soft-type-jersey) (licenza SIL OFL), in `fonts/`

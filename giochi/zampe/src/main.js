@@ -10,6 +10,23 @@ import { G } from './state.js';
 
 window.zampe = { G }; // utile per provare il gioco dalla console
 
+// Se qualcosa va storto, un riquadro in basso mostra l'errore: uno screenshot basta per capire cosa e' successo.
+const shortStack = s => String(s).replace(/\(?(?:https?|blob):[^\s)]*\/([^/\s)?#]+)(?:[?#][^\s):]*)?/g, '$1').split('\n').slice(0, 4).join('\n');
+function showError(msg) {
+  let el = document.getElementById('zampe-error');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'zampe-error';
+    el.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;padding:10px 14px;background:#2a1020;color:#ffd6d6;border:2px solid #e2443a;border-radius:6px;font:13px/1.4 monospace;white-space:pre-wrap;z-index:9999';
+    el.onclick = () => el.remove();
+    document.body.appendChild(el);
+  }
+  el.textContent = 'Errore nel gioco (fai uno screenshot e mandalo; clic per chiudere):\n' + shortStack(msg);
+}
+window.zampeError = showError;
+window.addEventListener('error', e => showError(e.error ? (e.error.stack || e.message) : `${e.message} ${(e.filename || '').split('/').pop()}:${e.lineno}`));
+window.addEventListener('unhandledrejection', e => showError(e.reason ? (e.reason.stack || e.reason.message || e.reason) : 'promessa rifiutata'));
+
 // Il font unisce "fi" e "fl" in un solo glifo che sembra un'altra lettera:
 // un carattere invisibile tra le due lettere impedisce l'unione.
 const noLig = v => (typeof v === 'string' ? v.replace(/f([il])/g, 'f\u200C$1') : Array.isArray(v) ? v.map(noLig) : v);
@@ -18,7 +35,7 @@ Phaser.GameObjects.Text.prototype.setText = function (v) { return origSetText.ca
 
 async function start() {
   try {
-    await Promise.all([document.fonts.load('16px "Pixelify Sans"'), document.fonts.load('bold 16px "Pixelify Sans"')]);
+    await document.fonts.load('16px "Jersey 15"');
   } catch (e) { /* si parte comunque con il font di riserva */ }
   document.getElementById('loading')?.remove();
   window.game = new Phaser.Game({

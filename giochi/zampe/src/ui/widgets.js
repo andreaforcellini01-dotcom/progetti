@@ -5,21 +5,31 @@ import { WEAPONS, MAX_MOVE_LEVEL, XP } from '../data/items.js';
 import { computeStats, charName, STAT_NAMES, xpToNext } from '../core/stats.js';
 import { fighterKey } from './textures.js';
 
-export const FONT = '"Pixelify Sans", monospace';
+export const FONT = '"Jersey 15", monospace';
+// Jersey 15 e' stretto e un po' piu' piccolo di altri font pixel: le dimensioni scritte nel codice si moltiplicano per questo valore.
+const FONT_SCALE = 1.25;
+// I testi si disegnano a risoluzione piu' alta del gioco, cosi' restano nitidi quando il gioco viene ingrandito.
+const TEXT_RES = Math.min(4, Math.max(2, Math.ceil((window.devicePixelRatio || 1) * Math.max(1, window.innerWidth / 960))));
 export const C = {
   ink: '#fff6e8', dim: '#c9bfd8', dark: 0x1e1a2b, darker: 0x14111e, panel: 0x2a2440, line: 0x4b4170,
   yellow: '#f6d24a', yellowN: 0xf6d24a, red: '#ff6b5a', redN: 0xe2443a, green: '#7fd65a', greenN: 0x6cc04a, blueN: 0x4f8fd8,
 };
 
 export function T(scene, x, y, str, o = {}) {
+  const color = o.color || C.ink;
+  // il font ha un solo peso: il "grassetto" e' un contorno sottile dello stesso colore
+  const stroke = o.stroke || (o.bold ? color : undefined);
   const t = scene.add.text(x, y, str, {
-    fontFamily: FONT, fontSize: `${o.size || 16}px`, color: o.color || C.ink,
-    fontStyle: o.bold ? 'bold' : 'normal', align: o.align || 'left',
+    fontFamily: FONT, fontSize: `${Math.round((o.size || 16) * FONT_SCALE)}px`, color,
+    fontStyle: 'normal', align: o.align || 'left',
     wordWrap: o.wrap ? { width: o.wrap } : undefined,
-    stroke: o.stroke || undefined, strokeThickness: o.stroke ? (o.strokeW || 4) : 0,
-    lineSpacing: o.lineSpacing || 2,
+    stroke, strokeThickness: o.stroke ? (o.strokeW || 4) : o.bold ? 0.6 : 0,
+    lineSpacing: o.lineSpacing || 0,
+    resolution: TEXT_RES,
   });
   t.setOrigin(o.ox ?? 0, o.oy ?? 0);
+  // cambia colore anche al contorno del finto grassetto
+  t.setInk = c => { t.setColor(c); if (o.bold && !o.stroke) t.setStroke(c, 0.6); return t; };
   return t;
 }
 
@@ -45,15 +55,17 @@ export function button(scene, x, y, w, h, label, onClick, o = {}) {
     g.fillStyle(0x0d0a14, 0.6); g.fillRoundedRect(-w / 2 + 2, -h / 2 + 3, w, h, 7);
     g.fillStyle(col, 1); g.fillRoundedRect(-w / 2, -h / 2, w, h, 7);
     g.lineStyle(2, enabled ? (o.line ?? 0xfff6e8) : 0x4b4170, enabled ? 0.85 : 1); g.strokeRoundedRect(-w / 2, -h / 2, w, h, 7);
-    txt.setColor(enabled ? C.ink : '#6e6585');
+    txt.setInk(enabled ? C.ink : '#6e6585');
   };
   draw();
   const zone = scene.add.zone(0, 0, w, h).setInteractive({ useHandCursor: true });
   ct.add(zone);
   zone.on('pointerover', () => { hover = true; draw(); if (o.tip) tooltip.show(scene, o.tip, x, y - h / 2 - 6); });
   zone.on('pointerout', () => { hover = false; draw(); tooltip.hide(scene); });
-  zone.on('pointerdown', () => { if (enabled) { tooltip.hide(scene); onClick && onClick(); } });
+  // il clic parte appena Phaser ha finito di gestire l'evento: cosi' il pulsante puo' sparire senza problemi
+  zone.on('pointerdown', () => { if (enabled) { tooltip.hide(scene); if (onClick) Promise.resolve().then(onClick); } });
   ct.setEnabled = v => { enabled = v; draw(); return ct; };
+  ct.isEnabled = () => enabled;
   ct.setLabel = s => { txt.setText(s); return ct; };
   ct.label = txt; ct.zone = zone; ct.bw = w; ct.bh = h;
   return ct;

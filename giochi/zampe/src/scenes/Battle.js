@@ -122,9 +122,8 @@ export class Battle extends Phaser.Scene {
     this.roundTxt = T(this, 14, 13, '', { size: 16, bold: true, color: C.yellow }).setDepth(51);
     this.banner = T(this, 480, 64, '', { size: 20, bold: true, ox: 0.5, stroke: '#14111e', strokeW: 6 }).setDepth(60);
     this.orderLayer = this.add.container(0, 0).setDepth(51);
-    const tb = button(this, 852, 23, 196, 32, `${TERRAINS[this.terrain].name}: chi guadagna?`, () => this.toggleTerrainInfo(), { size: 13, color: TERRAINS[this.terrain].colors.wheel });
-    tb.setDepth(52);
-    this.speedBtn = button(this, 704, 23, 84, 32, 'Veloce: no', () => {
+    this.terrainButton();
+    this.speedBtn = button(this, 566, 23, 84, 32, 'Veloce: no', () => {
       this.speed = this.speed === 1 ? 2.2 : 1;
       this.speedBtn.setLabel(this.speed === 1 ? 'Veloce: no' : 'Veloce: sì');
     }, { size: 13 });
@@ -132,6 +131,34 @@ export class Battle extends Phaser.Scene {
     // pannello mosse
     this.actPanel = this.add.container(0, 0).setDepth(70);
     this.cardIntro();
+  }
+
+  // In alto a destra: terreno e quanti bonus (frecce verdi) e malus (frecce rosse) hanno le due squadre.
+  terrainButton() {
+    const t = TERRAINS[this.terrain];
+    const fake = B.createBattle(G.run.team, this.enemyChars, this.terrain);
+    const count = side => {
+      let up = 0, down = 0;
+      for (const f of B.all(fake).filter(x => x.side === side)) for (const e of B.terrainEffectsFor(fake, f)) e.good ? up++ : down++;
+      return { up, down };
+    };
+    const me = count('p'), foe = count('e');
+    const tb = button(this, 790, 23, 320, 34, '', () => this.toggleTerrainInfo(), { color: t.colors.wheel }).setDepth(52);
+    const name = T(this, -150, 0, t.name, { size: 15, bold: true, oy: 0.5, stroke: '#14111e', strokeW: 4 });
+    tb.add(name);
+    // le scritte si mettono una dopo l'altra, in base alla loro larghezza
+    let x = -150 + Math.max(70, name.width + 16);
+    const add = (str, o) => { const tx = T(this, x, 0, str, { oy: 0.5, stroke: '#14111e', strokeW: 3, ...o }); tb.add(tx); x += tx.width; return tx; };
+    const g = this.add.graphics(); tb.add(g);
+    const chip = (label, c) => {
+      add(label, { size: 12 }); x += 12;
+      arrow(g, x, -1, true, c.up > 0); x += 8;
+      add(`${c.up}`, { size: 13, bold: true, color: c.up ? '#9cf07a' : '#8a809e' }); x += 12;
+      arrow(g, x, -1, false, c.down > 0); x += 8;
+      add(`${c.down}`, { size: 13, bold: true, color: c.down ? '#ff8a7a' : '#8a809e' }); x += 18;
+    };
+    chip('Tu', me);
+    chip('Nemici', foe);
   }
 
   weather() {
@@ -253,7 +280,14 @@ export class Battle extends Phaser.Scene {
     this.battle = B.createBattle(this.order, this.enemyChars, this.terrain);
     for (const f of B.all(this.battle)) {
       const v = this.views[f.id];
-      if (v) { v.f = f; this.attachTargetZone(v); }
+      if (v) {
+        v.f = f; this.attachTargetZone(v);
+        const eff = B.terrainEffectsFor(this.battle, f);
+        const g = this.add.graphics();
+        if (eff.some(e => e.good)) arrow(g, -62, 3, true, true);
+        if (eff.some(e => !e.good)) arrow(g, -62, eff.some(e => e.good) ? 14 : 3, false, true);
+        v.ui.add(g);
+      }
     }
     this.refreshAll();
     const b = this.battle;
@@ -265,18 +299,24 @@ export class Battle extends Phaser.Scene {
         const f = B.byId(b, order[i]);
         this.drawOrder(order, i);
         if (f.ko || B.outcome(b)) continue;
-        const v = this.views[f.id];
-        this.tweens.add({ targets: v.spr, y: v.y - 8, duration: 120, yoyo: true });
-        const st = B.startTurn(b, f);
-        await this.play(st.events);
-        if (!st.skip && !f.ko) {
-          let choice;
-          if (f.side === 'p') choice = await this.playerChoose(f);
-          else { await wait(this, 380 / this.speed); choice = B.aiChoose(b, f); }
-          const ev = B.act(b, f, choice.ref, choice.target);
-          await this.play(ev);
+        // un errore in un turno non deve fermare la battaglia: lo si mostra e si va avanti
+        try {
+          const v = this.views[f.id];
+          this.tweens.add({ targets: v.spr, y: v.y - 8, duration: 120, yoyo: true });
+          const st = B.startTurn(b, f);
+          await this.play(st.events);
+          if (!st.skip && !f.ko) {
+            let choice;
+            if (f.side === 'p') choice = await this.playerChoose(f);
+            else { await wait(this, 380 / this.speed); choice = B.aiChoose(b, f); }
+            const ev = B.act(b, f, choice.ref, choice.target);
+            await this.play(ev);
+          }
+          await this.play(B.endTurn(b, f));
+        } catch (err) {
+          console.error(err); window.zampeError?.(err.stack || err);
+          this.actPanel.removeAll(true); this.clearTargeting();
         }
-        await this.play(B.endTurn(b, f));
         this.refreshAll();
       }
       await this.play(B.endRound(b));
@@ -322,7 +362,11 @@ export class Battle extends Phaser.Scene {
   attachTargetZone(v) {
     const z = this.add.zone(v.x, v.y - 60, 100, 130).setInteractive({ useHandCursor: false }).setDepth(250);
     v.zone = z;
-    z.on('pointerdown', () => { if (this.targeting && this.targeting.ids.includes(v.id)) this.targeting.resolve(v.id); });
+    z.on('pointerdown', () => {
+      if (!this.targeting) return;
+      if (this.targeting.ids.includes(v.id)) this.targeting.resolve(v.id);
+      else floatText(this, v.x, v.y - 150, 'Non è un bersaglio valido', C.dim, 15);
+    });
     z.on('pointerover', () => {
       if (this.targeting && this.targeting.ids.includes(v.id)) v.spr.setTint(0xfff1a8);
       else if (!this.targeting && v.f) tooltip.show(this, this.fighterTip(v.f), v.x, v.y - 140);
@@ -364,6 +408,15 @@ export class Battle extends Phaser.Scene {
   }
 
   pickTarget(f, ref, resolve) {
+    try { this.pickTargetInner(f, ref, resolve); } catch (err) {
+      console.error(err); window.zampeError?.(err.stack || err);
+      this.clearTargeting(); this.actPanel.removeAll(true);
+      const t = B.validTargets(this.battle, f, B.getMove(f, ref))[0];
+      resolve({ ref, target: t && t.id });
+    }
+  }
+
+  pickTargetInner(f, ref, resolve) {
     const move = B.getMove(f, ref);
     const valid = B.validTargets(this.battle, f, move);
     const done = target => {
@@ -399,6 +452,13 @@ export class Battle extends Phaser.Scene {
   // ================= ANIMAZIONE DEGLI EVENTI =================
   async play(events) {
     for (let i = 0; i < events.length; i++) {
+      try { await this.playOne(events, i); } catch (err) { console.error(err); window.zampeError?.(err.stack || err); }
+      this.refreshAll();
+    }
+  }
+
+  async playOne(events, i) {
+    {
       const e = events[i];
       const sp = this.speed;
       if (e.t === 'move') {
@@ -451,7 +511,6 @@ export class Battle extends Phaser.Scene {
         this.banner.setText(e.text).setAlpha(1);
         await wait(this, 650 / sp);
       }
-      this.refreshAll();
     }
   }
 
@@ -526,7 +585,7 @@ export class Battle extends Phaser.Scene {
   toggleTerrainInfo() {
     if (this.tInfo) { this.tInfo.close(); this.tInfo = null; return; }
     const t = TERRAINS[this.terrain];
-    const m = modal(this, 620, 400, `${t.name}: chi guadagna e chi perde`);
+    const m = modal(this, 620, 400, `${t.name}: bonus e malus`);
     this.tInfo = m;
     m.ct.add(T(this, 480, m.y + 52, t.specialDesc, { size: 14, ox: 0.5, color: C.dim, wrap: 560, align: 'center' }));
     let y = m.y + 86;
@@ -540,6 +599,15 @@ export class Battle extends Phaser.Scene {
     }
     m.ct.add(button(this, 480, m.y + m.h - 28, 140, 34, 'Chiudi', () => { m.close(); this.tInfo = null; }));
   }
+}
+
+// freccetta pixel: su (verde) per un bonus, giu' (rossa) per un malus
+function arrow(g, x, y, up, active) {
+  const col = !active ? 0x5a5070 : up ? 0x6cd04a : 0xe2443a;
+  g.fillStyle(0x14111e, 1);
+  if (up) g.fillTriangle(x - 6, y + 4, x + 6, y + 4, x, y - 5); else g.fillTriangle(x - 6, y - 4, x + 6, y - 4, x, y + 5);
+  g.fillStyle(col, 1);
+  if (up) g.fillTriangle(x - 4, y + 3, x + 4, y + 3, x, y - 3); else g.fillTriangle(x - 4, y - 3, x + 4, y - 3, x, y + 3);
 }
 
 function chShort(ch) {
