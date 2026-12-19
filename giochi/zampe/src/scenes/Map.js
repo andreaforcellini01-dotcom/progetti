@@ -1,12 +1,17 @@
 import { T, C, button, panel, tooltip, hpBar, coinLabel, modal, charDetails } from '../ui/widgets.js';
-import { fighterKey } from '../ui/textures.js';
+import { fighterKey, NODE_COLORS } from '../ui/textures.js';
 import { TERRAINS } from '../data/terrains.js';
 import { WEAPONS } from '../data/items.js';
 import { computeStats, charName } from '../core/stats.js';
 import { NODE_TYPES, reachableNodes, nodeById, saveRun, wheelTerrains, BOSS_FLOOR } from '../core/run.js';
 import { G, go } from '../state.js';
 
-const NODE_COLORS = { battaglia: 0xc0463a, domatore: 0x8a3ab0, shop: 0xd09a2a, evento: 0x3a7ad0, riposo: 0x3f9a4a, boss: 0x2a1d2e };
+// aspetto della mappa: sfondo (pergamena, giorno, notte, classico) e icone (medaglioni, stemmi, adesivi)
+const mapLook = () => ({ bg: 'classico', icons: 'classiche', ...(window.zampeMapLook || {}) });
+const EDGE_INK = {
+  classico: { idle: 0x0d0a14, idleA: 0.45 }, pergamena: { idle: 0x5a3a22, idleA: 0.7 },
+  giorno: { idle: 0x2a3a1e, idleA: 0.55 }, notte: { idle: 0xcfd8ff, idleA: 0.3 },
+};
 const MAP_X0 = 330, MAP_W = 580, MAP_Y0 = 500, FLOOR_H = 62;
 const nodePos = n => ({ x: MAP_X0 + n.p * MAP_W, y: MAP_Y0 - n.floor * FLOOR_H });
 
@@ -16,8 +21,11 @@ export class MapScene extends Phaser.Scene {
     const run = G.run;
     if (!run) { this.scene.start('Title'); return; }
     this.cameras.main.fadeIn(250, 20, 17, 30);
-    this.add.image(0, 0, 'bg_map').setOrigin(0).setScale(3);
-    this.add.rectangle(625, 270, 640, 540, 0x14111e, 0.25);
+    const look = mapLook();
+    this.add.image(0, 0, look.bg === 'classico' ? 'bg_map' : `bg_map_${look.bg}`).setOrigin(0).setScale(3);
+    if (look.bg === 'classico') this.add.rectangle(625, 270, 640, 540, 0x14111e, 0.25);
+    if (look.bg === 'notte') this.add.particles(0, 0, 'px', { x: { min: 320, max: 960 }, y: { min: 0, max: 540 }, lifespan: 2600, speedX: { min: -8, max: 8 }, speedY: { min: -8, max: 8 }, tint: [0xf6e27a, 0xd8f07a], scale: { start: 1.5, end: 0 }, alpha: { start: 1, end: 0 }, frequency: 180 });
+    const ink = EDGE_INK[look.bg] || EDGE_INK.classico;
 
     // ---- pannello squadra ----
     panel(this, 12, 12, 290, 516, { color: 0x1e1a2b, alpha: 0.95 });
@@ -57,7 +65,7 @@ export class MapScene extends Phaser.Scene {
       const pa = nodePos(na), pb = nodePos(nb);
       const walked = run.visited.includes(a) && run.visited.includes(b);
       const next = a === run.position && reach.includes(b);
-      g.lineStyle(next ? 4 : 3, walked ? 0xf6d24a : next ? 0xfff6e8 : 0x0d0a14, walked || next ? 0.95 : 0.45);
+      g.lineStyle(next ? 4 : 3, walked ? (look.bg === 'pergamena' ? 0xa8321e : 0xf6d24a) : next ? (look.bg === 'pergamena' ? 0x2a1a10 : 0xfff6e8) : ink.idle, walked || next ? 0.95 : ink.idleA);
       const steps = 10;
       for (let i = 0; i < steps; i += 2) {
         const t0 = i / steps, t1 = (i + 1) / steps;
@@ -68,13 +76,30 @@ export class MapScene extends Phaser.Scene {
       const { x, y } = nodePos(n);
       const isReach = reach.includes(n.id), visited = run.visited.includes(n.id), here = n.id === run.position;
       const r = n.type === 'boss' ? 26 : 18;
-      const ct = this.add.container(x, y);
-      const ng = this.add.graphics();
-      ng.fillStyle(0x0d0a14, 0.5); ng.fillCircle(2, 3, r);
-      ng.fillStyle(NODE_COLORS[n.type], visited && !here ? 0.45 : 1); ng.fillCircle(0, 0, r);
-      ng.lineStyle(3, here ? 0xf6d24a : isReach ? 0xfff6e8 : 0x14111e, 1); ng.strokeCircle(0, 0, r);
-      const icon = this.add.image(0, 0, `i_${n.type}`).setScale(n.type === 'boss' ? 3 : 2).setAlpha(visited && !here ? 0.6 : 1);
-      ct.add([ng, icon]);
+      const ct = this.add.container(x, y).setDepth(here ? 5 : 0);
+      const dim = visited && !here;
+      if (look.icons === 'stemmi') {
+        const sh = this.add.image(0, 2, `shield_${n.type}`).setScale(n.type === 'boss' ? 2.6 : 2).setAlpha(dim ? 0.55 : 1);
+        const ring = this.add.graphics();
+        if (here || isReach) { ring.lineStyle(3, here ? 0xf6d24a : 0xfff6e8, 1); ring.strokeEllipse(0, r + 6, r * 2.2, 10); }
+        const icon = this.add.image(0, n.type === 'boss' ? -2 : -1, `g_${n.type}`).setScale(n.type === 'boss' ? 2.2 : 1.7).setAlpha(dim ? 0.6 : 1);
+        ct.add([ring, sh, icon]);
+      } else if (look.icons === 'adesivi') {
+        const ring = this.add.graphics();
+        ring.fillStyle(0x0d0a14, 0.25); ring.fillEllipse(0, r - 2, r * 2, 9);
+        if (here || isReach) { ring.lineStyle(3, here ? 0xf6d24a : 0xfff6e8, 1); ring.strokeEllipse(0, r - 2, r * 2.4, 12); }
+        const icon = this.add.image(0, 0, `gs_${n.type}`).setScale(n.type === 'boss' ? 3 : 2.2).setAlpha(dim ? 0.5 : 1);
+        ct.add([ring, icon]);
+      } else {
+        const ng = this.add.graphics();
+        ng.fillStyle(0x0d0a14, 0.5); ng.fillCircle(2, 3, r);
+        ng.fillStyle(NODE_COLORS[n.type], dim ? 0.45 : 1); ng.fillCircle(0, 0, r);
+        ng.lineStyle(3, here ? 0xf6d24a : isReach ? 0xfff6e8 : 0x14111e, 1); ng.strokeCircle(0, 0, r);
+        const key = look.icons === 'medaglioni' ? `g_${n.type}` : `i_${n.type}`;
+        const sc = look.icons === 'medaglioni' ? (n.type === 'boss' ? 2.6 : 2) : (n.type === 'boss' ? 3 : 2);
+        const icon = this.add.image(0, 0, key).setScale(sc).setAlpha(dim ? 0.6 : 1);
+        ct.add([ng, icon]);
+      }
       if (here) {
         const mk = this.add.image(0, -r - 18, fighterKey(run.team[0].animal, run.team[0].cls)).setOrigin(0.5, 1).setScale(0.9);
         ct.add(mk);
