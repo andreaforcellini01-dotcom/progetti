@@ -9,6 +9,8 @@ import { computeStats, charName, movePowerMult, moveCooldown } from './stats.js'
 const rand = () => Math.random();
 const ULT_MAX = 100;
 const ultRate = b => (T(b).special === 'fastUlt' ? 1.5 : 1);
+const freshSt = () => ({ poison: 0, poisonDmg: 0, stun: 0, taunt: 0, defBuff: 0, shield: 0, critNext: false,
+  buff: 0, buffAmt: 0, weak: 0, weakAmt: 0, harden: 0, hardenAmt: 0, guard: 0, guardBy: null });
 
 export function createBattle(playerChars, enemyChars, terrainId) {
   const mk = (ch, side, pos) => {
@@ -19,7 +21,7 @@ export function createBattle(playerChars, enemyChars, terrainId) {
       stats, hp: Math.min(ch.hp, stats.hp),
       moveLevels: ch.moveLevels.slice(), weapon: ch.weapon,
       cooldowns: {}, charge: 0, ultUsed: false,
-      st: { poison: 0, poisonDmg: 0, stun: 0, taunt: 0, defBuff: 0, shield: 0, critNext: false },
+      st: freshSt(),
       setteVite: false, grasso: false, firstHitDone: false, ko: false,
     };
   };
@@ -68,8 +70,8 @@ export function terrainEffectsFor(b, f) {
   const am = animalTerrainMod(b, f), cm = classTerrainMod(b, f);
   if (am > 0) out.push({ good: true, text: `${ANIMALS[f.animal].name}: +10% Difesa, Spirito e Velocità` });
   if (am < 0) out.push({ good: false, text: `${ANIMALS[f.animal].name}: -10% Difesa, Spirito e Velocità` });
-  if (cm > 0) out.push({ good: true, text: `${CLASSES[f.cls].name}: +10% danno delle mosse` });
-  if (cm < 0) out.push({ good: false, text: `${CLASSES[f.cls].name}: -10% danno delle mosse` });
+  if (cm > 0) out.push({ good: true, text: `${CLASSES[f.cls].name}: +10% danno e cure delle mosse` });
+  if (cm < 0) out.push({ good: false, text: `${CLASSES[f.cls].name}: -10% danno e cure delle mosse` });
   const t = T(b);
   if (t.special === 'slow' && am <= 0) out.push({ good: false, text: 'Neve: -10% Velocità' });
   if (t.special === 'burn' && f.animal !== 'lucertola') out.push({ good: false, text: 'Vulcano: -3% HP a fine round' });
@@ -91,7 +93,12 @@ export function moveReady(f, ref) {
 
 export function validTargets(b, actor, move) {
   if (move.target === 'self') return [actor];
-  if (move.target === 'ally') return alive(allies(b, actor));
+  if (move.target === 'allAllies') return alive(allies(b, actor));
+  if (move.target === 'ally') {
+    const mates = alive(allies(b, actor));
+    if (move.guard) { const others = mates.filter(x => x !== actor); return others.length ? others : [actor]; }
+    return mates;
+  }
   if (move.target === 'allEnemies' || move.target === 'randomEnemies') return alive(foes(b, actor));
   let list = alive(foes(b, actor));
   const taunters = list.filter(x => x.st.taunt > 0);
@@ -150,6 +157,7 @@ export function endTurn(b, f) {
     applyDamage(b, null, f, dmg, ev, { poison: true });
   }
   if (f.st.taunt > 0) f.st.taunt -= 1;
+  for (const k of ['buff', 'weak', 'harden', 'guard']) if (f.st[k] > 0) f.st[k] -= 1;
   return ev;
 }
 
@@ -199,8 +207,20 @@ function applyDamage(b, attacker, target, amount, ev, info = {}) {
   ev.push({ t: 'dmg', target: target.id, amount: dmg, absorbed, crit: !!info.crit, poison: !!info.poison, burn: !!info.burn });
   if (survived) ev.push({ t: 'survive', target: target.id, text: 'Sette vite!' });
   if (fat) ev.push({ t: 'survive', target: target.id, text: 'Strato di grasso!' });
-  if (target.hp <= 0) { target.ko = true; target.st = { poison: 0, poisonDmg: 0, stun: 0, taunt: 0, defBuff: 0, shield: 0, critNext: false }; ev.push({ t: 'ko', target: target.id }); }
+  if (target.hp <= 0) { target.ko = true; target.st = freshSt(); ev.push({ t: 'ko', target: target.id }); }
   return dmg;
+}
+
+// Effetto a tempo (buff, weak, harden): vale il più forte tra quello attivo e il nuovo.
+function setTimed(tg, k, turns, amt) {
+  const active = tg.st[k] > 0 ? tg.st[k + 'Amt'] : 0;
+  tg.st[k] = Math.max(tg.st[k], turns);
+  tg.st[k + 'Amt'] = Math.max(active, amt);
+}
+
+function weaponMoveMult(actor, move) {
+  const w = actor.weapon && WEAPONS[actor.weapon];
+  return w && w.passive && w.passive.type === 'movePower' && w.passive.move === move.id ? 1 + w.passive.bonus : 1;
 }
 
 function damageRoll(b, actor, target, move, level, forceCrit) {
@@ -210,11 +230,14 @@ function damageRoll(b, actor, target, move, level, forceCrit) {
   if (move.ignoreDef) D *= 1 - move.ignoreDef;
   let M = 1 + classTerrainMod(b, actor);
   M *= movePowerMult(level);
+  M *= weaponMoveMult(actor, move);
   const w = actor.weapon && WEAPONS[actor.weapon];
-  if (w && w.passive && w.passive.type === 'movePower' && w.passive.move === move.id) M *= 1 + w.passive.bonus;
   if (actor.animal === 'cane') M *= 1 + 0.05 * (alive(allies(b, actor)).length - 1);
   if (actor.animal === 'volpe' && !actor.firstHitDone) M *= 1.5;
   if (target.animal === 'tasso' && phys) M *= 0.8;
+  if (actor.st.buff > 0) M *= 1 + actor.st.buffAmt;
+  if (actor.st.weak > 0) M *= 1 - actor.st.weakAmt;
+  if (target.st.harden > 0) M *= 1 - target.st.hardenAmt;
   let critChance = 0.05 + (T(b).id === 'notte' ? 0.05 : 0);
   if (w && w.passive && w.passive.type === 'crit') critChance += w.passive.bonus;
   const crit = forceCrit || rand() < critChance;
@@ -245,19 +268,54 @@ export function act(b, actor, ref, targetId) {
 
   // mosse di supporto
   if (move.kind === 'support') {
-    const tg = targets[0] || actor;
-    if (move.taunt) { tg.st.taunt = move.taunt + 1; tg.st.defBuff = move.defBuff || 0; ev.push({ t: 'status', target: tg.id, status: 'taunt', text: 'Provocazione' }); }
-    if (move.shield) {
-      let amt = Math.round(move.shield * actor.stats.mag * (1 + classTerrainMod(b, actor)) * movePowerMult(level));
-      if (T(b).special === 'lowHeal') amt = Math.round(amt * 0.85);
-      tg.st.shield += amt; ev.push({ t: 'shield', target: tg.id, amount: amt });
+    const group = move.target === 'allAllies' || move.target === 'allEnemies';
+    const tgs = group ? valid : [targets[0] || actor];
+    const turnsFor = tg => (move.turns || 0) + (tg === actor ? 1 : 0); // chi agisce scala un turno subito
+    const healMult = (1 + classTerrainMod(b, actor)) * movePowerMult(level) * weaponMoveMult(actor, move) * (T(b).special === 'lowHeal' ? 0.85 : 1);
+    const heal = (tg, amt, note) => {
+      amt = Math.min(Math.max(1, Math.round(amt)), tg.stats.hp - tg.hp);
+      if (amt > 0) { tg.hp += amt; ev.push({ t: 'heal', target: tg.id, amount: amt, note }); }
+    };
+    if (move.taunt) { actor.st.taunt = move.taunt + 1; actor.st.defBuff = move.defBuff || 0; ev.push({ t: 'status', target: actor.id, status: 'taunt', text: 'Provocazione' }); }
+    if (move.revive) {
+      const down = allies(b, actor).find(x => x.ko);
+      if (down) {
+        down.ko = false; down.st = freshSt(); down.hp = Math.max(1, Math.round(down.stats.hp * move.revive));
+        ev.push({ t: 'revive', target: down.id, amount: down.hp });
+        return ev;
+      }
     }
-    if (move.critNext) { tg.st.critNext = true; ev.push({ t: 'status', target: tg.id, status: 'crit', text: 'Mira!' }); }
+    for (const tg of tgs) {
+      if (move.cleanse && (tg.st.poison || tg.st.stun || tg.st.weak)) {
+        tg.st.poison = 0; tg.st.stun = 0; tg.st.weak = 0;
+        ev.push({ t: 'status', target: tg.id, status: 'cleanse', text: 'Purificato' });
+      }
+      if (move.heal) heal(tg, move.heal * actor.stats.mag * healMult, move.name);
+      if (move.healPct) heal(tg, move.healPct * tg.stats.hp * (T(b).special === 'lowHeal' ? 0.85 : 1), move.name);
+      if (move.buff) { setTimed(tg, 'buff', turnsFor(tg), move.buff); ev.push({ t: 'status', target: tg.id, status: 'buff', text: `Danno +${Math.round(move.buff * 100)}%` }); }
+      if (move.weaken) {
+        setTimed(tg, 'weak', move.turns, move.weaken);
+        ev.push({ t: 'status', target: tg.id, status: 'weak', text: `Danno -${Math.round(move.weaken * 100)}%` });
+      }
+      if (move.harden) { setTimed(tg, 'harden', turnsFor(tg), move.harden); ev.push({ t: 'status', target: tg.id, status: 'harden', text: 'Pelle di pietra' }); }
+      if (move.guard && tg !== actor) { tg.st.guard = move.guard; tg.st.guardBy = actor.id; ev.push({ t: 'status', target: tg.id, status: 'guard', text: 'Protetto' }); }
+      if (move.shield) {
+        let amt = Math.round(move.shield * actor.stats.mag * (1 + classTerrainMod(b, actor)) * movePowerMult(level));
+        if (T(b).special === 'lowHeal') amt = Math.round(amt * 0.85);
+        tg.st.shield += amt; ev.push({ t: 'shield', target: tg.id, amount: amt });
+      }
+      if (move.critNext) { tg.st.critNext = true; ev.push({ t: 'status', target: tg.id, status: 'crit', text: 'Mira!' }); }
+    }
     return ev;
   }
 
   const hitOne = (tg) => {
     if (tg.ko) return;
+    // Proteggi: il guardiano prende i colpi singoli diretti all'alleato
+    if (tg.st.guard > 0 && move.target !== 'allEnemies') {
+      const gd = byId(b, tg.st.guardBy);
+      if (gd && !gd.ko && gd !== tg && gd.side === tg.side) { ev.push({ t: 'status', target: gd.id, status: 'guard', text: 'Para il colpo!' }); tg = gd; }
+    }
     if (T(b).special === 'dodge' && rand() < 0.1) { ev.push({ t: 'miss', target: tg.id }); return; }
     const forceCrit = actor.st.critNext;
     const { dmg, crit } = damageRoll(b, actor, tg, move, level, forceCrit);
@@ -315,6 +373,13 @@ export function aiChoose(b, f) {
     if (m.taunt && mates.length > 1 && f.hp / f.stats.hp > 0.5) options.push({ ref: i, w: 1.5 });
     if (m.shield && mates.some(x => x.hp / x.stats.hp < 0.6)) options.push({ ref: i, w: 2.5 });
     if (m.critNext) options.push({ ref: i, w: 1 });
+    const hurt = mates.filter(x => x.hp / x.stats.hp < 0.6);
+    if (m.heal && m.target === 'ally' && hurt.length) options.push({ ref: i, w: 4 });
+    if (m.heal && m.target === 'allAllies' && (hurt.length >= 2 || mates.some(x => x.st.poison || x.st.stun || x.st.weak))) options.push({ ref: i, w: 3 });
+    if (m.buff && !mates.some(x => x.st.buff > 0)) options.push({ ref: i, w: 2.5 });
+    if (m.weaken && !opp.some(x => x.st.weak > 0)) options.push({ ref: i, w: opp.length >= 2 ? 2.5 : 1.5 });
+    if (m.harden && f.hp / f.stats.hp < 0.75) options.push({ ref: i, w: 2 });
+    if (m.guard && mates.length > 1 && hurt.some(x => x !== f)) options.push({ ref: i, w: 2.5 });
   });
   options.push({ ref: 0, w: 2.5 });
   const total = options.reduce((s, o) => s + o.w, 0);
@@ -322,7 +387,8 @@ export function aiChoose(b, f) {
   for (const o of options) { r -= o.w; if (r <= 0) { choice = o; break; } }
   const move = moves[choice.ref];
   let target = null;
-  if (move.shield) target = lowest(mates).id;
+  if (move.shield || move.heal) target = lowest(mates).id;
+  else if (move.guard) { const o = mates.filter(x => x !== f); target = (o.length ? lowest(o) : f).id; }
   else if (move.poison) { const v = validTargets(b, f, move).filter(o => o.st.poison === 0); target = (v.length ? pick(v) : pick(validTargets(b, f, move))).id; }
   else target = tgtFor(move);
   return { ref: choice.ref, target };

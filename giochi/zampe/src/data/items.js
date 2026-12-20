@@ -14,6 +14,18 @@ export const WEAPONS = {
     desc: 'Attacco +2.' },
   arcoSalice: { id: 'arcoSalice', name: 'Arco di salice', cls: 'arciere', rarity: 'rara', stats: { att: 3, spd: 2 },
     passive: { type: 'poisonTerrain', terrain: 'foresta', bonus: 1 }, desc: 'Attacco +3, Velocità +2. In Foresta il veleno dura un turno in più.' },
+  ramoSalvia: { id: 'ramoSalvia', name: 'Ramo di salvia', cls: 'guaritore', rarity: 'comune', stats: { mag: 2 },
+    desc: 'Magia +2.' },
+  campanella: { id: 'campanella', name: 'Campanella d\'argento', cls: 'guaritore', rarity: 'rara', stats: { mag: 3, spi: 2 },
+    passive: { type: 'movePower', move: 'cura', bonus: 0.25 }, desc: 'Magia +3, Spirito +2. Cura +25%.' },
+  flauto: { id: 'flauto', name: 'Flauto di canna', cls: 'bardo', rarity: 'comune', stats: { mag: 2 },
+    desc: 'Magia +2.' },
+  liuto: { id: 'liuto', name: 'Liuto dorato', cls: 'bardo', rarity: 'rara', stats: { mag: 2, spd: 2 },
+    passive: { type: 'crit', bonus: 0.1 }, desc: 'Magia +2, Velocità +2. +10% di probabilità di critico.' },
+  scudoLegno: { id: 'scudoLegno', name: 'Scudo di legno', cls: 'guardiano', rarity: 'comune', stats: { def: 2 },
+    desc: 'Difesa +2.' },
+  scudoChiodato: { id: 'scudoChiodato', name: 'Scudo chiodato', cls: 'guardiano', rarity: 'rara', stats: { def: 3, hp: 10 },
+    passive: { type: 'movePower', move: 'spallata', bonus: 0.25 }, desc: 'Difesa +3, HP +10. Spallata +25% danno.' },
 };
 
 export const WEAPON_PRICE = { comune: 50, rara: 120 };

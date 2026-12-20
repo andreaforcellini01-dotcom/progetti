@@ -5,6 +5,9 @@
 //   power: 1 = 100%;  cooldown: turni di ricarica (0 = sempre disponibile)
 //   melee: true = puo' colpire solo la prima linea nemica
 //   effetti opzionali: stun, poison, taunt, defBuff, shield, critNext, ignoreDef, hits
+//   supporto: heal (x Magia), healPct (quota degli HP del bersaglio), cleanse, revive (quota HP),
+//             buff/weaken/harden (+danno / -danno / -danno subito) con turns, guard (turni)
+//   target 'allAllies' = tutta la squadra; una mossa di supporto su 'allEnemies' colpisce tutti i nemici
 
 export const CLASSES = {
   guerriero: {
@@ -51,6 +54,51 @@ export const CLASSES = {
     ],
     ultimate: { id: 'pioggiaDiFrecce', name: 'Pioggia di frecce', kind: 'phys', target: 'randomEnemies', power: 0.6, hits: 5,
       desc: '5 frecce da 60% Attacco su nemici a caso.' },
+  },
+  guaritore: {
+    id: 'guaritore', name: 'Guaritore', role: 'Cura e sostiene la squadra',
+    color: 0xc8962a,
+    bonus: { hp: 10, mag: 3, spi: 3 },
+    moves: [
+      { id: 'luce', name: 'Luce', kind: 'mag', target: 'enemy', power: 0.8, cooldown: 0,
+        desc: '80% Magia su un nemico qualsiasi.' },
+      { id: 'cura', name: 'Cura', kind: 'support', target: 'ally', cooldown: 1, heal: 1.8,
+        desc: 'Cura un alleato del 180% della Magia.' },
+      { id: 'purificazione', name: 'Purificazione', kind: 'support', target: 'allAllies', cooldown: 3, heal: 0.6, cleanse: true,
+        desc: 'Toglie veleno, stordimento e debolezza a tutta la squadra e la cura del 60% della Magia.' },
+    ],
+    ultimate: { id: 'rinascita', name: 'Rinascita', kind: 'support', target: 'allAllies', revive: 0.4, healPct: 0.35,
+      desc: 'Rianima un alleato KO al 40% degli HP. Se nessuno è KO, cura tutti del 35%.' },
+  },
+  bardo: {
+    id: 'bardo', name: 'Bardo', role: 'Potenzia gli alleati, indebolisce i nemici',
+    color: 0xc0407a,
+    bonus: { hp: 5, mag: 2, spi: 1, spd: 3 },
+    moves: [
+      { id: 'nota', name: 'Nota acuta', kind: 'mag', target: 'enemy', power: 0.9, cooldown: 0,
+        desc: '90% Magia su un nemico qualsiasi.' },
+      { id: 'canto', name: 'Canto di battaglia', kind: 'support', target: 'allAllies', cooldown: 3, buff: 0.25, turns: 3,
+        desc: 'Per 3 turni tutta la squadra fa il 25% di danno in più.' },
+      { id: 'stonatura', name: 'Stonatura', kind: 'support', target: 'allEnemies', cooldown: 3, weaken: 0.25, turns: 2,
+        desc: 'Per 2 turni tutti i nemici fanno il 25% di danno in meno.' },
+    ],
+    ultimate: { id: 'ballata', name: 'Ballata eroica', kind: 'support', target: 'allAllies', healPct: 0.2, buff: 0.3, turns: 3,
+      desc: 'Tutta la squadra recupera il 20% degli HP e per 3 turni fa il 30% di danno in più.' },
+  },
+  guardiano: {
+    id: 'guardiano', name: 'Guardiano', role: 'Fa poco danno, ma resiste a tutto',
+    color: 0x4a6a9a,
+    bonus: { hp: 50, att: -1, def: 7, spi: 5, spd: -2 },
+    moves: [
+      { id: 'spallata', name: 'Spallata', kind: 'phys', target: 'enemy', melee: true, power: 0.8, cooldown: 0,
+        desc: 'Colpo in mischia: 80% Attacco.' },
+      { id: 'proteggi', name: 'Proteggi', kind: 'support', target: 'ally', cooldown: 2, guard: 2,
+        desc: 'Per 2 turni prende lui i colpi singoli diretti a un alleato.' },
+      { id: 'pelleDiPietra', name: 'Pelle di pietra', kind: 'support', target: 'self', cooldown: 3, harden: 0.4, turns: 2,
+        desc: 'Per 2 turni subisce il 40% di danni in meno.' },
+    ],
+    ultimate: { id: 'fortezza', name: 'Fortezza', kind: 'support', target: 'allAllies', harden: 0.4, turns: 2, taunt: 2,
+      desc: 'Per 2 turni tutta la squadra subisce il 40% di danni in meno, e i nemici devono colpire il guardiano.' },
   },
 };
 

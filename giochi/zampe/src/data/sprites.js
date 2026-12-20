@@ -206,7 +206,7 @@ export const ANIMAL_SPRITES = {
   },
   capibara: {
     palette: { k: K, b: '#a8774a', B: '#7a5232', c: '#c99a6a', d: '#3a2a2e', n: '#3a2a2e', w: '#fff6e8' },
-    head: { x: 24, y: 9 }, hand: { x: 24, y: 18 },
+    head: { x: 24, y: 8 }, hand: { x: 18, y: 20 },
     rows: [
       '................................',
       '................................',
@@ -239,7 +239,7 @@ export const ANIMAL_SPRITES = {
   },
   furetto: {
     palette: { k: K, c: '#efe2c8', C: '#cbb48e', d: '#5a4436', D: '#2e2420', p: '#f09aa8', w: '#fff6e8' },
-    head: { x: 24, y: 10 }, hand: { x: 24, y: 18 },
+    head: { x: 24, y: 10 }, hand: { x: 17, y: 21 },
     rows: [
       '................................',
       '................................',
@@ -481,6 +481,73 @@ export const CLASS_GEAR = {
       rows: [
         'kk....', 'sbk...', 's.bk..', 's..bk.', 's..bk.', 's...bk', 's...bk', 's...bk',
         's...bk', 's...bk', 's...bk', 's..bk.', 's..bk.', 's.bk..', 'sbk...', 'kk....',
+      ],
+    },
+  },
+  guaritore: {
+    hat: {
+      palette: { k: K, w: '#fff6e8', W: '#d8cfc4', r: '#e2443a' },
+      anchor: { x: 6, y: 5 },
+      rows: [
+        '...kkkkkk...',
+        '..kwwwwwwk..',
+        '.kwwwrrwwWk.',
+        '.kwwrrrrwWk.',
+        'kwwwwrrwwWWk',
+        'kkkkkkkkkkkk',
+      ],
+    },
+    weapon: {
+      palette: { k: K, g: '#6cc04a', G: '#3f8a3a', y: '#f6d24a', b: '#8a5a32' },
+      anchor: { x: 2, y: 9 },
+      rows: [
+        '..kk.', '.kggk', 'kgGgk', 'kgyGk', '.kbk.', '.kbk.', '.kbk.', '.kbk.', '.kbk.',
+        '.kbk.', '.kbk.', '.kbk.', '.kbk.', '.kbk.', '.kbk.', '.kkk.',
+      ],
+    },
+  },
+  bardo: {
+    hat: {
+      palette: { k: K, r: '#c0346a', R: '#8a2050', y: '#f6d24a', Y: '#c4902a' },
+      anchor: { x: 6, y: 5 },
+      rows: [
+        '.........yk.',
+        '........yYk.',
+        '...kkkkyYk..',
+        '..krrrrYrrk.',
+        '.krrrrrrrRRk',
+        'kkkkkkkkkkkk',
+      ],
+    },
+    weapon: {
+      palette: { k: K, b: '#5a3a22', o: '#d8944a', O: '#a8642a' },
+      anchor: { x: 3, y: 8 },
+      rows: [
+        '..kk...', '..kbk..', '..kbk..', '..kbk..', '..kbk..', '.kkbkk.',
+        'kooooOk', 'kooOOOk', 'koOkOOk', 'kooOOOk', '.koOOk.', '..kkk..',
+      ],
+    },
+  },
+  guardiano: {
+    hat: {
+      palette: { k: K, b: '#5a7ab0', B: '#3a4f7a', w: '#cfe0ff' },
+      anchor: { x: 6, y: 6 },
+      rows: [
+        '....kkkk....',
+        '..kkbbbbkk..',
+        '.kbbbbbbbBk.',
+        'kbbwbbbbbBBk',
+        'kbbbbbbbbBBk',
+        'kBBBBBBBBBBk',
+        'kkkkkkkkkkkk',
+      ],
+    },
+    weapon: {
+      palette: { k: K, b: '#6a8ac0', B: '#3a4f7a', y: '#f6d24a' },
+      anchor: { x: 4, y: 5 },
+      rows: [
+        '.kkkkkkk.', 'kbbbbbbBk', 'kbybbybBk', 'kbbyybbBk', 'kbyyyybBk', 'kbbyybbBk',
+        'kbbbbbBBk', '.kbbbBBk.', '..kbBBk..', '...kBk...', '....k....',
       ],
     },
   },

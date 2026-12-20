@@ -11,7 +11,7 @@ import { G, go, wait, tweenP } from '../state.js';
 const SCALE = 2.5;
 const SLOTS_P = [{ x: 370, y: 408 }, { x: 236, y: 330 }, { x: 116, y: 434 }];
 const SLOTS_E = SLOTS_P.map(s => ({ x: 960 - s.x, y: s.y }));
-const STATUS_COL = { poison: '#9be05a', stun: '#f6d24a', taunt: '#ff8a6a', crit: '#f6d24a' };
+const STATUS_COL = { poison: '#9be05a', stun: '#f6d24a', taunt: '#ff8a6a', crit: '#f6d24a', buff: '#ff9ad0', weak: '#b0a0ff', harden: '#9cc4ff', guard: '#9cc4ff', cleanse: '#7fd65a' };
 
 export class Battle extends Phaser.Scene {
   constructor() { super('Battle'); }
@@ -355,6 +355,10 @@ export class Battle extends Phaser.Scene {
       if (f.st.stun > 0) tags.push('Stordito');
       if (f.st.taunt > 0) tags.push('Provoca');
       if (f.st.critNext) tags.push('Mira');
+      if (f.st.buff > 0) tags.push(`Danno +${Math.round(f.st.buffAmt * 100)}%`);
+      if (f.st.weak > 0) tags.push('Indebolito');
+      if (f.st.harden > 0) tags.push('Pietra');
+      if (f.st.guard > 0) tags.push('Protetto');
       v.stT.setText(tags.join(' · '));
       if (f.ko) { v.spr.setAlpha(0.3).setTint(0x555566); v.ui.setAlpha(0.35); }
     }
@@ -425,7 +429,7 @@ export class Battle extends Phaser.Scene {
       this.clearTargeting();
       resolve({ ref, target });
     };
-    if (move.target === 'self' || move.target === 'allEnemies' || move.target === 'randomEnemies' || valid.length === 1) return done(valid[0] && valid[0].id);
+    if (move.target === 'self' || move.target === 'allAllies' || move.target === 'allEnemies' || move.target === 'randomEnemies' || valid.length === 1) return done(valid[0] && valid[0].id);
     // modalita' bersaglio
     this.actPanel.removeAll(true);
     const g = this.add.graphics();
@@ -503,6 +507,13 @@ export class Battle extends Phaser.Scene {
         floatText(this, v.x, v.y - 150, 'KO', C.red, 26);
         await tweenP(this, { targets: v.spr, alpha: 0.3, angle: v.side === 'p' ? -12 : 12, duration: 380 / sp });
         v.spr.setTint(0x555566); v.ui.setAlpha(0.35);
+      } else if (e.t === 'revive') {
+        const v = this.views[e.target];
+        v.spr.clearTint(); v.ui.setAlpha(1);
+        await tweenP(this, { targets: v.spr, alpha: 1, angle: 0, duration: 380 / sp });
+        floatText(this, v.x, v.y - 150, `Rianimato! +${e.amount}`, C.green, 22);
+        this.cameras.main.flash(150, 200, 255, 200);
+        await wait(this, 420 / sp);
       } else if (e.t === 'survive') {
         const v = this.views[e.target];
         floatText(this, v.x, v.y - 150, e.text, C.yellow, 22);
@@ -530,7 +541,7 @@ export class Battle extends Phaser.Scene {
       await tweenP(this, { targets: av.spr, scaleY: SCALE * 1.08, duration: 140 / sp, yoyo: true });
       return;
     }
-    const melee = e.cls === 'guerriero' && e.target !== 'allEnemies';
+    const melee = (e.cls === 'guerriero' || e.cls === 'guardiano') && e.target !== 'allEnemies';
     if (melee && tv[0]) {
       const dx = tv[0].x - av.x, dir = Math.sign(dx);
       await tweenP(this, { targets: av.spr, x: tv[0].x - dir * 80, y: tv[0].y, duration: 200 / sp, ease: 'Cubic.easeIn' });
@@ -549,7 +560,7 @@ export class Battle extends Phaser.Scene {
       const isArrow = e.cls === 'arciere';
       const proj = isArrow
         ? this.add.rectangle(av.x, av.y - 60, 22, 3, 0xfff6e8).setDepth(350)
-        : this.add.circle(av.x, av.y - 60, 8, 0xb08aff).setStrokeStyle(2, 0xfff6e8).setDepth(350);
+        : this.add.circle(av.x, av.y - 60, 8, { guaritore: 0xffe08a, bardo: 0xff8ad0 }[e.cls] || 0xb08aff).setStrokeStyle(2, 0xfff6e8).setDepth(350);
       proj.setRotation(Math.atan2(t.y - av.y, t.x - av.x));
       if (!isArrow) {
         const trail = this.add.particles(0, 0, 'px', { follow: proj, lifespan: 300, scale: { start: 2, end: 0 }, tint: [0xb08aff, 0x7fe3f0], frequency: 20 }).setDepth(349);

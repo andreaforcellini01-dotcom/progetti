@@ -6,6 +6,7 @@ import { Battle } from './scenes/Battle.js';
 import { Reward } from './scenes/Reward.js';
 import { Shop } from './scenes/Shop.js';
 import { EventScene, Rest, End } from './scenes/Event.js';
+import { Guide } from './scenes/Guide.js';
 import { G } from './state.js';
 
 window.zampe = { G }; // utile per provare il gioco dalla console
@@ -46,7 +47,7 @@ async function start() {
     backgroundColor: '#14111e',
     pixelArt: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [Boot, Title, Starter, MapScene, Battle, Reward, Shop, EventScene, Rest, End],
+    scene: [Boot, Title, Starter, MapScene, Battle, Reward, Shop, EventScene, Rest, End, Guide],
   });
 }
 

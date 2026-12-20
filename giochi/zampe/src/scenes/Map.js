@@ -50,6 +50,7 @@ export class MapScene extends Phaser.Scene {
     T(this, 28, 442, wt.join(', '), { size: 13, color: C.dim, wrap: 260 });
     if (run.removedTerrains.length) T(this, 28, 478, `Tolti: ${run.removedTerrains.map(t => TERRAINS[t].name).join(', ')}`, { size: 12, color: '#8a809e', wrap: 260 });
     button(this, 230, 504, 110, 30, 'Menu', () => { saveRun(run); go(this, 'Title'); }, { size: 14 });
+    button(this, 110, 504, 110, 30, 'Guida', () => { saveRun(run); go(this, 'Guide', { from: 'Map' }); }, { size: 14 });
 
     // ---- mappa ----
     const reach = reachableNodes(run);
