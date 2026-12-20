@@ -335,6 +335,10 @@ export function act(b, actor, ref, targetId) {
       ev.push({ t: 'status', target: tg.id, status: 'poison', text: 'Avvelenato' });
     }
     if (!tg.ko && !calm && move.stun) { tg.st.stun = move.stun; ev.push({ t: 'status', target: tg.id, status: 'stun', text: 'Stordito' }); }
+    if (!tg.ko && move.weaken) {
+      setTimed(tg, 'weak', move.turns, move.weaken);
+      ev.push({ t: 'status', target: tg.id, status: 'weak', text: `Danno -${Math.round(move.weaken * 100)}%` });
+    }
   };
 
   if (move.target === 'randomEnemies') {
@@ -379,7 +383,7 @@ export function aiChoose(b, f) {
     if (m.buff && !mates.some(x => x.st.buff > 0)) options.push({ ref: i, w: 2.5 });
     if (m.weaken && !opp.some(x => x.st.weak > 0)) options.push({ ref: i, w: opp.length >= 2 ? 2.5 : 1.5 });
     if (m.harden && f.hp / f.stats.hp < 0.75) options.push({ ref: i, w: 2 });
-    if (m.guard && mates.length > 1 && hurt.some(x => x !== f)) options.push({ ref: i, w: 2.5 });
+    if (m.guard && mates.length > 1 && !mates.some(x => x.st.guard > 0)) options.push({ ref: i, w: hurt.some(x => x !== f) ? 3 : 1.5 });
   });
   options.push({ ref: 0, w: 2.5 });
   const total = options.reduce((s, o) => s + o.w, 0);

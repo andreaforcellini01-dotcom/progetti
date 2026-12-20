@@ -4,7 +4,7 @@
 //   target: 'enemy' | 'allEnemies' | 'randomEnemies' | 'ally' | 'self'
 //   power: 1 = 100%;  cooldown: turni di ricarica (0 = sempre disponibile)
 //   melee: true = puo' colpire solo la prima linea nemica
-//   effetti opzionali: stun, poison, taunt, defBuff, shield, critNext, ignoreDef, hits
+//   effetti opzionali: stun, poison, weaken (con turns), taunt, defBuff, shield, critNext, ignoreDef, hits
 //   supporto: heal (x Magia), healPct (quota degli HP del bersaglio), cleanse, revive (quota HP),
 //             buff/weaken/harden (+danno / -danno / -danno subito) con turns, guard (turni)
 //   target 'allAllies' = tutta la squadra; una mossa di supporto su 'allEnemies' colpisce tutti i nemici
@@ -13,7 +13,7 @@ export const CLASSES = {
   guerriero: {
     id: 'guerriero', name: 'Guerriero', role: 'Prima linea, protegge',
     color: 0xc0463a,
-    bonus: { hp: 25, att: 3, def: 3 },
+    bonus: { hp: 20, att: 2, def: 3 },
     moves: [
       { id: 'colpo', name: 'Colpo', kind: 'phys', target: 'enemy', melee: true, power: 1.0, cooldown: 0,
         desc: 'Colpo in mischia: 100% Attacco.' },
@@ -22,8 +22,8 @@ export const CLASSES = {
       { id: 'provocazione', name: 'Provocazione', kind: 'support', target: 'self', cooldown: 3, taunt: 2, defBuff: 0.3,
         desc: 'Per 2 turni i nemici devono colpire lui. +30% Difesa.' },
     ],
-    ultimate: { id: 'caricaFuriosa', name: 'Carica furiosa', kind: 'phys', target: 'enemy', melee: true, power: 2.5, stun: 1,
-      desc: '250% Attacco e stordisce per 1 turno.' },
+    ultimate: { id: 'caricaFuriosa', name: 'Carica furiosa', kind: 'phys', target: 'enemy', melee: true, power: 2.2, stun: 1,
+      desc: '220% Attacco e stordisce per 1 turno.' },
   },
   mago: {
     id: 'mago', name: 'Mago', role: 'Danno magico ad area',
@@ -32,8 +32,8 @@ export const CLASSES = {
     moves: [
       { id: 'dardo', name: 'Dardo magico', kind: 'mag', target: 'enemy', power: 1.0, cooldown: 0,
         desc: '100% Magia su un nemico qualsiasi.' },
-      { id: 'esplosione', name: 'Esplosione', kind: 'mag', target: 'allEnemies', power: 0.7, cooldown: 2,
-        desc: '70% Magia a tutti i nemici.' },
+      { id: 'esplosione', name: 'Esplosione', kind: 'mag', target: 'allEnemies', power: 0.6, cooldown: 2,
+        desc: '60% Magia a tutti i nemici.' },
       { id: 'barriera', name: 'Barriera', kind: 'support', target: 'ally', cooldown: 3, shield: 1.5,
         desc: 'Scudo su un alleato pari al 150% della Magia.' },
     ],
@@ -43,25 +43,25 @@ export const CLASSES = {
   arciere: {
     id: 'arciere', name: 'Arciere', role: 'Colpisce chiunque, anche in retroguardia',
     color: 0x3f9a4a,
-    bonus: { att: 3, spd: 2 },
+    bonus: { hp: 5, att: 3, spd: 2 },
     moves: [
       { id: 'tiro', name: 'Tiro', kind: 'phys', target: 'enemy', power: 1.0, cooldown: 0,
         desc: '100% Attacco su un nemico qualsiasi.' },
-      { id: 'frecciaAvvelenata', name: 'Freccia avvelenata', kind: 'phys', target: 'enemy', power: 0.6, cooldown: 2, poison: 3,
-        desc: '60% Attacco + veleno per 3 turni.' },
+      { id: 'frecciaAvvelenata', name: 'Freccia avvelenata', kind: 'phys', target: 'enemy', power: 0.65, cooldown: 2, poison: 3,
+        desc: '65% Attacco + veleno per 3 turni.' },
       { id: 'mira', name: 'Mira', kind: 'support', target: 'self', cooldown: 3, critNext: true,
         desc: 'Il prossimo attacco è un critico sicuro.' },
     ],
-    ultimate: { id: 'pioggiaDiFrecce', name: 'Pioggia di frecce', kind: 'phys', target: 'randomEnemies', power: 0.6, hits: 5,
-      desc: '5 frecce da 60% Attacco su nemici a caso.' },
+    ultimate: { id: 'pioggiaDiFrecce', name: 'Pioggia di frecce', kind: 'phys', target: 'randomEnemies', power: 0.7, hits: 5,
+      desc: '5 frecce da 70% Attacco su nemici a caso.' },
   },
   guaritore: {
     id: 'guaritore', name: 'Guaritore', role: 'Cura e sostiene la squadra',
     color: 0xc8962a,
     bonus: { hp: 10, mag: 3, spi: 3 },
     moves: [
-      { id: 'luce', name: 'Luce', kind: 'mag', target: 'enemy', power: 0.8, cooldown: 0,
-        desc: '80% Magia su un nemico qualsiasi.' },
+      { id: 'luce', name: 'Luce', kind: 'mag', target: 'enemy', power: 0.9, cooldown: 0,
+        desc: '90% Magia su un nemico qualsiasi.' },
       { id: 'cura', name: 'Cura', kind: 'support', target: 'ally', cooldown: 1, heal: 1.8,
         desc: 'Cura un alleato del 180% della Magia.' },
       { id: 'purificazione', name: 'Purificazione', kind: 'support', target: 'allAllies', cooldown: 3, heal: 0.6, cleanse: true,
@@ -73,14 +73,14 @@ export const CLASSES = {
   bardo: {
     id: 'bardo', name: 'Bardo', role: 'Potenzia gli alleati, indebolisce i nemici',
     color: 0xc0407a,
-    bonus: { hp: 5, mag: 2, spi: 1, spd: 3 },
+    bonus: { hp: 10, mag: 4, spi: 2, spd: 3 },
     moves: [
-      { id: 'nota', name: 'Nota acuta', kind: 'mag', target: 'enemy', power: 0.9, cooldown: 0,
-        desc: '90% Magia su un nemico qualsiasi.' },
-      { id: 'canto', name: 'Canto di battaglia', kind: 'support', target: 'allAllies', cooldown: 3, buff: 0.25, turns: 3,
-        desc: 'Per 3 turni tutta la squadra fa il 25% di danno in più.' },
-      { id: 'stonatura', name: 'Stonatura', kind: 'support', target: 'allEnemies', cooldown: 3, weaken: 0.25, turns: 2,
-        desc: 'Per 2 turni tutti i nemici fanno il 25% di danno in meno.' },
+      { id: 'nota', name: 'Nota acuta', kind: 'mag', target: 'enemy', power: 1.0, cooldown: 0,
+        desc: '100% Magia su un nemico qualsiasi.' },
+      { id: 'canto', name: 'Canto di battaglia', kind: 'support', target: 'allAllies', cooldown: 3, buff: 0.2, turns: 3,
+        desc: 'Per 3 turni tutta la squadra fa il 20% di danno in più.' },
+      { id: 'stonatura', name: 'Stonatura', kind: 'mag', target: 'allEnemies', power: 0.25, cooldown: 3, weaken: 0.25, turns: 2,
+        desc: '25% Magia a tutti i nemici, che per 2 turni fanno il 25% di danno in meno.' },
     ],
     ultimate: { id: 'ballata', name: 'Ballata eroica', kind: 'support', target: 'allAllies', healPct: 0.2, buff: 0.3, turns: 3,
       desc: 'Tutta la squadra recupera il 20% degli HP e per 3 turni fa il 30% di danno in più.' },
@@ -88,14 +88,14 @@ export const CLASSES = {
   guardiano: {
     id: 'guardiano', name: 'Guardiano', role: 'Fa poco danno, ma resiste a tutto',
     color: 0x4a6a9a,
-    bonus: { hp: 50, att: -1, def: 7, spi: 5, spd: -2 },
+    bonus: { hp: 50, def: 7, spi: 5, spd: -2 },
     moves: [
-      { id: 'spallata', name: 'Spallata', kind: 'phys', target: 'enemy', melee: true, power: 0.8, cooldown: 0,
-        desc: 'Colpo in mischia: 80% Attacco.' },
+      { id: 'spallata', name: 'Spallata', kind: 'phys', target: 'enemy', melee: true, power: 0.9, cooldown: 0,
+        desc: 'Colpo in mischia: 90% Attacco.' },
       { id: 'proteggi', name: 'Proteggi', kind: 'support', target: 'ally', cooldown: 2, guard: 2,
         desc: 'Per 2 turni prende lui i colpi singoli diretti a un alleato.' },
-      { id: 'pelleDiPietra', name: 'Pelle di pietra', kind: 'support', target: 'self', cooldown: 3, harden: 0.4, turns: 2,
-        desc: 'Per 2 turni subisce il 40% di danni in meno.' },
+      { id: 'pelleDiPietra', name: 'Pelle di pietra', kind: 'support', target: 'self', cooldown: 3, harden: 0.4, turns: 2, healPct: 0.1,
+        desc: 'Recupera il 10% degli HP e per 2 turni subisce il 40% di danni in meno.' },
     ],
     ultimate: { id: 'fortezza', name: 'Fortezza', kind: 'support', target: 'allAllies', harden: 0.4, turns: 2, taunt: 2,
       desc: 'Per 2 turni tutta la squadra subisce il 40% di danni in meno, e i nemici devono colpire il guardiano.' },
