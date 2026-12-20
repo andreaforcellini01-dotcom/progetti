@@ -62,9 +62,10 @@ export function gainXp(ch, amount) {
   return { from, to: ch.level };
 }
 
-export function xpForBattle(enemies, floor, type) {
+// scale: su una mappa piu' lunga ogni battaglia vale meno PE, cosi' a fine run si arriva allo stesso livello.
+export function xpForBattle(enemies, floor, type, scale = 1) {
   const mult = type === 'domatore' ? XP.domatoreMult : 1;
-  return Math.round(enemies.length * (XP.perEnemy + XP.perFloor * floor) * mult);
+  return Math.max(1, Math.round(enemies.length * (XP.perEnemy + XP.perFloor * floor) * mult * scale));
 }
 
 // Chi si unisce alla squadra arriva un livello sotto la media del gruppo.

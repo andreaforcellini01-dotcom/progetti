@@ -6,8 +6,18 @@ import { RECRUITABLE } from '../data/animals.js';
 import { ECONOMY, WEAPONS } from '../data/items.js';
 
 const SAVE_KEY = 'zampe.run.v1';
-export const FLOORS = 7;            // piani normali, poi il boss
+export const FLOORS = 11;           // piani normali, poi il boss
 export const BOSS_FLOOR = FLOORS;
+export const SIGHT = 3;             // nebbia: si vedono solo i prossimi 3 piani
+const BASE_FLOORS = 7;              // la forza dei nemici e' tarata su una mappa da 7 piani
+
+// Piano del boss di questa mappa (i salvataggi vecchi hanno mappe da 7 piani).
+export const bossFloorOf = run => (run.map.nodes.find(n => n.type === 'boss') || { floor: BOSS_FLOOR }).floor;
+// Quanto si e' avanti nella mappa, espresso come piano di una mappa da 7: i nemici crescono allo stesso ritmo
+// qualunque sia la lunghezza della mappa.
+export const depthOf = (run, floor) => floor * (BASE_FLOORS - 1) / Math.max(1, bossFloorOf(run) - 1);
+// PE di ogni battaglia: su una mappa lunga ce ne sono di piu', quindi ognuna ne da' un po' meno.
+export const xpScaleOf = run => (BASE_FLOORS - 1) / Math.max(BASE_FLOORS - 1, bossFloorOf(run) - 1);
 
 export const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 export const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -37,9 +47,13 @@ export function newRun(starterAnimal, starterClass) {
   };
 }
 
+// Niente shop nei primi piani: si arriva con pochi Croccantini e non si compra nulla.
+const SHOP_FROM = 3;
+
 function weightedType(floor) {
   const opts = [['battaglia', 45], ['evento', 22]];
-  if (floor >= 2) opts.push(['domatore', 13], ['shop', 10]);
+  if (floor >= 2) opts.push(['domatore', 13]);
+  if (floor >= SHOP_FROM) opts.push(['shop', 10]);
   if (floor >= 3) opts.push(['riposo', 10]);
   const tot = opts.reduce((s, o) => s + o[1], 0);
   let r = Math.random() * tot;
@@ -61,9 +75,9 @@ function allowed(type, tails) {
   });
 }
 
-export const LANES = 4;
+export const LANES = 3;
 
-// Mappa a reticolo (ispirata a Pokelike): file da 4 e da 3 tappe alternate e sfalsate.
+// Mappa a reticolo (ispirata a Pokelike): file da 3 e da 2 tappe alternate e sfalsate.
 // Ogni tappa e' collegata alle vicine del piano sopra, quindi si hanno quasi sempre
 // 2 strade e si puo' arrivare a qualsiasi colonna. I sentieri non si incrociano.
 export function generateMap() {
@@ -73,7 +87,7 @@ export function generateMap() {
     const wide = f % 2 === 0, n = wide ? LANES : LANES - 1;
     const row = [];
     for (let l = 0; l < n; l++) {
-      const col = wide ? l : l + 0.5; // posizione in colonne (0..3)
+      const col = wide ? l : l + 0.5; // posizione in colonne (0..2)
       const p = (col + 0.5) / LANES + (Math.random() - 0.5) * 0.04;
       const node = { id: `n${f}_${l}`, floor: f, lane: col, p, type: null };
       nodes.push(node); row.push(node);
@@ -105,16 +119,17 @@ export function generateMap() {
       }
       else {
         for (let k = 0; k < 40 && !type; k++) { const t = weightedType(f); if (allowed(t, node.tails)) type = t; }
-        type = type || ['evento', 'battaglia', 'riposo', 'shop'].find(t => allowed(t, node.tails)) || 'evento';
+        type = type || ['evento', 'battaglia', 'riposo', 'shop'].find(t => (t !== 'shop' || f >= SHOP_FROM) && allowed(t, node.tails)) || 'evento';
       }
       node.type = type;
     }
   }
-  // almeno uno shop a meta' mappa (piano 3, altrimenti 4 o 2), se le regole lo permettono
-  if (!grid.slice(2, 5).some(row => row.some(n => n.type === 'shop'))) {
-    for (const f of [3, 4, 2]) {
-      const ok = grid[f].filter(n => n.type !== 'riposo' && allowed('shop', n.tails)
-        && !edges.some(e => e[0] === n.id && nodes.find(m => m.id === e[1]).type === 'shop'));
+  // almeno uno shop nella prima meta' (piani 4-6) e uno nella seconda (piani 7-9), se le regole lo permettono
+  for (const floors of [[4, 5, 3], [8, 7, 9]]) {
+    if (floors.some(f => grid[f] && grid[f].some(n => n.type === 'shop'))) continue;
+    for (const f of floors.filter(f => grid[f] && f < FLOORS - 1)) {
+      const ok = grid[f].filter(n => n.type !== 'riposo' && n.type !== 'domatore' && allowed('shop', n.tails)
+        && !edges.some(e => (e[0] === n.id || e[1] === n.id) && ['shop'].includes(nodes.find(m => m.id === (e[0] === n.id ? e[1] : e[0])).type)));
       if (ok.length) { pick(ok).type = 'shop'; break; }
     }
   }
@@ -136,7 +151,7 @@ export function nodeById(run, id) {
 
 // ----- nemici -----
 export function enemiesFor(run, node) {
-  const f = node.floor;
+  const f = depthOf(run, node.floor);
   if (node.type === 'boss') {
     return [makeCharacter('tasso', 'guerriero', { title: 'Boss' })];
   }

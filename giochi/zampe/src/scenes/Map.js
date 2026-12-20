@@ -3,13 +3,15 @@ import { fighterKey, NODE_COLORS } from '../ui/textures.js';
 import { TERRAINS } from '../data/terrains.js';
 import { WEAPONS } from '../data/items.js';
 import { computeStats, charName } from '../core/stats.js';
-import { NODE_TYPES, reachableNodes, nodeById, saveRun, wheelTerrains, BOSS_FLOOR } from '../core/run.js';
+import { NODE_TYPES, reachableNodes, nodeById, saveRun, wheelTerrains, bossFloorOf, SIGHT } from '../core/run.js';
 import { G, go } from '../state.js';
 
 // 'prato' = stile Pokelike (prato chiaro, icone senza cerchio); 'classico' = bosco scuro con cerchi
 const MAP_STYLE = 'prato';
-const MAP_X0 = 330, MAP_W = 580, MAP_Y0 = 500, FLOOR_H = 62;
-const nodePos = n => ({ x: MAP_X0 + n.p * MAP_W, y: MAP_Y0 - n.floor * FLOOR_H });
+const MAP_X0 = 330, MAP_W = 580, MAP_Y0 = 500, FLOOR_H = 62, ROWS = 8;
+// La mappa scorre: in basso c'e' il piano appena fatto, sopra i prossimi. Oltre SIGHT piani c'e' la nebbia.
+let BASE = 0;
+const nodePos = n => ({ x: MAP_X0 + n.p * MAP_W, y: MAP_Y0 - (n.floor - BASE) * FLOOR_H });
 
 export class MapScene extends Phaser.Scene {
   constructor() { super('Map'); }
@@ -24,7 +26,9 @@ export class MapScene extends Phaser.Scene {
     // ---- pannello squadra ----
     panel(this, 12, 12, 290, 516, { color: 0x1e1a2b, alpha: 0.95 });
     T(this, 28, 22, 'Atto 1 · Bosco', { size: 22, bold: true, color: C.yellow });
-    T(this, 28, 52, 'Raggiungi il boss in cima alla mappa.', { size: 13, color: C.dim });
+    const here0 = run.position ? nodeById(run, run.position) : null;
+    const cur = here0 ? here0.floor : -1, bossF = bossFloorOf(run);
+    T(this, 28, 52, cur < 0 ? `${bossF} piani, poi il boss in cima alla mappa.` : cur >= bossF ? 'Boss' : `Piano ${cur + 1} di ${bossF}, poi il boss.`, { size: 13, color: C.dim });
     coinLabel(this, 28, 86, run.coins);
     T(this, 120, 86, 'Croccantini', { size: 14, color: C.dim, oy: 0.5 });
 
@@ -54,9 +58,14 @@ export class MapScene extends Phaser.Scene {
 
     // ---- mappa ----
     const reach = reachableNodes(run);
+    BASE = Math.max(0, Math.min(cur, bossF - ROWS + 1));
+    const maxVis = cur + SIGHT;                       // ultimo piano visibile
+    const inView = n => n.floor >= BASE && n.floor < BASE + ROWS;
+    const seen = n => inView(n) && n.floor <= maxVis;
     const g = this.add.graphics();
     for (const [a, b] of run.map.edges) {
       const na = nodeById(run, a), nb = nodeById(run, b);
+      if (!seen(na) || !seen(nb)) continue;
       const pa = nodePos(na), pb = nodePos(nb);
       const walked = run.visited.includes(a) && run.visited.includes(b);
       const next = a === run.position && reach.includes(b);
@@ -79,6 +88,7 @@ export class MapScene extends Phaser.Scene {
       }
     }
     for (const n of run.map.nodes) {
+      if (!seen(n)) continue;
       const { x, y } = nodePos(n);
       const isReach = reach.includes(n.id), visited = run.visited.includes(n.id), here = n.id === run.position;
       const r = n.type === 'boss' ? 26 : 18;
@@ -116,7 +126,27 @@ export class MapScene extends Phaser.Scene {
       z.on('pointerout', () => tooltip.hide(this));
       z.on('pointerdown', () => { if (isReach) this.enter(n); });
     }
-    T(this, MAP_X0 + MAP_W / 2, 18, reach.length ? 'Scegli la prossima tappa' : '', { size: 16, ox: 0.5, bold: true, stroke: '#14111e', strokeW: 4 });
+    if (maxVis < bossF) this.fog(MAP_Y0 - (maxVis + 1 - BASE) * FLOOR_H + FLOOR_H / 2, bossF - maxVis - 1);
+    T(this, MAP_X0 + MAP_W / 2, 18, reach.length ? 'Scegli la prossima tappa' : '', { size: 16, ox: 0.5, bold: true, stroke: '#14111e', strokeW: 4 }).setDepth(30);
+  }
+
+  // Nebbia sopra i piani che non si vedono ancora. bottom = dove finisce, hidden = piani nascosti.
+  fog(bottom, hidden) {
+    const g = this.add.graphics().setDepth(20);
+    const x0 = MAP_X0 - 24, x1 = 960;
+    g.fillStyle(0xeef3f0, 0.9); g.fillRect(x0, 0, x1 - x0, bottom - 18);
+    // bordo morbido fatto di nuvolette pixel
+    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let x = x0; x < x1; x += 22) {
+      const r = 16 + rnd() * 14;
+      g.fillStyle(0xeef3f0, 0.9); g.fillCircle(x + rnd() * 10, bottom - 18 + rnd() * 6, r);
+      g.fillStyle(0xffffff, 0.5); g.fillCircle(x + rnd() * 10, bottom - 26 + rnd() * 6, r * 0.6);
+    }
+    for (let i = 0; i < 40; i++) { g.fillStyle(0xd8e2dc, 0.6); g.fillRect(x0 + rnd() * (x1 - x0), rnd() * (bottom - 40), 18 + rnd() * 40, 4); }
+    const mid = Math.max(60, (bottom - 18) / 2);
+    T(this, MAP_X0 + MAP_W / 2, mid - 12, 'Nebbia', { size: 22, bold: true, ox: 0.5, oy: 0.5, color: '#8a98a0' }).setDepth(21);
+    const more = hidden === 0 ? 'oltre la nebbia c\'è il boss' : `ancora ${hidden} ${hidden === 1 ? 'piano nascosto' : 'piani nascosti'}, poi il boss`;
+    T(this, MAP_X0 + MAP_W / 2, mid + 14, more, { size: 14, ox: 0.5, oy: 0.5, color: '#8a98a0' }).setDepth(21);
   }
 
   enter(node) {

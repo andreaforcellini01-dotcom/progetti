@@ -20,7 +20,7 @@ const BASICS = [
     name: 'La run',
     text: () => [
       'Scegli un animale e una classe: parti da solo, gli altri compagni si reclutano lungo la strada.',
-      'Sulla mappa sali piano dopo piano fino al boss, scegliendo ogni volta una delle caselle collegate a quella dove sei:',
+      'Sulla mappa sali piano dopo piano fino al boss, scegliendo ogni volta una delle caselle collegate a quella dove sei. La nebbia ti lascia vedere solo i prossimi 3 piani, e lo Shop non compare nei primi 3.',
       ...Object.values(NODE_TYPES).map(n => `• ${n.name}: ${n.desc}.`),
       'Se tutta la squadra va KO la run finisce. La run si salva da sola: dal menu puoi riprenderla.',
     ],

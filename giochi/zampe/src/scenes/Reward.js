@@ -27,7 +27,7 @@ export class Reward extends Phaser.Scene {
     panel(this, 40, 100, 270, 72);
     coinLabel(this, 66, 136, `+${coins}`);
     T(this, 156, 136, `Croccantini${mult > 1 ? ` +${Math.round((mult - 1) * 100)}%` : ''}\n(totale ${run.coins})`, { size: 14, oy: 0.5, color: C.dim });
-    this.showXp(xpForBattle(defeated, this.data2.floor || 0, type));
+    this.showXp(xpForBattle(defeated, this.data2.floor || 0, type, this.data2.xpScale || 1));
 
     this.queue = [];
     if (type === 'domatore') {

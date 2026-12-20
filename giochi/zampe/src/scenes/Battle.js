@@ -5,7 +5,7 @@ import { CLASSES } from '../data/classes.js';
 import { ECONOMY } from '../data/items.js';
 import * as B from '../core/battle.js';
 import { moveCooldown, computeStats } from '../core/stats.js';
-import { nodeById, enemiesFor, wheelTerrains, bossTerrain, pick } from '../core/run.js';
+import { nodeById, enemiesFor, wheelTerrains, bossTerrain, pick, depthOf, xpScaleOf } from '../core/run.js';
 import { G, go, wait, tweenP } from '../state.js';
 
 const SCALE = 2.5;
@@ -589,7 +589,7 @@ export class Battle extends Phaser.Scene {
       run.log.battles += 1;
       if (this.isBoss) { run.over = 'win'; go(this, 'End', { result: 'win' }); return; }
       const defeated = this.enemyChars;
-      go(this, 'Reward', { type: this.node.type, defeated, floor: this.node.floor, terrain: this.terrain });
+      go(this, 'Reward', { type: this.node.type, defeated, floor: depthOf(G.run, this.node.floor), xpScale: xpScaleOf(G.run), terrain: this.terrain });
     } else {
       run.over = 'lose';
       go(this, 'End', { result: 'lose' });

@@ -3,7 +3,7 @@ import { WEAPONS, MAX_TEAM, MAX_MOVE_LEVEL, ECONOMY } from '../data/items.js';
 import { TERRAINS } from '../data/terrains.js';
 import { computeStats, charName, recruitLevel } from '../core/stats.js';
 import { pick, randomRecruit, wheelTerrains, clearRun } from '../core/run.js';
-import { G, goMap } from '../state.js';
+import { G, go, goMap } from '../state.js';
 
 const healAll = (run, ratio) => run.team.forEach(c => { const m = computeStats(c).hp; c.hp = Math.max(1, Math.min(m, c.hp + Math.round(m * ratio))); });
 
@@ -187,6 +187,15 @@ export class End extends Phaser.Scene {
     });
     panel(this, 300, 376, 360, 80);
     T(this, 480, 390, `Battaglie vinte: ${run.log.battles}\nCroccantini guadagnati: ${run.log.coins}   Reclute: ${run.log.recruits}`, { size: 15, ox: 0.5, align: 'center', lineSpacing: 6 });
-    button(this, 480, 496, 240, 46, 'Nuova run', () => { G.run = null; this.scene.start('Starter'); }, { color: 0xc0463a, size: 19 });
+    // pulsanti in fila, centrati: quando ci sara' l'albero dei talenti basta aggiungerlo a questa lista
+    const actions = [
+      ['Menu principale', () => { G.run = null; go(this, 'Title'); }, 0x3d3460],
+      ['Nuova run', () => { G.run = null; go(this, 'Starter'); }, 0xc0463a],
+    ];
+    const bw = 220, gap = 24;
+    actions.forEach(([label, fn, color], i) => {
+      const x = 480 + (i - (actions.length - 1) / 2) * (bw + gap);
+      button(this, x, 496, bw, 46, label, fn, { color, size: 19 });
+    });
   }
 }
