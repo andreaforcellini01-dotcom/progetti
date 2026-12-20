@@ -19,7 +19,7 @@ export function createBattle(playerChars, enemyChars, terrainId) {
       moveLevels: ch.moveLevels.slice(), weapon: ch.weapon,
       cooldowns: {}, charge: 0, ultUsed: false,
       st: { poison: 0, poisonDmg: 0, stun: 0, taunt: 0, defBuff: 0, shield: 0, critNext: false },
-      setteVite: false, firstHitDone: false, ko: false,
+      setteVite: false, grasso: false, firstHitDone: false, ko: false,
     };
   };
   const b = {
@@ -161,6 +161,11 @@ function applyDamage(b, attacker, target, amount, ev, info = {}) {
     target.st.shield -= absorbed;
     dmg -= absorbed;
   }
+  let fat = false;
+  if (target.animal === 'foca' && !target.grasso && !info.poison && !info.burn && dmg > 0) {
+    target.grasso = true; fat = true;
+    dmg = Math.max(1, Math.round(dmg / 2));
+  }
   let survived = false;
   if (dmg >= target.hp && target.animal === 'gatto' && !target.setteVite) {
     target.setteVite = true; survived = true;
@@ -170,6 +175,7 @@ function applyDamage(b, attacker, target, amount, ev, info = {}) {
   if (!info.poison && !info.burn) target.charge = Math.min(ULT_MAX, target.charge + (dmg / target.stats.hp) * 45);
   ev.push({ t: 'dmg', target: target.id, amount: dmg, absorbed, crit: !!info.crit, poison: !!info.poison, burn: !!info.burn });
   if (survived) ev.push({ t: 'survive', target: target.id, text: 'Sette vite!' });
+  if (fat) ev.push({ t: 'survive', target: target.id, text: 'Strato di grasso!' });
   if (target.hp <= 0) { target.ko = true; target.st = { poison: 0, poisonDmg: 0, stun: 0, taunt: 0, defBuff: 0, shield: 0, critNext: false }; ev.push({ t: 'ko', target: target.id }); }
   return dmg;
 }

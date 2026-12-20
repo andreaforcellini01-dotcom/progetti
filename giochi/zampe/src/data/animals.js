@@ -21,6 +21,12 @@ export const ANIMALS = {
     trait: { id: 'sangueFreddo', name: 'Sangue freddo', desc: 'Nei terreni caldi (Deserto, Vulcano) recupera il 5% degli HP a inizio turno.' },
     recruitable: true,
   },
+  foca: {
+    id: 'foca', name: 'Foca', wild: 'La foca selvatica',
+    stats: { hp: 95, att: 10, mag: 9, def: 9, spi: 10, spd: 9 },
+    trait: { id: 'grasso', name: 'Strato di grasso', desc: 'Il primo colpo che subisce in ogni battaglia le fa metà danno.' },
+    recruitable: true,
+  },
   riccio: {
     id: 'riccio', name: 'Riccio', wild: 'Il riccio selvatico',
     stats: { hp: 70, att: 9, mag: 5, def: 13, spi: 8, spd: 7 },

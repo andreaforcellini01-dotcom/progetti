@@ -6,7 +6,7 @@ import { computeStats, makeCharacter, STAT_NAMES } from '../core/stats.js';
 import { newRun, saveRun } from '../core/run.js';
 import { G, go } from '../state.js';
 
-const STARTERS = ['gatto', 'cane', 'lucertola'];
+const STARTERS = ['gatto', 'cane', 'lucertola', 'foca'];
 const STARTER_CLASSES = ['guerriero', 'mago', 'arciere'];
 
 export class Starter extends Phaser.Scene {
@@ -24,17 +24,17 @@ export class Starter extends Phaser.Scene {
     // animali
     T(this, 40, 78, '1. Animale', { size: 18, bold: true });
     this.animalBtns = STARTERS.map((id, i) => {
-      const y = 150 + i * 102;
+      const y = 140 + i * 90;
       const ct = this.add.container(40, y);
       const g = this.add.graphics();
-      const img = this.add.image(46, 44, `f_${id}_none`).setOrigin(0.5, 1).setScale(2);
-      const name = T(this, 96, -30, ANIMALS[id].name, { size: 18, bold: true });
-      const tr = T(this, 96, -6, `${ANIMALS[id].trait.name}: ${ANIMALS[id].trait.desc}`, { size: 12, wrap: 180, color: C.dim });
+      const img = this.add.image(46, 40, `f_${id}_none`).setOrigin(0.5, 1).setScale(1.8);
+      const name = T(this, 96, -32, ANIMALS[id].name, { size: 18, bold: true });
+      const tr = T(this, 96, -10, `${ANIMALS[id].trait.name}: ${ANIMALS[id].trait.desc}`, { size: 12, wrap: 180, color: C.dim });
       ct.add([g, img, name, tr]);
-      const z = this.add.zone(140, 0, 290, 92).setInteractive({ useHandCursor: true });
+      const z = this.add.zone(140, 0, 290, 84).setInteractive({ useHandCursor: true });
       z.on('pointerdown', () => { this.animal = id; this.refresh(); });
       ct.add(z);
-      ct.draw = sel => { g.clear(); g.fillStyle(sel ? 0x4b3d80 : 0x2a2440, 0.95); g.fillRoundedRect(-6, -44, 300, 92, 8); g.lineStyle(2, sel ? 0xf6d24a : 0x4b4170); g.strokeRoundedRect(-6, -44, 300, 92, 8); };
+      ct.draw = sel => { g.clear(); g.fillStyle(sel ? 0x4b3d80 : 0x2a2440, 0.95); g.fillRoundedRect(-6, -40, 300, 84, 8); g.lineStyle(2, sel ? 0xf6d24a : 0x4b4170); g.strokeRoundedRect(-6, -40, 300, 84, 8); };
       return { id, ct };
     });
 
