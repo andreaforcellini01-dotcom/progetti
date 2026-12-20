@@ -57,7 +57,7 @@ export class Battle extends Phaser.Scene {
       g.slice(0, 0, R, a0, a1, false); g.fillPath();
       g.lineStyle(3, 0x14111e, 1); g.slice(0, 0, R, a0, a1, false); g.strokePath();
       const mid = a0 + a / 2;
-      const lbl = T(this, Math.cos(mid) * R * 0.62, Math.sin(mid) * R * 0.62, t.name, { size: 18, bold: true, ox: 0.5, oy: 0.5, stroke: '#14111e', strokeW: 5 });
+      const lbl = T(this, Math.cos(mid) * R * 0.62, Math.sin(mid) * R * 0.62, t.short || t.name, { size: n > 6 ? 16 : 18, bold: true, ox: 0.5, oy: 0.5, stroke: '#14111e', strokeW: 5 });
       lbl.setRotation(mid + Math.PI / 2);
       wheel.add(lbl);
     });
@@ -167,7 +167,8 @@ export class Battle extends Phaser.Scene {
     if (id === 'vulcano') this.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: 560, lifespan: 4000, speedY: { min: -80, max: -40 }, speedX: { min: -15, max: 15 }, tint: [0xff7a2a, 0xffb84a, 0xe2443a], scale: { min: 1, max: 2 }, alpha: { start: 1, end: 0 }, frequency: 90 }).setDepth(-5);
     if (id === 'foresta') this.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: -10, lifespan: 9000, speedY: { min: 20, max: 40 }, speedX: { min: -30, max: 30 }, tint: [0x6cc04a, 0xd8b04a], scale: 2, alpha: 0.8, frequency: 400 }).setDepth(-5);
     if (id === 'deserto') this.add.particles(0, 0, 'px', { x: -10, y: { min: 300, max: 540 }, lifespan: 5000, speedX: { min: 120, max: 220 }, tint: 0xf2cf8a, scale: 1, alpha: 0.6, frequency: 120 }).setDepth(-5);
-    if (id === 'lago') this.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: { min: 250, max: 330 }, lifespan: 1600, scale: { start: 1.5, end: 0 }, tint: 0xd8f0ff, alpha: 0.8, frequency: 200 }).setDepth(-5);
+    if (id === 'giardino') this.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: -10, lifespan: 9000, speedY: { min: 20, max: 40 }, speedX: { min: -30, max: 30 }, tint: [0xf09aa8, 0xffffff, 0xf6d24a], scale: 2, alpha: 0.85, frequency: 300 }).setDepth(-5);
+    if (id === 'montagna') this.add.particles(0, 0, 'px', { x: -10, y: { min: 60, max: 400 }, lifespan: 6000, speedX: { min: 140, max: 240 }, speedY: { min: -6, max: 6 }, tint: 0xffffff, scale: { min: 1, max: 2 }, alpha: 0.5, frequency: 160 }).setDepth(-5);
   }
 
   slotOf(side, pos) { return (side === 'p' ? SLOTS_P : SLOTS_E)[pos]; }
@@ -575,7 +576,7 @@ export class Battle extends Phaser.Scene {
       run.log.battles += 1;
       if (this.isBoss) { run.over = 'win'; go(this, 'End', { result: 'win' }); return; }
       const defeated = this.enemyChars;
-      go(this, 'Reward', { type: this.node.type, defeated, floor: this.node.floor });
+      go(this, 'Reward', { type: this.node.type, defeated, floor: this.node.floor, terrain: this.terrain });
     } else {
       run.over = 'lose';
       go(this, 'End', { result: 'lose' });

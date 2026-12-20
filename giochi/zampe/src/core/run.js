@@ -186,7 +186,10 @@ export function loadRun() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const run = JSON.parse(raw);
-    return run && run.version === 1 && !run.over ? run : null;
+    if (!run || run.version !== 1 || run.over) return null;
+    // terreni non più esistenti (es. il Lago) spariscono dai salvataggi vecchi
+    run.removedTerrains = (run.removedTerrains || []).filter(t => TERRAIN_IDS.includes(t));
+    return run;
   } catch (e) { return null; }
 }
 

@@ -48,7 +48,7 @@ export const EVENTS = [
   },
   {
     id: 'pietra', title: 'La pietra dei terreni', img: null,
-    text: 'Una pietra coperta di simboli: un lago, una foresta, un vulcano...',
+    text: 'Una pietra coperta di simboli: un fiore, una foresta, un vulcano...',
     choices: [
       { label: 'Tocca la pietra', can: run => wheelTerrains(run).length > 3 && run.removedTerrains.length < ECONOMY.removeTerrainMax, effect: run => {
         const t = pick(wheelTerrains(run)); run.removedTerrains.push(t);

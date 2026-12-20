@@ -21,11 +21,12 @@ export class Reward extends Phaser.Scene {
 
     if (ECONOMY.winHeal) T(this, 480, 80, `Chi è rimasto in piedi recupera il ${Math.round(ECONOMY.winHeal * 100)}% dei PV`, { size: 15, ox: 0.5, color: C.green });
     const lesto = run.team.some(c => c.animal === 'procione');
-    const coins = Math.round(rewardCoins(type) * (lesto ? 1.25 : 1));
+    const mult = (lesto ? 1.25 : 1) * (this.data2.terrain === 'citta' ? 1.25 : 1);
+    const coins = Math.round(rewardCoins(type) * mult);
     run.coins += coins; run.log.coins += coins;
     panel(this, 40, 100, 270, 72);
     coinLabel(this, 66, 136, `+${coins}`);
-    T(this, 156, 136, `Croccantini${lesto ? ' +25%' : ''}\n(totale ${run.coins})`, { size: 14, oy: 0.5, color: C.dim });
+    T(this, 156, 136, `Croccantini${mult > 1 ? ` +${Math.round((mult - 1) * 100)}%` : ''}\n(totale ${run.coins})`, { size: 14, oy: 0.5, color: C.dim });
     this.showXp(xpForBattle(defeated, this.data2.floor || 0, type));
 
     this.queue = [];

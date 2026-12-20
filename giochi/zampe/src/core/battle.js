@@ -8,6 +8,7 @@ import { computeStats, charName, movePowerMult, moveCooldown } from './stats.js'
 
 const rand = () => Math.random();
 const ULT_MAX = 100;
+const ultRate = b => (T(b).special === 'fastUlt' ? 1.5 : 1);
 
 export function createBattle(playerChars, enemyChars, terrainId) {
   const mk = (ch, side, pos) => {
@@ -73,6 +74,8 @@ export function terrainEffectsFor(b, f) {
   if (t.special === 'slow' && am <= 0) out.push({ good: false, text: 'Neve: -10% Velocità' });
   if (t.special === 'burn' && f.animal !== 'lucertola') out.push({ good: false, text: 'Vulcano: -3% HP a fine round' });
   if (t.hot && f.animal === 'lucertola') out.push({ good: true, text: 'Sangue freddo: +5% HP a inizio turno' });
+  if (t.special === 'bloom') out.push({ good: true, text: 'Giardino: +3% HP a fine round' });
+  if (t.special === 'fastUlt') out.push({ good: true, text: 'Montagna: ultimate +50% di carica' });
   return out;
 }
 
@@ -158,6 +161,12 @@ export function endRound(b) {
       applyDamage(b, null, f, Math.max(1, Math.round(f.stats.hp * 0.03)), ev, { burn: true });
     }
   }
+  if (T(b).special === 'bloom') {
+    for (const f of alive(all(b))) {
+      const amt = Math.min(Math.max(1, Math.round(f.stats.hp * 0.03)), f.stats.hp - f.hp);
+      if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, amount: amt, note: 'Giardino' }); }
+    }
+  }
   return ev;
 }
 
@@ -186,7 +195,7 @@ function applyDamage(b, attacker, target, amount, ev, info = {}) {
     dmg = target.hp - 1;
   }
   target.hp = Math.max(0, target.hp - dmg);
-  if (!info.poison && !info.burn) target.charge = Math.min(ULT_MAX, target.charge + (dmg / target.stats.hp) * 45);
+  if (!info.poison && !info.burn) target.charge = Math.min(ULT_MAX, target.charge + (dmg / target.stats.hp) * 45 * ultRate(b));
   ev.push({ t: 'dmg', target: target.id, amount: dmg, absorbed, crit: !!info.crit, poison: !!info.poison, burn: !!info.burn });
   if (survived) ev.push({ t: 'survive', target: target.id, text: 'Sette vite!' });
   if (fat) ev.push({ t: 'survive', target: target.id, text: 'Strato di grasso!' });
@@ -206,7 +215,7 @@ function damageRoll(b, actor, target, move, level, forceCrit) {
   if (actor.animal === 'cane') M *= 1 + 0.05 * (alive(allies(b, actor)).length - 1);
   if (actor.animal === 'volpe' && !actor.firstHitDone) M *= 1.5;
   if (target.animal === 'tasso' && phys) M *= 0.8;
-  let critChance = 0.05 + (actor.animal === 'gufo' ? 0.1 : 0) + (T(b).id === 'notte' ? 0.05 : 0);
+  let critChance = 0.05 + (T(b).id === 'notte' ? 0.05 : 0);
   if (w && w.passive && w.passive.type === 'crit') critChance += w.passive.bonus;
   const crit = forceCrit || rand() < critChance;
   if (crit) M *= 1.5;
@@ -225,7 +234,7 @@ export function act(b, actor, ref, targetId) {
   else {
     const cd = moveCooldown(move, level);
     if (cd) actor.cooldowns[ref] = cd + 1; // +1 perche' scala all'inizio del prossimo turno
-    actor.charge = Math.min(ULT_MAX, actor.charge + 15);
+    actor.charge = Math.min(ULT_MAX, actor.charge + 15 * ultRate(b));
   }
 
   const valid = validTargets(b, actor, move);
