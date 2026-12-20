@@ -6,6 +6,8 @@ import { computeStats, charName } from '../core/stats.js';
 import { NODE_TYPES, reachableNodes, nodeById, saveRun, wheelTerrains, BOSS_FLOOR } from '../core/run.js';
 import { G, go } from '../state.js';
 
+// 'prato' = stile Pokelike (prato chiaro, icone senza cerchio); 'classico' = bosco scuro con cerchi
+const MAP_STYLE = 'prato';
 const MAP_X0 = 330, MAP_W = 580, MAP_Y0 = 500, FLOOR_H = 62;
 const nodePos = n => ({ x: MAP_X0 + n.p * MAP_W, y: MAP_Y0 - n.floor * FLOOR_H });
 
@@ -15,8 +17,9 @@ export class MapScene extends Phaser.Scene {
     const run = G.run;
     if (!run) { this.scene.start('Title'); return; }
     this.cameras.main.fadeIn(250, 20, 17, 30);
-    this.add.image(0, 0, 'bg_map').setOrigin(0).setScale(3);
-    this.add.rectangle(625, 270, 640, 540, 0x14111e, 0.25);
+    const prato = MAP_STYLE === 'prato';
+    this.add.image(0, 0, prato ? 'bg_map_prato' : 'bg_map').setOrigin(0).setScale(3);
+    if (!prato) this.add.rectangle(625, 270, 640, 540, 0x14111e, 0.25);
 
     // ---- pannello squadra ----
     panel(this, 12, 12, 290, 516, { color: 0x1e1a2b, alpha: 0.95 });
@@ -56,6 +59,17 @@ export class MapScene extends Phaser.Scene {
       const pa = nodePos(na), pb = nodePos(nb);
       const walked = run.visited.includes(a) && run.visited.includes(b);
       const next = a === run.position && reach.includes(b);
+      if (prato) {
+        // percorso fatto: linea piena scura; prossime scelte: linea chiara; il resto: puntini
+        if (walked || next) {
+          g.lineStyle(3, walked ? 0x1e2a30 : 0xffffff, walked ? 0.85 : 0.9); g.lineBetween(pa.x, pa.y, pb.x, pb.y);
+        } else {
+          g.fillStyle(0x1e3a30, 0.6);
+          const len = Math.hypot(pb.x - pa.x, pb.y - pa.y), n = Math.floor(len / 9);
+          for (let i = 1; i < n; i++) g.fillRect(pa.x + (pb.x - pa.x) * i / n - 1, pa.y + (pb.y - pa.y) * i / n - 1, 3, 3);
+        }
+        continue;
+      }
       g.lineStyle(next ? 4 : 3, walked ? 0xf6d24a : next ? 0xfff6e8 : 0x0d0a14, walked || next ? 0.95 : 0.45);
       const steps = 10;
       for (let i = 0; i < steps; i += 2) {
@@ -69,12 +83,24 @@ export class MapScene extends Phaser.Scene {
       const r = n.type === 'boss' ? 26 : 18;
       const ct = this.add.container(x, y).setDepth(here ? 5 : 0);
       const dim = visited && !here;
+      if (prato) {
+        // icone appoggiate sul prato, con ombra; le tappe raggiungibili brillano, quelle fatte si scuriscono
+        const ng = this.add.graphics();
+        if (isReach) { ng.fillStyle(0xfff2a0, 0.55); ng.fillCircle(0, 0, r + 4); ng.fillStyle(0xffffff, 0.35); ng.fillCircle(0, 0, r - 2); }
+        ng.fillStyle(0x1e3a2a, 0.3); ng.fillEllipse(0, r - 3, r * 1.7, 8);
+        if (here) { ng.lineStyle(3, 0xf6d24a, 1); ng.strokeEllipse(0, r - 3, r * 2.2, 12); }
+        const icon = this.add.image(0, -2, `g_${n.type}`).setScale(n.type === 'boss' ? 3 : 2.3);
+        if (dim) icon.setTint(0x6a6a78);
+        ct.add([ng, icon]);
+        if (isReach) this.tweens.add({ targets: ng, alpha: 0.5, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      } else {
       const ng = this.add.graphics();
       ng.fillStyle(0x0d0a14, 0.5); ng.fillCircle(2, 3, r);
       ng.fillStyle(NODE_COLORS[n.type], dim ? 0.45 : 1); ng.fillCircle(0, 0, r);
       ng.lineStyle(3, here ? 0xf6d24a : isReach ? 0xfff6e8 : 0x14111e, 1); ng.strokeCircle(0, 0, r);
       const icon = this.add.image(0, 0, `g_${n.type}`).setScale(n.type === 'boss' ? 2.6 : 2).setAlpha(dim ? 0.6 : 1);
       ct.add([ng, icon]);
+      }
       if (here) {
         const mk = this.add.image(0, -r - 18, fighterKey(run.team[0].animal, run.team[0].cls)).setOrigin(0.5, 1).setScale(0.9);
         ct.add(mk);

@@ -62,6 +62,7 @@ export function buildTextures(scene) {
   for (const id of Object.keys(TERRAINS)) register(scene, `bg_${id}`, paintTerrain(id));
   register(scene, 'bg_title', paintTerrain('prateria', 7));
   register(scene, 'bg_map', paintMap());
+  register(scene, 'bg_map_prato', paintMapPrato());
   for (const [type, rows] of Object.entries(NODE_GLYPHS)) register(scene, `g_${type}`, glyphCanvas(rows));
 }
 
@@ -224,3 +225,119 @@ function paintMap() {
   return c;
 }
 
+
+// ---------- mappa "prato" (stile Pokelike): prato chiaro, alberi sui bordi, fiori ----------
+// alberi della cornice: chioma a piu' toni con contorno, tronco visibile
+const TREE_PAL = { k: '#1f4a2e', l: '#b4e88a', L: '#7cc85a', G: '#4fa64a', D: '#2f7a3e', T: '#8a5a32', t: '#5e3a20' };
+const TREE_ROUND = [
+  '.....kkkkk.....',
+  '...kkLLLLLkk...',
+  '..kLLlLLLLGGk..',
+  '.kLllLLLLGGGGk.',
+  '.kLlLLLLLLGGGk.',
+  'kLLLLLLLLGGGGGk',
+  'kLlLLLLLLLGGGDk',
+  'kLLLLLLLGGGGGDk',
+  '.kLLLLGGGGGGDk.',
+  '.kGLLGGGGGDDDk.',
+  '..kGGGGDDDDDk..',
+  '...kkDDDDDkk...',
+  '.....kkTkk.....',
+  '......kTtk.....',
+  '.....kTTtk.....',
+  '....kkkkkkk....',
+];
+const TREE_PINE = [
+  '......k......',
+  '.....kLk.....',
+  '....kLLGk....',
+  '....kLGGk....',
+  '...kLlGGDk...',
+  '..kLlLGGGDk..',
+  '...kLLGGDk...',
+  '..kLlLGGGDk..',
+  '.kLlLLGGGGDk.',
+  '..kLLGGGDDk..',
+  '.kLlLLGGGGDk.',
+  'kLLlLGGGGGDDk',
+  '.kkkkkkkkkkk.',
+  '.....kTk.....',
+  '....kkkkk....',
+];
+const BUSH = [
+  '..kkkkk..',
+  '.kLlLGGk.',
+  'kLlLGGGDk',
+  'kLLGGGDDk',
+  '.kkkkkkk.',
+];
+function stamp(ctx, rows, cx, bottom) {
+  const x0 = Math.round(cx - rows[0].length / 2), y0 = bottom - rows.length;
+  ctx.fillStyle = 'rgba(30,70,50,0.3)';
+  ctx.fillRect(x0 + 2, bottom - 1, rows[0].length - 2, 2);
+  drawGrid(ctx, { rows, palette: TREE_PAL }, x0, y0);
+}
+function flowers(ctx, x, y) {
+  // cespuglio di foglie con tre fiori rossi
+  ctx.fillStyle = 'rgba(30,70,50,0.3)'; ctx.fillRect(x - 3, y + 3, 9, 2);
+  ctx.fillStyle = '#2f8a46'; ctx.fillRect(x - 3, y, 9, 3); ctx.fillRect(x - 2, y - 1, 7, 1); ctx.fillRect(x - 2, y + 3, 7, 1);
+  ctx.fillStyle = '#4fb05a'; ctx.fillRect(x - 2, y, 3, 1); ctx.fillRect(x + 3, y + 1, 2, 1);
+  for (const [dx, dy] of [[-2, -1], [2, -2], [5, 0]]) {
+    ctx.fillStyle = '#e8443a';
+    ctx.fillRect(x + dx - 1, y + dy, 1, 1); ctx.fillRect(x + dx + 1, y + dy, 1, 1);
+    ctx.fillRect(x + dx, y + dy - 1, 1, 1); ctx.fillRect(x + dx, y + dy + 1, 1, 1);
+    ctx.fillStyle = '#ffe08a'; ctx.fillRect(x + dx, y + dy, 1, 1);
+  }
+}
+export function paintMapPrato() {
+  const c = canvas(W, H), ctx = c.getContext('2d');
+  const r = rng(29);
+  ctx.fillStyle = '#6cc890'; ctx.fillRect(0, 0, W, H);
+  // ciuffi d'erba a "v"
+  for (let i = 0; i < 260; i++) {
+    const x = Math.floor(r() * W), y = Math.floor(r() * H);
+    ctx.fillStyle = r() < 0.6 ? '#58b47c' : '#86d8a2';
+    ctx.fillRect(x, y, 1, 1); ctx.fillRect(x + 2, y, 1, 1); ctx.fillRect(x + 1, y + 1, 1, 1);
+  }
+  dots(ctx, r, 500, ['#64c088', '#74cf98'], 0, H);
+  // sabbia sotto il boss
+  const sx = 207, sy = 22;
+  for (let y = 0; y < 40; y++) for (let x = sx - 26; x <= sx + 26; x++) {
+    const d = ((x - sx) / 24) ** 2 + ((y - sy) / 16) ** 2;
+    if (d < 1) { ctx.fillStyle = d > 0.8 && (x + y) % 2 ? '#e0c070' : '#f0d890'; ctx.fillRect(x, y, 1, 1); }
+  }
+  // fiori sparsi (lontano dal centro della mappa)
+  // (le tappe stanno su un reticolo: 4 colonne, piani ogni 62px dello schermo)
+  const nearNode = (x, y) => {
+    for (let f = 0; f < 7; f++) for (let k = 0; k < 4 - (f % 2); k++) {
+      const nx = (330 + ((k + (f % 2) * 0.5 + 0.5) / 4) * 580) / 3, ny = (500 - f * 62) / 3;
+      if (Math.abs(nx - x) < 13 && Math.abs(ny - y) < 12) return true;
+    }
+    return false;
+  };
+  for (let i = 0, placed = 0; i < 400 && placed < 10; i++) {
+    const x = 120 + Math.floor(r() * 180), y = 14 + Math.floor(r() * 150);
+    if (nearNode(x, y) || Math.abs(x - sx) < 32 && y < 42) continue;
+    flowers(ctx, x, y); placed++;
+  }
+  // cespugli bassi tra le tappe
+  for (let i = 0, placed = 0; i < 400 && placed < 5; i++) {
+    const x = 124 + Math.floor(r() * 170), y = 20 + Math.floor(r() * 140);
+    if (nearNode(x, y) || Math.abs(x - sx) < 32 && y < 42) continue;
+    stamp(ctx, BUSH, x, y); placed++;
+  }
+  // cornice di alberi (tondi e a punta, alternati), disegnati dall'alto in basso per sovrapporsi bene
+  const trees = [];
+  for (let y = -2, i = 0; y < H + 18; y += 9, i++) {
+    trees.push([i % 3 === 1 ? TREE_PINE : TREE_ROUND, 109 + (i % 2) * 3, y + 14]);
+    trees.push([i % 3 === 2 ? TREE_PINE : TREE_ROUND, 313 - (i % 2) * 3, y + 18]);
+  }
+  for (let x = 124, i = 0; x < 304; x += 13, i++) {
+    if (Math.abs(x - sx) > 30) trees.push([i % 3 === 0 ? TREE_PINE : TREE_ROUND, x, 15 + (i % 2) * 2]);
+    trees.push([i % 3 === 1 ? TREE_PINE : TREE_ROUND, x + 6, H + 8 - (i % 2) * 2]);
+  }
+  for (let y = 0, i = 0; y < H + 16; y += 12, i++) for (let x = 0; x < 100; x += 13) trees.push([TREE_ROUND, x + (i % 2) * 6, y]);
+  trees.sort((p, q) => p[2] - q[2]);
+  for (const [rows, x, y] of trees) stamp(ctx, rows, x, y);
+  return c;
+}
