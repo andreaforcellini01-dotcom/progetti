@@ -1,12 +1,12 @@
 import { T, C, button, panel } from '../ui/widgets.js';
 import { fighterKey } from '../ui/textures.js';
-import { ANIMALS } from '../data/animals.js';
+import { ANIMALS, RECRUITABLE } from '../data/animals.js';
 import { CLASSES } from '../data/classes.js';
 import { computeStats, makeCharacter, STAT_NAMES } from '../core/stats.js';
 import { newRun, saveRun } from '../core/run.js';
 import { G, go } from '../state.js';
 
-const STARTERS = ['gatto', 'cane', 'lucertola', 'foca'];
+const STARTERS = RECRUITABLE;
 const STARTER_CLASSES = ['guerriero', 'mago', 'arciere'];
 
 export class Starter extends Phaser.Scene {
@@ -24,17 +24,16 @@ export class Starter extends Phaser.Scene {
     // animali
     T(this, 40, 78, '1. Animale', { size: 18, bold: true });
     this.animalBtns = STARTERS.map((id, i) => {
-      const y = 140 + i * 90;
-      const ct = this.add.container(40, y);
+      const col = i % 2, row = Math.floor(i / 2);
+      const ct = this.add.container(40 + col * 152, 98 + row * 80);
       const g = this.add.graphics();
-      const img = this.add.image(46, 40, `f_${id}_none`).setOrigin(0.5, 1).setScale(1.8);
-      const name = T(this, 96, -32, ANIMALS[id].name, { size: 18, bold: true });
-      const tr = T(this, 96, -10, `${ANIMALS[id].trait.name}: ${ANIMALS[id].trait.desc}`, { size: 12, wrap: 180, color: C.dim });
-      ct.add([g, img, name, tr]);
-      const z = this.add.zone(140, 0, 290, 84).setInteractive({ useHandCursor: true });
+      const img = this.add.image(34, 66, `f_${id}_none`).setOrigin(0.5, 1).setScale(1.7);
+      const name = T(this, 68, 37, ANIMALS[id].name, { size: 17, bold: true, oy: 0.5 });
+      ct.add([g, img, name]);
+      const z = this.add.zone(73, 37, 146, 74).setInteractive({ useHandCursor: true });
       z.on('pointerdown', () => { this.animal = id; this.refresh(); });
       ct.add(z);
-      ct.draw = sel => { g.clear(); g.fillStyle(sel ? 0x4b3d80 : 0x2a2440, 0.95); g.fillRoundedRect(-6, -40, 300, 84, 8); g.lineStyle(2, sel ? 0xf6d24a : 0x4b4170); g.strokeRoundedRect(-6, -40, 300, 84, 8); };
+      ct.draw = sel => { g.clear(); g.fillStyle(sel ? 0x4b3d80 : 0x2a2440, 0.95); g.fillRoundedRect(0, 0, 146, 74, 8); g.lineStyle(2, sel ? 0xf6d24a : 0x4b4170); g.strokeRoundedRect(0, 0, 146, 74, 8); };
       return { id, ct };
     });
 
@@ -51,7 +50,8 @@ export class Starter extends Phaser.Scene {
     this.tweens.add({ targets: this.preview, y: 244, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.pName = T(this, 783, 104, '', { size: 20, bold: true, ox: 0.5, color: C.yellow });
     this.pStats = T(this, 646, 262, '', { size: 13, lineSpacing: 3 });
-    this.pMoves = T(this, 646, 330, '', { size: 12, wrap: 276, lineSpacing: 3, color: C.dim });
+    this.pTrait = T(this, 646, 300, '', { size: 12, wrap: 276, lineSpacing: 2, color: C.green });
+    this.pMoves = T(this, 646, 344, '', { size: 12, wrap: 276, lineSpacing: 3, color: C.dim });
 
     button(this, 783, 516, 260, 40, 'Inizia la run', () => {
       G.run = newRun(this.animal, this.cls);
@@ -70,6 +70,9 @@ export class Starter extends Phaser.Scene {
     const st = computeStats(ch);
     this.pName.setText(`${ANIMALS[this.animal].name} ${CLASSES[this.cls].name.toLowerCase()}`);
     this.pStats.setText(`HP ${st.hp}    Attacco ${st.att}    Magia ${st.mag}\nDifesa ${st.def}   Spirito ${st.spi}   Velocità ${st.spd}`);
+    const tr = ANIMALS[this.animal].trait;
+    this.pTrait.setText(`${tr.name}: ${tr.desc}`);
+    this.pMoves.setY(this.pTrait.y + this.pTrait.height + 10);
     const cls = CLASSES[this.cls];
     this.pMoves.setText([...cls.moves.map(m => `${m.name}: ${m.desc}`), `Ultimate · ${cls.ultimate.name}: ${cls.ultimate.desc}`].join('\n'));
   }

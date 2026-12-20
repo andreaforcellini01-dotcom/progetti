@@ -142,7 +142,7 @@ export function enemiesFor(run, node) {
   }
   if (node.type === 'domatore') {
     const scale = 0.72 + 0.04 * f;
-    const pool = ['gatto', 'cane', 'lucertola', 'foca', 'riccio'];
+    const pool = RECRUITABLE;
     // lo scontro élite porta tanti animali quanti ne hai tu (massimo 3)
     const size = Math.min(3, (run.team && run.team.length) || 2);
     return Array.from({ length: size }, () => {
@@ -157,7 +157,7 @@ export function enemiesFor(run, node) {
   const count = canTwo && Math.random() < 0.55 ? 2 : 1;
   const scale = 0.62 + 0.055 * f + (count === 1 && f >= 2 ? 0.12 : 0);
   return Array.from({ length: count }, () =>
-    makeCharacter(pick(['gatto', 'cane', 'lucertola', 'foca', 'riccio']), pick(CLASS_IDS), { scale, title: 'selvatico' }));
+    makeCharacter(pick(RECRUITABLE), pick(CLASS_IDS), { scale, title: 'selvatico' }));
 }
 
 export function bossTerrain() { return 'foresta'; }

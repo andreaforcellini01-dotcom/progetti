@@ -104,7 +104,16 @@ export function turnOrder(b) {
   return alive(all(b))
     .map(f => ({ f, s: effStat(b, f, 'spd') * (0.9 + rand() * 0.2) }))
     .sort((x, y) => y.s - x.s)
-    .map(x => x.f.id);
+    .map(x => x.f.id)
+    .concat(alive(all(b)).filter(f => f.animal === 'furetto' && furettoAgile(b, f)).map(f => f.id));
+}
+
+// Furetto (Agilità): se è almeno il 40% più veloce di ogni avversario in piedi, agisce di nuovo a fine round.
+export function furettoAgile(b, f) {
+  const opp = alive(foes(b, f));
+  if (!opp.length) return false;
+  const fastest = Math.max(...opp.map(o => effStat(b, o, 'spd')));
+  return effStat(b, f, 'spd') >= fastest * 1.4;
 }
 
 // Inizio del turno di un personaggio: ricariche, rigenerazione, stordimento.
@@ -115,6 +124,11 @@ export function startTurn(b, f) {
     let amt = Math.round(f.stats.hp * 0.05 * (T(b).special === 'lowHeal' ? 0.85 : 1));
     amt = Math.min(amt, f.stats.hp - f.hp);
     if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, amount: amt, note: 'Sangue freddo' }); }
+  }
+  if (f.animal === 'axolotl' && f.hp < f.stats.hp) {
+    let amt = Math.round(f.stats.hp * 0.04 * (T(b).special === 'lowHeal' ? 0.85 : 1));
+    amt = Math.min(Math.max(1, amt), f.stats.hp - f.hp);
+    if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, amount: amt, note: 'Rigenerazione' }); }
   }
   if (f.st.stun > 0) {
     f.st.stun -= 1;
@@ -243,7 +257,9 @@ export function act(b, actor, ref, targetId) {
       ev.push({ t: 'text', target: actor.id, text: 'Aculei!' });
       applyDamage(b, null, actor, Math.max(1, dealt * 0.15), ev, { burn: true });
     }
-    if (!tg.ko && move.poison) {
+    const calm = tg.animal === 'capibara';
+    if (!tg.ko && calm && (move.poison || move.stun)) ev.push({ t: 'status', target: tg.id, status: 'immune', text: 'Calma: immune' });
+    if (!tg.ko && !calm && move.poison) {
       let turns = move.poison;
       const w = actor.weapon && WEAPONS[actor.weapon];
       if (w && w.passive && w.passive.type === 'poisonTerrain' && w.passive.terrain === b.terrain) turns += w.passive.bonus;
@@ -251,7 +267,7 @@ export function act(b, actor, ref, targetId) {
       tg.st.poisonDmg = Math.round(tg.stats.hp * 0.05);
       ev.push({ t: 'status', target: tg.id, status: 'poison', text: 'Avvelenato' });
     }
-    if (!tg.ko && move.stun) { tg.st.stun = move.stun; ev.push({ t: 'status', target: tg.id, status: 'stun', text: 'Stordito' }); }
+    if (!tg.ko && !calm && move.stun) { tg.st.stun = move.stun; ev.push({ t: 'status', target: tg.id, status: 'stun', text: 'Stordito' }); }
   };
 
   if (move.target === 'randomEnemies') {

@@ -27,11 +27,41 @@ export const ANIMALS = {
     trait: { id: 'grasso', name: 'Strato di grasso', desc: 'Il primo colpo che subisce in ogni battaglia le fa metà danno.' },
     recruitable: true,
   },
+  volpe: {
+    id: 'volpe', name: 'Volpe', wild: 'La volpe selvatica',
+    stats: { hp: 75, att: 12, mag: 11, def: 7, spi: 8, spd: 13 },
+    trait: { id: 'astuzia', name: 'Astuzia', desc: 'La sua prima mossa d\'attacco in ogni battaglia fa +50% danno.' },
+    recruitable: true,
+  },
+  procione: {
+    id: 'procione', name: 'Procione', wild: 'Il procione selvatico',
+    stats: { hp: 82, att: 10, mag: 10, def: 8, spi: 9, spd: 12 },
+    trait: { id: 'lesto', name: 'Mani leste', desc: 'Se è in squadra, dopo ogni vittoria trovi il 25% di Croccantini in più.' },
+    recruitable: true,
+  },
+  capibara: {
+    id: 'capibara', name: 'Capibara', wild: 'Il capibara selvatico',
+    stats: { hp: 105, att: 9, mag: 8, def: 10, spi: 11, spd: 6 },
+    trait: { id: 'calma', name: 'Calma olimpica', desc: 'Non può essere né avvelenato né stordito.' },
+    recruitable: true,
+  },
+  furetto: {
+    id: 'furetto', name: 'Furetto', wild: 'Il furetto selvatico',
+    stats: { hp: 70, att: 12, mag: 7, def: 7, spi: 7, spd: 15 },
+    trait: { id: 'agilita', name: 'Agilità', desc: 'Se è più veloce di tutti gli avversari di almeno il 40%, agisce una seconda volta a fine round.' },
+    recruitable: true,
+  },
+  axolotl: {
+    id: 'axolotl', name: 'Axolotl', wild: 'L\'axolotl selvatico',
+    stats: { hp: 78, att: 8, mag: 12, def: 8, spi: 11, spd: 9 },
+    trait: { id: 'rigenerazione', name: 'Rigenerazione', desc: 'Recupera il 4% degli HP all\'inizio di ogni suo turno.' },
+    recruitable: true,
+  },
   riccio: {
     id: 'riccio', name: 'Riccio', wild: 'Il riccio selvatico',
-    stats: { hp: 70, att: 9, mag: 5, def: 13, spi: 8, spd: 7 },
+    stats: { hp: 80, att: 10, mag: 7, def: 14, spi: 9, spd: 8 },
     trait: { id: 'aculei', name: 'Aculei', desc: 'Chi lo colpisce in mischia subisce il 15% del danno inflitto.' },
-    recruitable: false,
+    recruitable: true,
   },
   tasso: {
     id: 'tasso', name: 'Tasso', wild: 'Il tasso',
