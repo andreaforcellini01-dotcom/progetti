@@ -198,6 +198,7 @@ export class Battle extends Phaser.Scene {
     }
     const hint = T(this, 480, 96, 'Clicca le carte nell\'ordine di schieramento:\nla prima va in prima linea.', { size: 17, bold: true, ox: 0.5, align: 'center', stroke: '#14111e', strokeW: 6 }).setDepth(90);
     this.order = [];
+    let placed = 0;
     const cards = team.map((ch, i) => {
       const card = cardBack(this); const x = 480 + (i - (team.length - 1) / 2) * 124;
       card.setPosition(x, 640).setDepth(80);
@@ -209,7 +210,8 @@ export class Battle extends Phaser.Scene {
         if (card.used) return;
         card.used = true; z.destroy();
         const pos = this.order.length; this.order.push(ch);
-        this.placeCard(card, ch, pos).then(() => { if (this.order.length === team.length && !this.started) { hint.destroy(); skip.destroy(); this.beginBattle(); } });
+        // la battaglia parte solo quando TUTTE le carte hanno finito di trasformarsi
+        this.placeCard(card, ch, pos).then(() => { placed++; if (placed === team.length && !this.started) { hint.destroy(); skip.destroy(); this.beginBattle(); } });
       });
       return { card, z, ch };
     });
@@ -529,7 +531,7 @@ export class Battle extends Phaser.Scene {
   async animMove(e, targets) {
     const sp = this.speed;
     const av = this.views[e.actor];
-    this.banner.setText(`${av.f.name}: ${e.move}${e.ult ? '!' : ''}`).setColor(e.ult ? C.yellow : C.ink).setAlpha(1);
+    this.banner.setText(`${av.f ? av.f.name : chShort(av.ch)}: ${e.move}${e.ult ? '!' : ''}`).setColor(e.ult ? C.yellow : C.ink).setAlpha(1);
     if (e.ult) {
       this.cameras.main.flash(200, 246, 210, 74);
       const glow = this.add.circle(av.x, av.y - 55, 30, 0xf6d24a, 0.5).setDepth(av.y - 1);
