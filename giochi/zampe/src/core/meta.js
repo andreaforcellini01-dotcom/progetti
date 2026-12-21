@@ -1,9 +1,10 @@
 // Progressi permanenti tra una run e l'altra: Stelle e talenti comprati.
 // Sta in un salvataggio a parte, che non si cancella a fine run.
-import { TALENTS, TALENT_COST, TALENT_NEED, STARS } from '../data/talents.js';
+import { TALENTS, SPECIAL_MIN, STARS, talentList } from '../data/talents.js';
 
 const META_KEY = 'zampe.meta.v1';
-const fresh = () => ({ version: 1, stars: 0, earned: 0, runs: 0, wins: 0, talents: {} });
+const TREE_VERSION = 2; // forma dell'albero: se cambia, i talenti vecchi si rimborsano
+const fresh = () => ({ version: 1, tree: TREE_VERSION, stars: 0, earned: 0, runs: 0, wins: 0, talents: {} });
 
 let meta = null;
 const cache = {};
@@ -12,7 +13,12 @@ function load() {
   try {
     const raw = globalThis.localStorage && localStorage.getItem(META_KEY);
     const m = raw ? JSON.parse(raw) : null;
-    if (m && m.version === 1) return { ...fresh(), ...m, talents: m.talents || {} };
+    if (m && m.version === 1) {
+      const out = { ...fresh(), ...m, talents: m.talents || {} };
+      // albero cambiato: tutte le stelle spese tornano disponibili
+      if (m.tree !== TREE_VERSION) { out.tree = TREE_VERSION; out.talents = {}; out.stars = Math.max(out.stars, out.earned); }
+      return out;
+    }
   } catch (e) { /* storage non disponibile o salvataggio rovinato */ }
   return fresh();
 }
@@ -33,46 +39,45 @@ export function setMeta(m) {
 }
 
 export const ownedOf = cls => getMeta().talents[cls] || [];
-export const findTalent = (cls, id) => {
-  const levels = TALENTS[cls] || [];
-  for (let l = 0; l < levels.length; l++) {
-    const t = levels[l].find(x => x.id === id);
-    if (t) return { t, level: l };
-  }
-  return null;
-};
+export const findTalent = (cls, id) => talentList(cls).find(x => x.t.id === id) || null;
+export const specialOf = cls => { const s = talentList(cls).find(x => x.kind === 'special' && ownedOf(cls).includes(x.t.id)); return s ? s.t : null; };
 
-// Stato di un talento: 'owned' | 'open' (si puo' comprare) | 'poor' (mancano stelle) | 'locked' | 'excluded'.
+// Stato di un talento: 'owned' | 'open' (si puo' comprare) | 'poor' (mancano stelle) | 'locked' | 'needMore' | 'excluded'.
 export function talentState(cls, id) {
   const owned = ownedOf(cls);
   if (owned.includes(id)) return 'owned';
   const f = findTalent(cls, id);
   if (!f) return 'locked';
-  const levels = TALENTS[cls];
-  if (f.level > 0) {
-    const prev = levels[f.level - 1].filter(x => owned.includes(x.id)).length;
-    if (prev < Math.min(TALENT_NEED, levels[f.level - 1].length)) return 'locked';
+  if (f.parent && !owned.includes(f.parent)) return 'locked';
+  if (f.kind === 'special') {
+    if (specialOf(cls)) return 'excluded';
+    if (owned.length < SPECIAL_MIN) return 'needMore';
   }
-  // ultimo livello: se ne sceglie uno solo
-  if (f.level === levels.length - 1 && levels[f.level].some(x => owned.includes(x.id))) return 'excluded';
-  return getMeta().stars >= TALENT_COST[f.level] ? 'open' : 'poor';
+  return getMeta().stars >= f.t.cost ? 'open' : 'poor';
 }
 
 export function buyTalent(cls, id) {
   if (talentState(cls, id) !== 'open') return false;
   const m = getMeta();
-  m.stars -= TALENT_COST[findTalent(cls, id).level];
+  m.stars -= findTalent(cls, id).t.cost;
   m.talents[cls] = [...ownedOf(cls), id];
   delete cache[cls];
   saveMeta();
   return true;
 }
 
+const costOf = (cls, id) => { const f = findTalent(cls, id); return f ? f.t.cost : 0; };
+export const spentOn = cls => ownedOf(cls).reduce((s, id) => s + costOf(cls, id), 0);
+// costo dell'albero completo (una sola specializzazione)
+export const treeCost = cls => {
+  const list = talentList(cls);
+  return list.filter(x => x.kind !== 'special').reduce((s, x) => s + x.t.cost, 0) + Math.max(0, ...list.filter(x => x.kind === 'special').map(x => x.t.cost));
+};
+
 // Azzera l'albero di una classe e restituisce tutte le stelle spese.
 export function resetTree(cls) {
-  const owned = ownedOf(cls);
-  if (!owned.length) return 0;
-  const back = owned.reduce((s, id) => s + TALENT_COST[findTalent(cls, id)?.level ?? 0], 0);
+  const back = spentOn(cls);
+  if (!ownedOf(cls).length) return 0;
   const m = getMeta();
   m.stars += back;
   m.talents[cls] = [];
@@ -81,34 +86,33 @@ export function resetTree(cls) {
   return back;
 }
 
-export const spentOn = cls => ownedOf(cls).reduce((s, id) => s + TALENT_COST[findTalent(cls, id)?.level ?? 0], 0);
-export const treeCost = cls => (TALENTS[cls] || []).reduce((s, lv, l) => s + TALENT_COST[l] * (l === TALENTS[cls].length - 1 ? 1 : lv.length), 0);
-
 // Effetti sommati dei talenti comprati per una classe.
-const EMPTY = Object.freeze({ stats: {}, crit: 0, ultStart: 0, ultRate: 0, terrUp: [], terrUlt: [], softMalus: false, moves: {}, flags: {} });
+const NUMS = ['crit', 'ultStart', 'ultRate', 'dmgUp', 'lifesteal', 'dodge', 'teamRegen', 'postHeal', 'startShield'];
+const blank = () => ({ stats: {}, crit: 0, ultStart: 0, ultRate: 0, dmgUp: 0, lifesteal: 0, dodge: 0, teamRegen: 0, postHeal: 0, startShield: 0,
+  terrUp: [], terrUlt: [], softMalus: false, moves: {}, flags: {}, special: null });
+const EMPTY = Object.freeze(blank());
 export const NO_TALENTS = EMPTY;
 
 export function talentFx(cls) {
   if (cache[cls]) return cache[cls];
   const owned = ownedOf(cls);
   if (!owned.length) return (cache[cls] = EMPTY);
-  const out = { stats: {}, crit: 0, ultStart: 0, ultRate: 0, terrUp: [], terrUlt: [], softMalus: false, moves: {}, flags: {} };
+  const out = blank();
   for (const id of owned) {
     const f = findTalent(cls, id);
     if (!f) continue;
     const { fx } = f.t;
     for (const [k, v] of Object.entries(fx.stats || {})) out.stats[k] = (out.stats[k] || 0) + v;
-    out.crit += fx.crit || 0;
-    out.ultStart += fx.ultStart || 0;
-    out.ultRate += fx.ultRate || 0;
+    for (const k of NUMS) out[k] += fx[k] || 0;
     if (fx.terrUp) out.terrUp.push(...fx.terrUp);
     if (fx.terrUlt) out.terrUlt.push(...fx.terrUlt);
     if (fx.softMalus) out.softMalus = true;
-    if (fx.flag) out.flags[fx.flag] = true;
-    if (fx.move) {
-      const p = out.moves[fx.move.id] || (out.moves[fx.move.id] = { add: {}, set: {}, notes: [] });
-      for (const [k, v] of Object.entries(fx.move.add || {})) p.add[k] = (p.add[k] || 0) + v;
-      Object.assign(p.set, fx.move.set || {});
+    for (const fl of fx.flags || []) out.flags[fl] = true;
+    if (fx.special) out.special = fx.special;
+    for (const m of fx.moves || []) {
+      const p = out.moves[m.id] || (out.moves[m.id] = { add: {}, set: {}, notes: [] });
+      for (const [k, v] of Object.entries(m.add)) p.add[k] = (p.add[k] || 0) + v;
+      Object.assign(p.set, m.set);
       p.notes.push(f.t.name);
     }
   }

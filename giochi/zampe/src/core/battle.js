@@ -34,6 +34,7 @@ export function createBattle(playerChars, enemyChars, terrainId) {
     enemy: enemyChars.map((c, i) => mk(c, 'e', i)),
   };
   for (const f of all(b)) if (f.hp <= 0) f.ko = true;
+  for (const f of b.player) if (f.tal.startShield && !f.ko) f.st.shield = Math.round(f.stats.hp * f.tal.startShield);
   return b;
 }
 
@@ -179,6 +180,15 @@ export function endRound(b) {
       applyDamage(b, null, f, Math.max(1, Math.round(f.stats.hp * 0.03)), ev, { burn: true });
     }
   }
+  // talento del Druido: la sua squadra si cura un po' a fine round
+  for (const side of [b.player, b.enemy]) {
+    const regen = Math.max(0, ...alive(side).map(f => f.tal.teamRegen));
+    if (!regen) continue;
+    for (const f of alive(side)) {
+      const amt = Math.min(Math.max(1, Math.round(f.stats.hp * regen)), f.stats.hp - f.hp);
+      if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, amount: amt, note: 'Druido' }); }
+    }
+  }
   if (T(b).special === 'bloom') {
     for (const f of alive(all(b))) {
       const amt = Math.min(Math.max(1, Math.round(f.stats.hp * 0.03)), f.stats.hp - f.hp);
@@ -258,10 +268,11 @@ function damageRoll(b, actor, target, move, level, forceCrit) {
   if (actor.tal.flags.fury && actor.hp < actor.stats.hp / 2) M *= 1.25;
   if (actor.tal.flags.hunter && target.st.poison > 0) M *= 1.4;
   if (target.st.weak > 0 && alive(allies(b, actor)).some(x => x.tal.flags.dissonance)) M *= 1.15;
+  M *= 1 + actor.tal.dmgUp;
   let critChance = 0.05 + actor.tal.crit + (T(b).id === 'notte' ? 0.05 : 0);
   if (w && w.passive && w.passive.type === 'crit') critChance += w.passive.bonus;
   const crit = forceCrit || rand() < critChance;
-  if (crit) M *= 1.5;
+  if (crit) M *= actor.tal.flags.critBig ? 2 : 1.5;
   M *= 0.9 + rand() * 0.2;
   const dmg = move.power * A * 2.5 * (20 / (20 + D)) * M;
   return { dmg, crit };
@@ -349,14 +360,20 @@ export function act(b, actor, ref, targetId) {
       if (gd && !gd.ko && gd !== tg && gd.side === tg.side) { ev.push({ t: 'status', target: gd.id, status: 'guard', text: 'Para il colpo!' }); tg = gd; }
     }
     if (T(b).special === 'dodge' && rand() < 0.1) { ev.push({ t: 'miss', target: tg.id }); return; }
+    if (tg.tal.dodge && rand() < tg.tal.dodge) { ev.push({ t: 'miss', target: tg.id }); return; }
     const forceCrit = actor.st.critNext;
     const { dmg, crit } = damageRoll(b, actor, tg, mv, level, forceCrit);
     const dealt = applyDamage(b, actor, tg, dmg, ev, { crit });
+    // talento del Paladino: si cura di una parte del danno fatto
+    if (actor.tal.lifesteal && dealt > 0 && !actor.ko) {
+      const amt = Math.min(Math.round(dealt * actor.tal.lifesteal), actor.stats.hp - actor.hp);
+      if (amt > 0) { actor.hp += amt; ev.push({ t: 'heal', target: actor.id, amount: amt, note: 'Paladino' }); }
+    }
     if (mv.melee && tg.animal === 'riccio' && !actor.ko) {
       ev.push({ t: 'text', target: actor.id, text: 'Aculei!' });
       applyDamage(b, null, actor, Math.max(1, dealt * 0.15), ev, { burn: true });
     }
-    if (mv.kind === 'phys' && tg.tal.flags.thorns && !actor.ko && dealt > 0) {
+    if ((mv.kind === 'phys' || tg.tal.flags.thornsAll) && tg.tal.flags.thorns && !actor.ko && dealt > 0) {
       ev.push({ t: 'text', target: actor.id, text: 'Spine!' });
       applyDamage(b, null, actor, Math.max(1, dealt * 0.25), ev, { burn: true });
     }
@@ -366,11 +383,14 @@ export function act(b, actor, ref, targetId) {
       let turns = mv.poison;
       const w = actor.weapon && WEAPONS[actor.weapon];
       if (w && w.passive && w.passive.type === 'poisonTerrain' && w.passive.terrain === b.terrain) turns += w.passive.bonus;
+      const dmgPerTurn = Math.round(tg.stats.hp * (mv.poisonPct || 0.05));
+      tg.st.poisonDmg = tg.st.poison > 0 ? Math.max(tg.st.poisonDmg, dmgPerTurn) : dmgPerTurn;
       tg.st.poison = Math.max(tg.st.poison, turns);
-      tg.st.poisonDmg = Math.round(tg.stats.hp * 0.05);
-      ev.push({ t: 'status', target: tg.id, status: 'poison', text: 'Avvelenato' });
+      ev.push({ t: 'status', target: tg.id, status: 'poison', text: mv.poisonName || 'Avvelenato' });
     }
-    if (!tg.ko && !calm && mv.stun) { tg.st.stun = mv.stun; ev.push({ t: 'status', target: tg.id, status: 'stun', text: 'Stordito' }); }
+    const still = !tg.ko && !calm && !tg.tal.flags.stunImmune;
+    if (still && mv.stun) { tg.st.stun = mv.stun; ev.push({ t: 'status', target: tg.id, status: 'stun', text: 'Stordito' }); }
+    else if (still && mv.stunChance && rand() < mv.stunChance) { tg.st.stun = Math.max(tg.st.stun, 1); ev.push({ t: 'status', target: tg.id, status: 'stun', text: mv.stunName || 'Stordito' }); }
     if (!tg.ko && mv.weaken) {
       setTimed(tg, 'weak', mv.turns, mv.weaken);
       ev.push({ t: 'status', target: tg.id, status: 'weak', text: `Danno -${Math.round(mv.weaken * 100)}%` });
@@ -388,7 +408,14 @@ export function act(b, actor, ref, targetId) {
     // talento "Eco arcano": un secondo colpo piu' debole su un altro nemico
     if (move.echo && targets.length === 1) {
       const others = alive(foes(b, actor)).filter(x => x !== targets[0]);
-      if (others.length) hitOne(others[Math.floor(rand() * others.length)], { ...move, power: move.power * move.echo, stun: 0, poison: 0, weaken: 0 });
+      if (others.length) hitOne(others[Math.floor(rand() * others.length)], { ...move, power: move.power * move.echo, stun: 0, stunChance: 0, poison: 0, weaken: 0 });
+    }
+  }
+  // talento del Paladino: l'ultimate cura anche la squadra
+  if (move.teamHeal) {
+    for (const tg of alive(allies(b, actor))) {
+      const amt = Math.min(Math.max(1, Math.round(tg.stats.hp * move.teamHeal)), tg.stats.hp - tg.hp);
+      if (amt > 0) { tg.hp += amt; ev.push({ t: 'heal', target: tg.id, amount: amt, note: move.name }); }
     }
   }
   actor.st.critNext = false;
@@ -443,6 +470,6 @@ export function aiChoose(b, f) {
 export function writeBack(b, koReviveRatio, winHealRatio = 0) {
   for (const f of b.player) {
     f.ref.hp = f.ko ? Math.max(1, Math.round(f.stats.hp * koReviveRatio))
-      : Math.min(f.stats.hp, f.hp + Math.round(f.stats.hp * winHealRatio));
+      : Math.min(f.stats.hp, f.hp + Math.round(f.stats.hp * (winHealRatio + (winHealRatio > 0 ? f.tal.postHeal : 0))));
   }
 }

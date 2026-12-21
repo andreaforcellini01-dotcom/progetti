@@ -1,121 +1,212 @@
 // Albero dei talenti: uno per classe, vale per ogni animale di quella classe nella tua squadra.
 // I talenti sono permanenti: si comprano con le Stelle guadagnate a fine run, vinta o persa.
 //
-// 5 livelli. Per sbloccare un livello servono almeno 2 talenti del livello prima.
-// All'ultimo livello si sceglie un solo talento tra due.
+// Forma (come il disegno): al centro la base, gia' sbloccata. Partono 4 rami, uno per statistica:
+//   in alto Attacco (le classi magiche, che non lo usano, hanno HP), a destra Difesa,
+//   in basso Magia (le classi fisiche hanno HP), a sinistra Spirito. La Velocita' non si potenzia.
+// Ogni ramo ha 2 talenti di statistica; da ognuno partono 2 potenziamenti.
+// Due dei potenziamenti sono specializzazioni (es. Mago di fuoco / Mago di ghiaccio): se ne sceglie una sola.
 //
 // Campi di fx (si sommano tra i talenti comprati):
-//   stats: { att: 0.04, hp: 0.04 ... }  statistiche in percentuale (0.04 = +4%)
-//   crit: probabilita' di critico in piu'          ultStart: carica iniziale dell'ultimate (0-100)
-//   ultRate: ultimate piu' veloce (0.2 = +20%)     terrUlt: [terreni] ultimate +25% di carica li'
-//   terrUp: [terreni] +10% danno e cure li'        softMalus: i malus dei terreni sono dimezzati
-//   move: { id, add: { power: 0.15 }, set: { poison: 4 } }  potenzia una mossa (anche l'ultimate)
-//   flag: fury | lastStand | ultTwice | hunter | overheal | dissonance | thorns  (effetti speciali)
+//   stats: { att: 0.04 } statistiche in percentuale          crit: probabilita' di critico in piu'
+//   ultStart: carica iniziale dell'ultimate (0-100)           ultRate: ultimate piu' veloce (0.15 = +15%)
+//   terrUp: [terreni] +10% danno e cure li'                   terrUlt: [terreni] ultimate +25% di carica li'
+//   softMalus: malus dei terreni dimezzati                     dmgUp: danno in piu' (0.15 = +15%)
+//   lifesteal: si cura di questa quota del danno fatto         dodge: probabilita' di schivare
+//   teamRegen: a fine round la squadra recupera questa quota   postHeal: HP in piu' recuperati dopo una vittoria
+//   startShield: scudo iniziale (quota degli HP)               special: nome della specializzazione
+//   moves: [{ id, add: { power: 0.1 }, set: { poison: 4 } }]  potenzia mosse (anche l'ultimate)
+//   flags: [fury | lastStand | ultTwice | hunter | overheal | dissonance | thorns | thornsAll | critBig | stunImmune]
 
-export const TALENT_COST = [1, 2, 3, 4, 6];
-export const TALENT_LEVEL_NAMES = ['Statistiche', 'Statistiche avanzate', 'Mosse', 'Terreni', 'Talento finale'];
-export const TALENT_NEED = 2; // talenti del livello prima che servono per sbloccare il successivo
+export const SPECIAL_MIN = 6; // talenti gia' presi nell'albero per poter scegliere la specializzazione
+export const STAT_LABEL = { att: 'Attacco', def: 'Difesa', mag: 'Magia', spi: 'Spirito', hp: 'HP' };
+export const STAT_SHORT = { att: 'ATT', def: 'DIF', mag: 'MAG', spi: 'SPI', hp: 'HP' };
+const STAT_PCT = 3;
 
-const stat = (id, name, stats, desc) => ({ id, name, desc, fx: { stats } });
+const PHYS = ['att', 'def', 'hp', 'spi'];  // alto, destra, basso, sinistra
+const MAGIC = ['hp', 'def', 'mag', 'spi'];
+
+const T = (id, name, cost, desc, fx) => ({ id, name, cost, desc, fx });
+const S = (id, name, desc, fx) => ({ id, name, cost: 8, desc, fx: { ...fx, special: name }, special: true });
+const mv = (id, add, set) => ({ id, add: add || {}, set: set || {} });
+
+// Costruisce l'albero: per ogni ramo [[foglia, foglia], [foglia, foglia]] sotto i due talenti di statistica.
+function tree(cls, order, leaves) {
+  return {
+    branches: order.map((stat, b) => ({
+      stat,
+      nodes: [1, 2].map(n => ({
+        id: `${cls}_${stat}${n}`, name: `${STAT_LABEL[stat]} ${n === 1 ? 'I' : 'II'}`, cost: 1,
+        desc: `${STAT_LABEL[stat]} +${STAT_PCT}%.`, fx: { stats: { [stat]: STAT_PCT / 100 } },
+      })),
+      leaves: leaves[b],
+    })),
+  };
+}
+
+// Potenziamenti comuni a tutte le classi (cambiano solo nome e id).
+const crit = (id, name) => T(id, name, 3, 'Probabilità di critico +3%.', { crit: 0.03 });
+const shield = (id, name) => T(id, name, 3, 'Ogni battaglia parte con uno scudo pari al 5% degli HP.', { startShield: 0.05 });
+const ultRate = (id, name) => T(id, name, 3, 'L\'ultimate si carica il 10% più in fretta.', { ultRate: 0.1 });
+const ultStart = (id, name) => T(id, name, 3, 'Ogni battaglia parte con l\'ultimate carica al 10%.', { ultStart: 10 });
+const postHeal = (id, name) => T(id, name, 3, 'Dopo ogni battaglia vinta recupera il 5% degli HP in più.', { postHeal: 0.05 });
+const soft = (id, name, which) => T(id, name, 3, `I malus dei terreni${which ? ` (${which})` : ''} sono dimezzati.`, { softMalus: true });
+const terrUp = (id, name, list, label, heal) => T(id, name, 3, `In ${label} +10% danno${heal ? ' e cure' : ''}.`, { terrUp: list });
+const terrUlt = (id, name, list, label) => T(id, name, 3, `In ${label} l'ultimate si carica il 25% più in fretta.`, { terrUlt: list });
 
 export const TALENTS = {
-  guerriero: [
-    [stat('g1a', 'Forza', { att: 0.04 }, 'Attacco +4%.'),
-      stat('g1b', 'Corazza', { def: 0.04 }, 'Difesa +4%.'),
-      stat('g1c', 'Tempra', { hp: 0.04 }, 'HP +4%.')],
-    [{ id: 'g2a', name: 'Colpo da maestro', desc: 'Probabilità di critico +4%.', fx: { crit: 0.04 } },
-      { id: 'g2b', name: 'Adrenalina', desc: 'Ogni battaglia parte con l\'ultimate carica al 15%.', fx: { ultStart: 15 } },
-      stat('g2c', 'Passo svelto', { spd: 0.03, spi: 0.03 }, 'Velocità +3% e Spirito +3%.')],
-    [{ id: 'g3a', name: 'Colpo pesante', desc: 'Colpo fa il 110% invece del 100%.', fx: { move: { id: 'colpo', add: { power: 0.1 } } } },
-      { id: 'g3b', name: 'Fendente ampio', desc: 'Fendente fa l\'80% invece del 70%.', fx: { move: { id: 'fendente', add: { power: 0.1 } } } },
-      { id: 'g3c', name: 'Sfida', desc: 'Provocazione cura anche l\'8% degli HP e dà +40% Difesa invece di +30%.', fx: { move: { id: 'provocazione', set: { healPct: 0.08, defBuff: 0.4 } } } }],
-    [{ id: 'g4a', name: 'Spirito montano', desc: 'In Montagna e Foresta +10% danno.', fx: { terrUp: ['montagna', 'foresta'] } },
-      { id: 'g4b', name: 'Furia del vulcano', desc: 'Nel Vulcano e nel Deserto +10% danno.', fx: { terrUp: ['vulcano', 'deserto'] } },
-      { id: 'g4c', name: 'Veterano', desc: 'I malus dei terreni sono dimezzati.', fx: { softMalus: true } }],
-    [{ id: 'g5a', name: 'Furia', desc: 'Sotto metà degli HP fa il 25% di danno in più.', fx: { flag: 'fury' } },
-      { id: 'g5b', name: 'Ultimo baluardo', desc: 'Una volta per battaglia, invece di andare KO resta con 1 HP.', fx: { flag: 'lastStand' } }],
-  ],
-  mago: [
-    [stat('m1a', 'Studio', { mag: 0.04 }, 'Magia +4%.'),
-      stat('m1b', 'Vigore', { hp: 0.04 }, 'HP +4%.'),
-      stat('m1c', 'Meditazione', { spi: 0.04 }, 'Spirito +4%.')],
-    [{ id: 'm2a', name: 'Occhio arcano', desc: 'Probabilità di critico +4%.', fx: { crit: 0.04 } },
-      stat('m2b', 'Riflessi', { spd: 0.03, def: 0.03 }, 'Velocità +3% e Difesa +3%.'),
-      { id: 'm2c', name: 'Concentrazione', desc: 'L\'ultimate si carica il 15% più in fretta.', fx: { ultRate: 0.15 } }],
-    [{ id: 'm3a', name: 'Dardo affilato', desc: 'Dardo magico fa il 110% invece del 100%.', fx: { move: { id: 'dardo', add: { power: 0.1 } } } },
-      { id: 'm3b', name: 'Esplosione grande', desc: 'Esplosione fa il 70% invece del 60%.', fx: { move: { id: 'esplosione', add: { power: 0.1 } } } },
-      { id: 'm3c', name: 'Barriera robusta', desc: 'Barriera vale il 180% della Magia invece del 150%.', fx: { move: { id: 'barriera', set: { shield: 1.8 } } } }],
-    [{ id: 'm4a', name: 'Fiori e lava', desc: 'In Giardino e Vulcano l\'ultimate si carica il 25% più in fretta.', fx: { terrUlt: ['giardino', 'vulcano'] } },
-      { id: 'm4b', name: 'Mantello di lana', desc: 'I malus dei terreni (Neve, Montagna) sono dimezzati.', fx: { softMalus: true } },
-      { id: 'm4c', name: 'Studioso di città', desc: 'In Città e Prateria +10% danno.', fx: { terrUp: ['citta', 'prateria'] } }],
-    [{ id: 'm5a', name: 'Doppia tempesta', desc: 'Tempesta arcana si può usare due volte per battaglia: la seconda fa il 60%.', fx: { flag: 'ultTwice' } },
-      { id: 'm5b', name: 'Eco arcano', desc: 'Dardo magico colpisce anche un secondo nemico a caso, con metà della forza.', fx: { move: { id: 'dardo', set: { echo: 0.5 } } } }],
-  ],
-  arciere: [
-    [stat('a1a', 'Braccio forte', { att: 0.04 }, 'Attacco +4%.'),
-      stat('a1b', 'Piedi leggeri', { spd: 0.04 }, 'Velocità +4%.'),
-      stat('a1c', 'Resistenza', { hp: 0.04 }, 'HP +4%.')],
-    [{ id: 'a2a', name: 'Occhio di lince', desc: 'Probabilità di critico +4%.', fx: { crit: 0.04 } },
-      stat('a2b', 'Giaco di cuoio', { def: 0.03, spi: 0.03 }, 'Difesa +3% e Spirito +3%.'),
-      { id: 'a2c', name: 'Adrenalina', desc: 'Ogni battaglia parte con l\'ultimate carica al 15%.', fx: { ultStart: 15 } }],
-    [{ id: 'a3a', name: 'Tiro preciso', desc: 'Tiro fa il 110% invece del 100%.', fx: { move: { id: 'tiro', add: { power: 0.1 } } } },
-      { id: 'a3b', name: 'Veleno forte', desc: 'Freccia avvelenata avvelena per 4 turni invece di 3.', fx: { move: { id: 'frecciaAvvelenata', set: { poison: 4 } } } },
-      { id: 'a3c', name: 'Mira rapida', desc: 'Mira ha un turno di ricarica in meno.', fx: { move: { id: 'mira', add: { cooldown: -1 } } } }],
-    [{ id: 'a4a', name: 'Occhio di falco', desc: 'In Foresta e Montagna l\'ultimate si carica il 25% più in fretta.', fx: { terrUlt: ['foresta', 'montagna'] } },
-      { id: 'a4b', name: 'Vento del deserto', desc: 'Nel Deserto e in Prateria +10% danno.', fx: { terrUp: ['deserto', 'prateria'] } },
-      { id: 'a4c', name: 'Tiratore urbano', desc: 'I malus dei terreni (Città) sono dimezzati.', fx: { softMalus: true } }],
-    [{ id: 'a5a', name: 'Pioggia infinita', desc: 'Pioggia di frecce lancia 7 frecce invece di 5.', fx: { move: { id: 'pioggiaDiFrecce', set: { hits: 7 } } } },
-      { id: 'a5b', name: 'Cacciatore', desc: 'Fa il 40% di danno in più ai nemici avvelenati.', fx: { flag: 'hunter' } }],
-  ],
-  guaritore: [
-    [stat('h1a', 'Preghiera', { mag: 0.04 }, 'Magia +4%.'),
-      stat('h1b', 'Calma', { spi: 0.04 }, 'Spirito +4%.'),
-      stat('h1c', 'Salute', { hp: 0.04 }, 'HP +4%.')],
-    [stat('h2a', 'Passo lieve', { spd: 0.04 }, 'Velocità +4%.'),
-      stat('h2b', 'Tunica imbottita', { def: 0.04 }, 'Difesa +4%.'),
-      { id: 'h2c', name: 'Fede', desc: 'L\'ultimate si carica il 15% più in fretta.', fx: { ultRate: 0.15 } }],
-    [{ id: 'h3a', name: 'Luce intensa', desc: 'Luce fa il 100% invece del 90%.', fx: { move: { id: 'luce', add: { power: 0.1 } } } },
-      { id: 'h3b', name: 'Mani calde', desc: 'Cura vale il 210% della Magia invece del 180%.', fx: { move: { id: 'cura', set: { heal: 2.1 } } } },
-      { id: 'h3c', name: 'Purezza', desc: 'Purificazione ha un turno di ricarica in meno.', fx: { move: { id: 'purificazione', add: { cooldown: -1 } } } }],
-    [{ id: 'h4a', name: 'Oasi', desc: 'I malus dei terreni (Deserto, Vulcano) sono dimezzati.', fx: { softMalus: true } },
-      { id: 'h4b', name: 'Linfa', desc: 'In Foresta e Giardino l\'ultimate si carica il 25% più in fretta.', fx: { terrUlt: ['foresta', 'giardino'] } },
-      { id: 'h4c', name: 'Pellegrino', desc: 'In Neve e Montagna +10% danno e cure.', fx: { terrUp: ['neve', 'montagna'] } }],
-    [{ id: 'h5a', name: 'Miracolo', desc: 'Rinascita rianima tutti gli alleati KO, non solo uno.', fx: { move: { id: 'rinascita', set: { reviveAll: true } } } },
-      { id: 'h5b', name: 'Cura traboccante', desc: 'Le cure oltre gli HP massimi diventano uno scudo (metà del valore).', fx: { flag: 'overheal' } }],
-  ],
-  bardo: [
-    [stat('b1a', 'Voce potente', { mag: 0.04 }, 'Magia +4%.'),
-      stat('b1b', 'Ritmo', { spd: 0.04 }, 'Velocità +4%.'),
-      stat('b1c', 'Fiato', { hp: 0.04 }, 'HP +4%.')],
-    [{ id: 'b2a', name: 'Nota perfetta', desc: 'Probabilità di critico +4%.', fx: { crit: 0.04 } },
-      stat('b2b', 'Mantello da viaggio', { spi: 0.03, def: 0.03 }, 'Spirito +3% e Difesa +3%.'),
-      { id: 'b2c', name: 'Preludio', desc: 'Ogni battaglia parte con l\'ultimate carica al 15%.', fx: { ultStart: 15 } }],
-    [{ id: 'b3a', name: 'Acuto', desc: 'Nota acuta fa il 110% invece del 100%.', fx: { move: { id: 'nota', add: { power: 0.1 } } } },
-      { id: 'b3b', name: 'Inno', desc: 'Canto di battaglia dà +25% di danno invece di +20%.', fx: { move: { id: 'canto', set: { buff: 0.25 } } } },
-      { id: 'b3c', name: 'Cacofonia', desc: 'Stonatura toglie il 30% di danno invece del 25%.', fx: { move: { id: 'stonatura', set: { weaken: 0.3 } } } }],
-    [{ id: 'b4a', name: 'Coro di montagna', desc: 'In Montagna e Foresta +10% danno.', fx: { terrUp: ['montagna', 'foresta'] } },
-      { id: 'b4b', name: 'Sciarpa', desc: 'I malus dei terreni (Neve) sono dimezzati.', fx: { softMalus: true } },
-      { id: 'b4c', name: 'Festival', desc: 'In Città e Prateria l\'ultimate si carica il 25% più in fretta.', fx: { terrUlt: ['citta', 'prateria'] } }],
-    [{ id: 'b5a', name: 'Gran finale', desc: 'Ballata eroica dura 4 turni e carica del 25% l\'ultimate degli alleati.', fx: { move: { id: 'ballata', set: { turns: 4, chargeAll: 25 } } } },
-      { id: 'b5b', name: 'Dissonanza', desc: 'I nemici indeboliti subiscono il 15% di danni in più da tutta la squadra.', fx: { flag: 'dissonance' } }],
-  ],
-  guardiano: [
-    [stat('d1a', 'Scorza', { hp: 0.04 }, 'HP +4%.'),
-      stat('d1b', 'Muraglia', { def: 0.04 }, 'Difesa +4%.'),
-      stat('d1c', 'Pazienza', { spi: 0.04 }, 'Spirito +4%.')],
-    [stat('d2a', 'Peso massimo', { att: 0.04 }, 'Attacco +4%.'),
-      stat('d2b', 'Passo sicuro', { spd: 0.03, hp: 0.03 }, 'Velocità +3% e HP +3%.'),
-      { id: 'd2c', name: 'Pronto a tutto', desc: 'Ogni battaglia parte con l\'ultimate carica al 15%.', fx: { ultStart: 15 } }],
-    [{ id: 'd3a', name: 'Spallata dura', desc: 'Spallata fa il 100% invece del 90%.', fx: { move: { id: 'spallata', add: { power: 0.1 } } } },
-      { id: 'd3b', name: 'Scorta', desc: 'Proteggi dura 3 turni invece di 2.', fx: { move: { id: 'proteggi', set: { guard: 3 } } } },
-      { id: 'd3c', name: 'Pietra viva', desc: 'Pelle di pietra cura il 15% degli HP invece del 10%.', fx: { move: { id: 'pelleDiPietra', set: { healPct: 0.15 } } } }],
-    [{ id: 'd4a', name: 'Radici', desc: 'I malus dei terreni (Giardino) sono dimezzati.', fx: { softMalus: true } },
-      { id: 'd4b', name: 'Roccia', desc: 'In Montagna e Neve l\'ultimate si carica il 25% più in fretta.', fx: { terrUlt: ['montagna', 'neve'] } },
-      { id: 'd4c', name: 'Muro di sabbia', desc: 'Nel Deserto e nel Vulcano +10% danno e cure.', fx: { terrUp: ['deserto', 'vulcano'] } }],
-    [{ id: 'd5a', name: 'Fortezza eterna', desc: 'Fortezza dura 3 turni e cura tutta la squadra del 10%.', fx: { move: { id: 'fortezza', set: { turns: 3, healPct: 0.1 } } } },
-      { id: 'd5b', name: 'Spine', desc: 'Chi lo colpisce con un attacco fisico subisce il 25% del danno.', fx: { flag: 'thorns' } }],
-  ],
+  guerriero: tree('guerriero', PHYS, [
+    // Attacco
+    [[T('g_colpo', 'Colpo pesante', 4, 'Colpo fa il 110% invece del 100%.', { moves: [mv('colpo', { power: 0.1 })] }),
+      T('g_fend', 'Fendente ampio', 4, 'Fendente fa l\'80% invece del 70%.', { moves: [mv('fendente', { power: 0.1 })] })],
+     [crit('g_crit', 'Colpo da maestro'),
+      S('g_berserker', 'Berserker', 'Diventa Berserker: fa il 15% di danno in più e Carica furiosa fa il 260%.',
+        { dmgUp: 0.15, moves: [mv('caricaFuriosa', { power: 0.4 })] })]],
+    // Difesa
+    [[shield('g_scudo', 'Scudo di legno'),
+      T('g_baluardo', 'Ultimo baluardo', 4, 'Una volta per battaglia, invece di andare KO resta con 1 HP.', { flags: ['lastStand'] })],
+     [T('g_sfida', 'Sfida', 4, 'Provocazione cura anche l\'8% degli HP e dà +40% Difesa invece di +30%.', { moves: [mv('provocazione', null, { healPct: 0.08, defBuff: 0.4 })] }),
+      S('g_paladino', 'Paladino', 'Diventa Paladino: ogni colpo lo cura del 30% del danno fatto e Carica furiosa cura anche tutta la squadra del 15%.',
+        { lifesteal: 0.3, moves: [mv('caricaFuriosa', null, { teamHeal: 0.15 })] })]],
+    // HP
+    [[ultStart('g_adren', 'Adrenalina'), postHeal('g_tempra', 'Tempra')],
+     [T('g_carica', 'Carica brutale', 4, 'Carica furiosa stordisce per 2 turni invece di 1.', { moves: [mv('caricaFuriosa', null, { stun: 2 })] }),
+      T('g_furia', 'Furia', 4, 'Sotto metà degli HP fa il 25% di danno in più.', { flags: ['fury'] })]],
+    // Spirito
+    [[ultRate('g_grido', 'Grido di guerra'), soft('g_vet', 'Veterano')],
+     [terrUp('g_monti', 'Spirito montano', ['montagna', 'foresta'], 'Montagna e Foresta'),
+      terrUlt('g_lava', 'Furia del vulcano', ['vulcano', 'deserto'], 'Vulcano e Deserto')]],
+  ]),
+
+  mago: tree('mago', MAGIC, [
+    // HP
+    [[ultStart('m_conc', 'Concentrazione'), postHeal('m_vigore', 'Vigore')],
+     [T('m_doppia', 'Doppia tempesta', 4, 'Tempesta arcana si può usare due volte per battaglia: la seconda fa il 60%.', { flags: ['ultTwice'] }),
+      T('m_eco', 'Eco arcano', 4, 'Dardo magico colpisce anche un secondo nemico a caso, con metà della forza.', { moves: [mv('dardo', null, { echo: 0.5 })] })]],
+    // Difesa
+    [[shield('m_scudo', 'Aura protettiva'),
+      T('m_mente', 'Mente salda', 4, 'Non può essere stordito né congelato.', { flags: ['stunImmune'] })],
+     [T('m_barr', 'Barriera robusta', 4, 'Barriera vale il 180% della Magia invece del 150%.', { moves: [mv('barriera', null, { shield: 1.8 })] }),
+      S('m_ghiaccio', 'Mago di ghiaccio', 'Diventa Mago di ghiaccio: Dardo magico congela il bersaglio con il 30% (salta il turno), Tempesta arcana congela ogni nemico con il 40% e Barriera vale il 50% in più.',
+        { moves: [mv('dardo', null, { stunChance: 0.3, stunName: 'Congelato' }), mv('tempestaArcana', null, { stunChance: 0.4, stunName: 'Congelato' }), mv('barriera', { shield: 0.5 })] })]],
+    // Magia
+    [[T('m_dardo', 'Dardo affilato', 4, 'Dardo magico fa il 110% invece del 100%.', { moves: [mv('dardo', { power: 0.1 })] }),
+      T('m_espl', 'Esplosione grande', 4, 'Esplosione fa il 70% invece del 60%.', { moves: [mv('esplosione', { power: 0.1 })] })],
+     [crit('m_occhio', 'Occhio arcano'),
+      S('m_fuoco', 'Mago di fuoco', 'Diventa Mago di fuoco: Dardo magico ed Esplosione bruciano per 2 turni (5% degli HP a turno) e Tempesta arcana fa il 220%.',
+        { moves: [mv('dardo', null, { poison: 2, poisonName: 'Bruciato' }), mv('esplosione', null, { poison: 2, poisonName: 'Bruciato' }), mv('tempestaArcana', { power: 0.4 })] })]],
+    // Spirito
+    [[ultRate('m_medit', 'Meditazione'), soft('m_lana', 'Mantello di lana', 'Neve, Montagna')],
+     [terrUlt('m_fiori', 'Fiori e lava', ['giardino', 'vulcano'], 'Giardino e Vulcano'),
+      terrUp('m_citta', 'Studioso di città', ['citta', 'prateria'], 'Città e Prateria')]],
+  ]),
+
+  arciere: tree('arciere', PHYS, [
+    // Attacco
+    [[T('a_tiro', 'Tiro preciso', 4, 'Tiro fa il 110% invece del 100%.', { moves: [mv('tiro', { power: 0.1 })] }),
+      T('a_veleno', 'Veleno forte', 4, 'Freccia avvelenata avvelena per 4 turni invece di 3.', { moves: [mv('frecciaAvvelenata', null, { poison: 4 })] })],
+     [crit('a_lince', 'Occhio di lince'),
+      S('a_cecchino', 'Cecchino', 'Diventa Cecchino: Tiro fa il 20% in più e ignora il 40% della Difesa; i suoi critici fanno il doppio del danno invece del 50% in più.',
+        { flags: ['critBig'], moves: [mv('tiro', { power: 0.2 }, { ignoreDef: 0.4 })] })]],
+    // Difesa
+    [[shield('a_giaco', 'Giaco di cuoio'),
+      T('a_schiva', 'Schivata', 4, 'Ha il 6% di probabilità di schivare i colpi.', { dodge: 0.06 })],
+     [T('a_mira', 'Mira rapida', 4, 'Mira ha un turno di ricarica in meno.', { moves: [mv('mira', { cooldown: -1 })] }),
+      S('a_trappole', 'Trappoliere', 'Diventa Trappoliere: anche Tiro avvelena per 2 turni; Freccia avvelenata avvelena per 5 turni e il suo veleno toglie il 7% degli HP invece del 5%.',
+        { moves: [mv('tiro', null, { poison: 2 }), mv('frecciaAvvelenata', null, { poison: 5, poisonPct: 0.07 })] })]],
+    // HP
+    [[ultStart('a_adren', 'Adrenalina'), postHeal('a_resist', 'Resistenza')],
+     [T('a_pioggia', 'Pioggia infinita', 4, 'Pioggia di frecce lancia 7 frecce invece di 5.', { moves: [mv('pioggiaDiFrecce', null, { hits: 7 })] }),
+      T('a_caccia', 'Cacciatore', 4, 'Fa il 40% di danno in più ai nemici avvelenati.', { flags: ['hunter'] })]],
+    // Spirito
+    [[ultRate('a_respiro', 'Respiro calmo'), soft('a_urbano', 'Tiratore urbano', 'Città')],
+     [terrUlt('a_falco', 'Occhio di falco', ['foresta', 'montagna'], 'Foresta e Montagna'),
+      terrUp('a_vento', 'Vento del deserto', ['deserto', 'prateria'], 'Deserto e Prateria')]],
+  ]),
+
+  guaritore: tree('guaritore', MAGIC, [
+    // HP
+    [[ultStart('h_fede', 'Fede'), postHeal('h_salute', 'Salute')],
+     [T('h_rinascita', 'Rinascita piena', 4, 'Rinascita rianima al 60% degli HP invece del 40% (o cura tutti del 45% invece del 35%).', { moves: [mv('rinascita', null, { revive: 0.6, healPct: 0.45 })] }),
+      T('h_bened', 'Benedizione', 4, 'Cura dà anche +15% di danno per 2 turni all\'alleato curato.', { moves: [mv('cura', null, { buff: 0.15, turns: 2 })] })]],
+    // Difesa
+    [[shield('h_tunica', 'Tunica imbottita'),
+      T('h_trabocca', 'Cura traboccante', 4, 'Le cure oltre gli HP massimi diventano uno scudo (metà del valore).', { flags: ['overheal'] })],
+     [T('h_purezza', 'Purezza', 4, 'Purificazione ha un turno di ricarica in meno.', { moves: [mv('purificazione', { cooldown: -1 })] }),
+      S('h_druido', 'Druido', 'Diventa Druido: a fine round tutta la squadra recupera il 4% degli HP; Luce avvelena per 2 turni.',
+        { teamRegen: 0.04, moves: [mv('luce', null, { poison: 2 })] })]],
+    // Magia
+    [[T('h_luce', 'Luce intensa', 4, 'Luce fa il 100% invece del 90%.', { moves: [mv('luce', { power: 0.1 })] }),
+      T('h_mani', 'Mani calde', 4, 'Cura vale il 210% della Magia invece del 180%.', { moves: [mv('cura', null, { heal: 2.1 })] })],
+     [crit('h_grazia', 'Grazia'),
+      S('h_sacerdote', 'Sacerdote', 'Diventa Sacerdote: Cura vale il 50% della Magia in più, Purificazione il 20% in più e Rinascita rianima tutti gli alleati KO.',
+        { moves: [mv('cura', { heal: 0.5 }), mv('purificazione', { heal: 0.2 }), mv('rinascita', null, { reviveAll: true })] })]],
+    // Spirito
+    [[ultRate('h_preghiera', 'Preghiera'), soft('h_oasi', 'Oasi', 'Deserto, Vulcano')],
+     [terrUlt('h_linfa', 'Linfa', ['foresta', 'giardino'], 'Foresta e Giardino'),
+      terrUp('h_pellegrino', 'Pellegrino', ['neve', 'montagna'], 'Neve e Montagna', true)]],
+  ]),
+
+  bardo: tree('bardo', MAGIC, [
+    // HP
+    [[ultStart('b_preludio', 'Preludio'), postHeal('b_fiato', 'Fiato')],
+     [T('b_finale', 'Gran finale', 4, 'Ballata eroica dura 4 turni e carica del 25% l\'ultimate degli alleati.', { moves: [mv('ballata', null, { turns: 4, chargeAll: 25 })] }),
+      T('b_disso', 'Dissonanza', 4, 'I nemici indeboliti subiscono il 15% di danni in più da tutta la squadra.', { flags: ['dissonance'] })]],
+    // Difesa
+    [[shield('b_mantello', 'Mantello da viaggio'),
+      T('b_danza', 'Passo di danza', 4, 'Ha il 6% di probabilità di schivare i colpi.', { dodge: 0.06 })],
+     [T('b_cacofonia', 'Cacofonia', 4, 'Stonatura toglie il 30% di danno invece del 25%.', { moves: [mv('stonatura', null, { weaken: 0.3 })] }),
+      S('b_oscuro', 'Cantore oscuro', 'Diventa Cantore oscuro: Stonatura toglie il 40% di danno e stordisce con il 25%; Nota acuta indebolisce del 15% per 2 turni.',
+        { moves: [mv('stonatura', null, { weaken: 0.4, stunChance: 0.25 }), mv('nota', null, { weaken: 0.15, turns: 2 })] })]],
+    // Magia
+    [[T('b_acuto', 'Acuto', 4, 'Nota acuta fa il 110% invece del 100%.', { moves: [mv('nota', { power: 0.1 })] }),
+      T('b_inno', 'Inno', 4, 'Canto di battaglia dà +25% di danno invece di +20%.', { moves: [mv('canto', null, { buff: 0.25 })] })],
+     [crit('b_perfetta', 'Nota perfetta'),
+      S('b_guerra', 'Cantore di guerra', 'Diventa Cantore di guerra: Canto di battaglia dà +35% di danno e dura 4 turni; Ballata eroica dà +40%.',
+        { moves: [mv('canto', null, { buff: 0.35, turns: 4 }), mv('ballata', null, { buff: 0.4 })] })]],
+    // Spirito
+    [[ultRate('b_ritmo', 'Ritmo'), soft('b_sciarpa', 'Sciarpa', 'Neve')],
+     [terrUp('b_coro', 'Coro di montagna', ['montagna', 'foresta'], 'Montagna e Foresta'),
+      terrUlt('b_festival', 'Festival', ['citta', 'prateria'], 'Città e Prateria')]],
+  ]),
+
+  guardiano: tree('guardiano', PHYS, [
+    // Attacco
+    [[T('d_spallata', 'Spallata dura', 4, 'Spallata fa il 100% invece del 90%.', { moves: [mv('spallata', { power: 0.1 })] }),
+      T('d_pietra', 'Pietra viva', 4, 'Pelle di pietra cura il 15% degli HP invece del 10%.', { moves: [mv('pelleDiPietra', null, { healPct: 0.15 })] })],
+     [crit('d_peso', 'Peso massimo'),
+      S('d_vendicatore', 'Vendicatore', 'Diventa Vendicatore: chi lo colpisce, anche con la magia, subisce il 25% del danno; Spallata fa il 130%.',
+        { flags: ['thorns', 'thornsAll'], moves: [mv('spallata', { power: 0.4 })] })]],
+    // Difesa
+    [[shield('d_scorza', 'Scorza'),
+      T('d_inamov', 'Inamovibile', 4, 'Non può essere stordito né congelato.', { flags: ['stunImmune'] })],
+     [T('d_scorta', 'Scorta', 4, 'Proteggi dura 3 turni invece di 2.', { moves: [mv('proteggi', null, { guard: 3 })] }),
+      S('d_baluardo', 'Baluardo', 'Diventa Baluardo: Pelle di pietra toglie il 60% dei danni, Fortezza dura 3 turni e ogni battaglia parte con uno scudo del 15% degli HP.',
+        { startShield: 0.15, moves: [mv('pelleDiPietra', null, { harden: 0.6 }), mv('fortezza', null, { turns: 3 })] })]],
+    // HP
+    [[ultStart('d_pronto', 'Pronto a tutto'), postHeal('d_riposo', 'Sonno pesante')],
+     [T('d_fortezza', 'Fortezza eterna', 4, 'Fortezza cura anche tutta la squadra del 10%.', { moves: [mv('fortezza', null, { healPct: 0.1 })] }),
+      T('d_ultimo', 'Ultimo baluardo', 4, 'Una volta per battaglia, invece di andare KO resta con 1 HP.', { flags: ['lastStand'] })]],
+    // Spirito
+    [[ultRate('d_pazienza', 'Pazienza'), soft('d_radici', 'Radici', 'Giardino')],
+     [terrUlt('d_roccia', 'Roccia', ['montagna', 'neve'], 'Montagna e Neve'),
+      terrUp('d_sabbia', 'Muro di sabbia', ['deserto', 'vulcano'], 'Deserto e Vulcano', true)]],
+  ]),
 };
+
+// Tutti i talenti di una classe, con il talento da cui dipendono.
+export function talentList(cls) {
+  const out = [];
+  const t = TALENTS[cls];
+  if (!t) return out;
+  t.branches.forEach((br, b) => {
+    br.nodes.forEach((n, i) => {
+      out.push({ t: n, kind: 'stat', branch: b, index: i, parent: null });
+      br.leaves[i].forEach((l, j) => out.push({ t: l, kind: l.special ? 'special' : 'leaf', branch: b, index: i, leaf: j, parent: n.id }));
+    });
+  });
+  return out;
+}
 
 // Stelle a fine run (vinta o persa).
 export const STARS = {

@@ -79,7 +79,9 @@ export function recruitLevel(team) {
 }
 
 export function charName(ch) {
-  return `${ANIMALS[ch.animal].name} ${CLASSES[ch.cls].name.toLowerCase()}`;
+  // con una specializzazione dell'albero dei talenti il nome cambia (es. "Gatto mago di fuoco")
+  const special = !ch.title && talentFx(ch.cls).special;
+  return `${ANIMALS[ch.animal].name} ${(special || CLASSES[ch.cls].name).toLowerCase()}`;
 }
 
 export function movePowerMult(level) {

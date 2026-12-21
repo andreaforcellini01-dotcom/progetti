@@ -9,7 +9,7 @@ import { WEAPONS, ECONOMY, XP, MAX_TEAM, MAX_MOVE_LEVEL } from '../data/items.js
 import { STAT_NAMES } from '../core/stats.js';
 import { NODE_TYPES } from '../core/run.js';
 import { go } from '../state.js';
-import { STARS, TALENT_COST, TALENT_NEED } from '../data/talents.js';
+import { STARS, SPECIAL_MIN } from '../data/talents.js';
 
 const pct = v => `${Math.round(v * 100)}%`;
 const names = (ids, table) => ids.filter(id => table[id]).map(id => table[id].name);
@@ -52,12 +52,12 @@ const BASICS = [
   {
     name: 'Stelle e talenti',
     text: () => [
-      `A fine run, vinta o persa, guadagni Stelle: 1 ogni ${STARS.perFloors} piani superati, ${STARS.elite} per ogni Élite (o sfidante) battuta, ${STARS.boss} per il boss e ${STARS.win} in più per la vittoria.`,
-      'Le Stelle si spendono nell\'Albero dei talenti (dal menu, dalla scelta iniziale o a fine run). I talenti sono permanenti.',
-      '• C\'è un albero per ogni classe: vale per tutti gli animali di quella classe nella tua squadra, anche quelli reclutati.',
-      `• 5 livelli: statistiche, statistiche avanzate, mosse, terreni e un talento finale. Costano ${TALENT_COST.join(', ')} Stelle l'uno.`,
-      `• Per sbloccare un livello servono ${TALENT_NEED} talenti del livello prima. Del talento finale se ne sceglie uno solo tra due.`,
-      '• Puoi azzerare un albero quando vuoi: ti ridà tutte le Stelle spese.',
+      `A fine run, vinta o persa, guadagni Stelle: 1 ogni ${STARS.perFloors} piani, ${STARS.elite} per Élite (o sfidante) battuta, ${STARS.boss} per il boss, ${STARS.win} per la vittoria. Si spendono nell'Albero dei talenti, che è permanente.`,
+      '• Un albero per classe: vale per tutti gli animali di quella classe nella tua squadra, anche i reclutati.',
+      '• Al centro la base, già sbloccata. 4 rami: Attacco, Difesa, Magia, Spirito. Le classi magiche al posto dell\'Attacco hanno gli HP, quelle fisiche al posto della Magia. La Velocità non si potenzia.',
+      '• Ogni ramo ha 2 talenti di statistica (1 Stella); da ognuno partono 2 potenziamenti (3 o 4 Stelle).',
+      `• Due potenziamenti sono specializzazioni (8 Stelle), come Mago di fuoco o di ghiaccio: cambiano nome e stile della classe. Se ne sceglie una sola, dopo almeno ${SPECIAL_MIN} talenti.`,
+      '• Puoi azzerare un albero quando vuoi: ti ridà tutte le Stelle.',
     ],
   },
   {

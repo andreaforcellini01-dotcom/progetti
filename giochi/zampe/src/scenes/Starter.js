@@ -2,7 +2,7 @@ import { T, C, button, panel } from '../ui/widgets.js';
 import { fighterKey } from '../ui/textures.js';
 import { ANIMALS, RECRUITABLE } from '../data/animals.js';
 import { CLASSES, CLASS_IDS } from '../data/classes.js';
-import { computeStats, makeCharacter, STAT_NAMES } from '../core/stats.js';
+import { computeStats, makeCharacter, charName, STAT_NAMES } from '../core/stats.js';
 import { newRun, saveRun } from '../core/run.js';
 import { ownedOf } from '../core/meta.js';
 import { G, go } from '../state.js';
@@ -76,7 +76,7 @@ export class Starter extends Phaser.Scene {
     this.preview.setTexture(fighterKey(this.animal, this.cls));
     const ch = makeCharacter(this.animal, this.cls);
     const st = computeStats(ch);
-    this.pName.setText(`${ANIMALS[this.animal].name} ${CLASSES[this.cls].name.toLowerCase()}`);
+    this.pName.setText(charName(ch)); // con una specializzazione: "Gatto mago di fuoco"
     this.pStats.setText(`HP ${st.hp}    Attacco ${st.att}    Magia ${st.mag}\nDifesa ${st.def}   Spirito ${st.spi}   Velocità ${st.spd}`);
     this.pRole.setText(CLASSES[this.cls].role);
     const tr = ANIMALS[this.animal].trait;
