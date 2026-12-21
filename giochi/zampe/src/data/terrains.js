@@ -8,7 +8,7 @@ export const TERRAIN_CLASS_MOD = 0.10;
 export const TERRAINS = {
   foresta: {
     id: 'foresta', name: 'Foresta', hot: false,
-    animalsUp: ['volpe', 'procione', 'riccio'], animalsDown: [],
+    animalsUp: ['volpe', 'procione', 'riccio', 'axolotl'], animalsDown: [],
     classesUp: ['arciere', 'guaritore'], classesDown: ['lanciere'],
     special: 'dodge', specialDesc: 'Tutti hanno il 10% di probabilità di schivare.',
     colors: { sky: 0xb7d9a8, far: 0x4f8a4a, ground: 0x3d6b33, accent: 0x2a4f27, wheel: 0x3d8a3a },
@@ -29,7 +29,7 @@ export const TERRAINS = {
   },
   vulcano: {
     id: 'vulcano', name: 'Vulcano', hot: true,
-    animalsUp: ['lucertola'], animalsDown: ['cane', 'foca', 'axolotl'],
+    animalsUp: ['lucertola'], animalsDown: ['cane', 'foca', 'axolotl', 'volpe'],
     classesUp: ['mago'], classesDown: ['guaritore'],
     special: 'burn', specialDesc: 'A fine round tutti perdono il 3% degli HP massimi, tranne la lucertola.',
     colors: { sky: 0x5a2a2e, far: 0x3a1c22, ground: 0x2b1a1c, accent: 0xff7a2a, wheel: 0xc8402a },
@@ -50,14 +50,14 @@ export const TERRAINS = {
   },
   montagna: {
     id: 'montagna', name: 'Montagna', hot: false,
-    animalsUp: ['volpe', 'riccio', 'furetto'], animalsDown: ['foca', 'axolotl', 'capibara'],
+    animalsUp: ['volpe', 'riccio', 'furetto'], animalsDown: ['gatto', 'procione'],
     classesUp: ['arciere', 'lanciere', 'guardiano'], classesDown: ['mago'],
     special: 'fastUlt', specialDesc: 'Le ultimate si caricano il 50% più in fretta.',
     colors: { sky: 0x9cc8ea, far: 0x7a8496, ground: 0x8a7f6e, accent: 0xf2f6fa, wheel: 0x8a8070 },
   },
   citta: {
     id: 'citta', name: 'Città', hot: false,
-    animalsUp: ['procione', 'gatto', 'cane'], animalsDown: ['capibara', 'axolotl'],
+    animalsUp: ['procione', 'gatto', 'cane', 'foca'], animalsDown: ['capibara', 'riccio'],
     classesUp: ['guerriero', 'bardo'], classesDown: ['arciere'],
     special: 'loot', specialDesc: 'Vincendo qui trovi il 25% di Croccantini in più.',
     colors: { sky: 0x5a4a7a, far: 0x3a3450, ground: 0x6e6a78, accent: 0xf6d24a, wheel: 0x6a5a9a },

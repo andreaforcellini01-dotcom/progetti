@@ -52,7 +52,7 @@ const SHOP_FROM = 3;
 
 function weightedType(floor) {
   const opts = [['battaglia', 45], ['evento', 22]];
-  if (floor >= 2) opts.push(['domatore', 13]);
+  if (floor >= 3) opts.push(['domatore', 13]);
   if (floor >= SHOP_FROM) opts.push(['shop', 10]);
   if (floor >= 3) opts.push(['riposo', 10]);
   const tot = opts.reduce((s, o) => s + o[1], 0);
@@ -170,7 +170,9 @@ export function enemiesFor(run, node) {
   const teamSize = (run.team && run.team.length) || 1;
   const canTwo = (f >= 2 && teamSize >= 2) || f >= 4;
   const count = canTwo && Math.random() < 0.55 ? 2 : 1;
-  const scale = 0.62 + 0.055 * f + (count === 1 && f >= 2 ? 0.12 : 0);
+  // i primi due piani sono piu' facili: si parte da soli e senza ancora nessuna scelta fatta
+  const early = node.floor === 0 ? 0.8 : node.floor === 1 ? 0.9 : 1;
+  const scale = (0.62 + 0.055 * f + (count === 1 && f >= 2 ? 0.12 : 0)) * early;
   return Array.from({ length: count }, () =>
     makeCharacter(pick(RECRUITABLE), pick(CLASS_IDS), { scale, title: 'selvatico' }));
 }
