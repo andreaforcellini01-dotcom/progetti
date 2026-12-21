@@ -1,0 +1,600 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.bt { max-width: 980px; margin: 0 auto; font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.bt h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.2; margin: 0 0 var(--cds-gap-sm); }
+.bt h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.bt p { line-height: 1.55; margin: 0 0 var(--cds-gap-sm); max-width: 70ch; }
+.bt .bt-lead { font-size: var(--cds-font-size-heading); line-height: 1.45; }
+.bt .bt-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.bt-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bt-section { margin-top: var(--cds-gap-xl); }
+.bt-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); margin-top: var(--cds-gap-md); }
+.bt-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--cds-gap-md); margin-top: var(--cds-gap-lg); }
+.bt-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.bt-tile .bt-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.bt-tile .bt-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; min-height: 1.2em; }
+.bt-chart { position: relative; min-height: 300px; margin-top: var(--cds-gap-sm); }
+.bt-chart.bt-short { min-height: 240px; }
+.bt-svg { display: block; overflow: visible; }
+.bt-svg text { font-size: var(--cds-font-size-caption); fill: var(--cds-text-secondary); font-family: var(--font-anthropic-sans); }
+.bt-svg .ln { transition: opacity .15s; }
+.bt-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); margin-top: var(--cds-gap-sm); }
+.bt-lg { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 2px 0; font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); cursor: pointer; }
+.bt-lg:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; border-radius: 2px; }
+.bt-lg[aria-pressed="true"] .bt-lg-name { text-decoration: underline; text-underline-offset: 3px; }
+.bt-sw { display: inline-block; width: 16px; height: 0; border-top: 3px solid currentColor; border-radius: 2px; }
+.bt-sw.is-dash { border-top-style: dashed; }
+.bt-chart.has-focus .ln, .bt-chart.has-focus .dt { opacity: .2; }
+.bt-chart.f-compra_e_tieni .s-compra_e_tieni, .bt-chart.f-golden_cross .s-golden_cross, .bt-chart.f-ema_9_21 .s-ema_9_21,
+.bt-chart.f-rsi .s-rsi, .bt-chart.f-macd .s-macd, .bt-chart.f-bollinger .s-bollinger,
+.bt-chart.f-strategia .s-strategia { opacity: 1; stroke-width: 3px; }
+.bt-tip { position: absolute; top: 0; left: 0; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); z-index: 2; min-width: 150px; }
+.bt-tip-h { color: var(--cds-text-secondary); margin-bottom: 4px; }
+.bt-tip-r { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.bt-tip-r span:last-child { font-variant-numeric: tabular-nums; margin-left: var(--cds-gap-md); }
+.bt-table-wrap { overflow-x: auto; margin-top: var(--cds-gap-sm); }
+.bt table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.bt th { text-align: right; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: bottom; }
+.bt th:first-child, .bt td:first-child { text-align: left; }
+.bt td { text-align: right; padding: 7px 8px; border-bottom: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bt td.bt-name { white-space: normal; min-width: 180px; }
+.bt td.bt-name small { display: block; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: 2px; line-height: 1.35; }
+.bt td.is-win { font-weight: var(--cds-font-weight-medium); background: color-mix(in srgb, var(--color-ok) 14%, transparent); }
+.bt td.is-pos { background: color-mix(in srgb, var(--color-ok) 12%, transparent); }
+.bt td.is-neg { background: color-mix(in srgb, var(--color-bad) 12%, transparent); }
+.bt-bars { margin-top: var(--cds-gap-sm); }
+.bt-bar-row { display: grid; grid-template-columns: minmax(120px, 30%) 1fr; align-items: center; gap: var(--cds-gap-sm); min-height: 32px; }
+.bt-bar-name { font-size: var(--cds-font-size-caption); line-height: 1.25; }
+.bt-bar { position: relative; min-height: 26px; }
+.bt-bar-axis { min-height: 22px; }
+.bt-key { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); margin-top: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.bt-key i { display: inline-block; width: 16px; height: 10px; vertical-align: -1px; margin-right: 6px; }
+.bt-key .k-band { background: var(--cds-chart-muted); opacity: .5; }
+.bt-key .k-med { height: 0; border-top: 2px dashed var(--cds-chart-reference); vertical-align: 3px; }
+.bt ul { margin: 0; padding-left: 1.2em; line-height: 1.55; max-width: 72ch; }
+.bt li { margin-bottom: var(--cds-gap-xs); }
+.bt details { margin-top: var(--cds-gap-xl); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-md); }
+.bt summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.bt-error { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+</style>
+
+<div class="bt" data-read lang="it">
+
+<header id="titolo">
+  <h1>Bot di trading su Bitcoin: cosa sarebbe successo davvero</h1>
+  <p class="bt-lead">Su <b class="bt-num" data-draw="sint-totale" data-source="sintesi" data-field="totale" data-row="0">—</b> strategie automatiche provate con prezzi reali, quelle che avrebbero battuto il semplice «compra e tieni» sono <b class="bt-num" data-draw="sint-battono" data-source="sintesi" data-field="battono" data-row="0">—</b>; con commissioni dell'1% scendono a <b class="bt-num" data-draw="sint-battono1" data-source="sintesi" data-field="battono_1pct" data-row="0">—</b>.</p>
+  <p class="bt-muted">Simulazione senza soldi veri: <span class="bt-num" data-draw="info-capitale" data-source="info" data-field="capitale" data-row="0">—</span> di partenza dal <span data-draw="info-da" data-source="info" data-field="da" data-row="0">—</span> al <span data-draw="info-a" data-source="info" data-field="a" data-row="0">—</span>, prezzi giornalieri BTC/USDT di Binance, commissione dello <span class="bt-num" data-draw="info-comm" data-source="info" data-field="commissione" data-row="0">—</span> e slippage dello <span class="bt-num" data-draw="info-slip" data-source="info" data-field="slippage" data-row="0">—</span> a ogni operazione. Il bot decide alla chiusura del giorno e compra o vende all'apertura del giorno dopo. Non è Claude che «intuisce» il mercato: sono regole fisse, le stesse che si vedono nei video, che Claude ha scritto e messo alla prova.</p>
+</header>
+
+<div class="bt-tiles" id="numeri">
+  <div class="bt-tile" id="tile-compra" data-embeddable>
+    <div class="bt-label">Compra e tieni: valore finale</div>
+    <div class="bt-big dash-skeleton" data-draw="bh-finale" data-source="strategie" data-field="finale" data-where="chiave=compra_e_tieni"></div>
+    <div class="bt-muted">Peggior calo dal massimo: <span class="bt-num" data-draw="bh-dd" data-source="strategie" data-field="max_drawdown" data-where="chiave=compra_e_tieni">—</span></div>
+  </div>
+  <div class="bt-tile" id="tile-migliore" data-embeddable>
+    <div class="bt-label">Strategia migliore: valore finale</div>
+    <div class="bt-big dash-skeleton" data-draw="sint-migliore" data-source="sintesi" data-field="migliore_finale" data-row="0"></div>
+    <div class="bt-muted" data-draw="sint-migliore-nome" data-source="sintesi" data-field="migliore_nome" data-row="0">—</div>
+  </div>
+  <div class="bt-tile" id="tile-moneta" data-embeddable>
+    <div class="bt-label">Bot che decide a caso: valore tipico</div>
+    <div class="bt-big dash-skeleton" data-draw="mon-mediana" data-source="moneta" data-field="mediana" data-row="0"></div>
+    <div class="bt-muted">Mediana di <span class="bt-num" data-draw="mon-prove" data-source="moneta" data-field="prove" data-row="0">—</span> bot che ogni settimana lanciano una moneta</div>
+  </div>
+</div>
+
+<section class="bt-section bt-card" id="grafico-curve" data-embeddable data-source="curve">
+  <h2>Quanto sarebbero diventati 1.000 $ nel tempo</h2>
+  <p class="bt-muted">Valore del portafoglio, ogni settimana. Scala logaritmica: la stessa distanza in verticale vuol dire la stessa variazione percentuale. Passa sopra il grafico per leggere i valori, tocca un nome per evidenziarlo.</p>
+  <div class="bt-legend" role="group" aria-label="Strategie">
+    <button class="bt-lg" data-serie="compra_e_tieni" aria-pressed="false"><span class="bt-sw is-dash"></span><span class="bt-lg-name">Compra e tieni</span></button>
+    <button class="bt-lg" data-serie="golden_cross" aria-pressed="false"><span class="bt-sw"></span><span class="bt-lg-name">Golden cross 50/200</span></button>
+    <button class="bt-lg" data-serie="ema_9_21" aria-pressed="false"><span class="bt-sw"></span><span class="bt-lg-name">EMA 9/21</span></button>
+    <button class="bt-lg" data-serie="rsi" aria-pressed="false"><span class="bt-sw"></span><span class="bt-lg-name">RSI 30/70</span></button>
+    <button class="bt-lg" data-serie="macd" aria-pressed="false"><span class="bt-sw"></span><span class="bt-lg-name">MACD</span></button>
+    <button class="bt-lg" data-serie="bollinger" aria-pressed="false"><span class="bt-sw"></span><span class="bt-lg-name">Bollinger</span></button>
+  </div>
+  <div class="bt-chart dash-skeleton" data-draw="curve"></div>
+</section>
+
+<section class="bt-section" id="strategie">
+  <h2>Le strategie una per una</h2>
+  <p class="bt-muted">«Peggior calo» è la perdita massima dal punto più alto raggiunto: quanto avresti visto sparire prima di recuperare. «Vincenti» è la quota di operazioni chiuse in guadagno, commissioni comprese. «Batte i bot a caso» dice quanti dei bot che lanciano la moneta hanno fatto peggio.</p>
+  <div class="bt-table-wrap">
+    <table id="tabella-strategie" data-source="strategie" data-row-key="chiave">
+      <thead><tr>
+        <th data-field="nome">Strategia</th>
+        <th data-field="finale">Valore finale</th>
+        <th data-field="annuo">All'anno</th>
+        <th data-field="max_drawdown">Peggior calo</th>
+        <th data-field="operazioni">Operazioni</th>
+        <th data-field="vincenti">Vincenti</th>
+        <th data-field="commissioni">Commissioni pagate</th>
+        <th data-field="tempo_dentro">Tempo investito</th>
+        <th data-field="batte_moneta">Batte i bot a caso</th>
+      </tr></thead>
+      <tbody data-draw="tab-strategie"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="bt-section bt-card" id="moneta" data-embeddable data-source="strategie moneta">
+  <h2>Meglio di un lancio di moneta?</h2>
+  <p>Per capire quanto conta la fortuna, abbiamo fatto girare <b class="bt-num" data-draw="mon-prove" data-source="moneta" data-field="prove" data-row="0">—</b> bot che ogni settimana decidono a caso se stare dentro o fuori. Otto su dieci finiscono tra <b class="bt-num" data-draw="mon-p10" data-source="moneta" data-field="p10" data-row="0">—</b> e <b class="bt-num" data-draw="mon-p90" data-source="moneta" data-field="p90" data-row="0">—</b>. Una strategia dentro quella fascia non ha dimostrato niente più di una moneta.</p>
+  <div class="bt-key"><span><i class="k-band"></i>8 bot a caso su 10</span><span><i class="k-med"></i>Bot a caso, valore tipico (mediana)</span></div>
+  <div class="bt-bars">
+    <div class="bt-bar-row"><span class="bt-bar-name">Compra e tieni</span><div class="bt-bar" data-draw="barra" data-serie="compra_e_tieni"></div></div>
+    <div class="bt-bar-row"><span class="bt-bar-name">Golden cross 50/200</span><div class="bt-bar" data-draw="barra" data-serie="golden_cross"></div></div>
+    <div class="bt-bar-row"><span class="bt-bar-name">EMA 9/21</span><div class="bt-bar" data-draw="barra" data-serie="ema_9_21"></div></div>
+    <div class="bt-bar-row"><span class="bt-bar-name">RSI 30/70</span><div class="bt-bar" data-draw="barra" data-serie="rsi"></div></div>
+    <div class="bt-bar-row"><span class="bt-bar-name">MACD</span><div class="bt-bar" data-draw="barra" data-serie="macd"></div></div>
+    <div class="bt-bar-row"><span class="bt-bar-name">Bollinger</span><div class="bt-bar" data-draw="barra" data-serie="bollinger"></div></div>
+    <div class="bt-bar-row"><span></span><div class="bt-bar-axis" data-draw="barra-asse"></div></div>
+  </div>
+</section>
+
+<section class="bt-section" id="partenze">
+  <h2>E se avessi iniziato in un altro anno?</h2>
+  <p class="bt-muted">Valore finale (a fine periodo) di 1.000 $ investiti il 1° gennaio di ogni anno. Evidenziato chi ha fatto meglio del compra e tieni partendo nello stesso anno.</p>
+  <div class="bt-table-wrap">
+    <table id="tabella-partenze" data-source="partenze" data-row-key="anno">
+      <thead><tr>
+        <th data-field="anno">Inizio</th>
+        <th data-field="compra_e_tieni">Compra e tieni</th>
+        <th data-field="golden_cross">Golden cross</th>
+        <th data-field="ema_9_21">EMA 9/21</th>
+        <th data-field="rsi">RSI</th>
+        <th data-field="macd">MACD</th>
+        <th data-field="bollinger">Bollinger</th>
+      </tr></thead>
+      <tbody data-draw="tab-partenze"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="bt-section" id="anni">
+  <h2>Anno per anno: dove si vince e dove si perde</h2>
+  <p class="bt-muted">Rendimento di ogni anno solare (il 2017 parte dal 17 agosto, il 2026 finisce il 30 novembre). Le strategie che seguono la tendenza hanno guadagnato terreno soprattutto negli anni di crollo, come il 2018 e il 2022, perdendo meno. Negli anni di forte salita, invece, restano quasi sempre indietro.</p>
+  <div class="bt-table-wrap">
+    <table id="tabella-anni" data-source="anni" data-row-key="anno">
+      <thead><tr>
+        <th data-field="anno">Anno</th>
+        <th data-field="compra_e_tieni">Compra e tieni</th>
+        <th data-field="golden_cross">Golden cross</th>
+        <th data-field="ema_9_21">EMA 9/21</th>
+        <th data-field="rsi">RSI</th>
+        <th data-field="macd">MACD</th>
+        <th data-field="bollinger">Bollinger</th>
+      </tr></thead>
+      <tbody data-draw="tab-anni"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="bt-section bt-card" id="costi" data-embeddable data-source="costi">
+  <h2>Il conto delle commissioni</h2>
+  <p>Il risultato cambia molto con il costo di ogni operazione. Binance parte da circa lo 0,1%, ma molte app per principianti, tra commissioni e differenza tra prezzo di acquisto e di vendita, arrivano intorno all'1%. Chi compra e tiene paga una volta sola. Chi fa decine di operazioni paga ogni volta.</p>
+  <div class="bt-legend" role="group" aria-label="Strategie">
+    <button class="bt-lg" data-serie="compra_e_tieni" aria-pressed="false"><span class="bt-sw is-dash"></span><span class="bt-lg-name">Compra e tieni</span></button>
+    <button class="bt-lg" data-serie="golden_cross" aria-pressed="false"><span class="bt-sw"></span><span class="bt-lg-name">Golden cross 50/200</span></button>
+    <button class="bt-lg" data-serie="ema_9_21" aria-pressed="false"><span class="bt-sw"></span><span class="bt-lg-name">EMA 9/21</span></button>
+    <button class="bt-lg" data-serie="rsi" aria-pressed="false"><span class="bt-sw"></span><span class="bt-lg-name">RSI 30/70</span></button>
+    <button class="bt-lg" data-serie="macd" aria-pressed="false"><span class="bt-sw"></span><span class="bt-lg-name">MACD</span></button>
+    <button class="bt-lg" data-serie="bollinger" aria-pressed="false"><span class="bt-sw"></span><span class="bt-lg-name">Bollinger</span></button>
+  </div>
+  <div class="bt-chart bt-short dash-skeleton" data-draw="costi"></div>
+  <p class="bt-muted">In orizzontale la commissione per operazione, in verticale il valore finale (scala logaritmica).</p>
+</section>
+
+<section class="bt-section bt-card" id="overfitting" data-embeddable data-source="overfitting overfitting_curve">
+  <h2>La trappola del backtest perfetto</h2>
+  <p>Molti video mostrano una strategia «ottimizzata» con risultati incredibili. Abbiamo fatto lo stesso: provato <b class="bt-num" data-draw="of-comb" data-source="overfitting" data-field="combinazioni" data-row="0">—</b> coppie di medie mobili sui dati fino al <span data-draw="of-allena-a" data-source="overfitting" data-field="allena_a" data-row="0">—</span> e tenuto la migliore, <b class="bt-num"><span data-draw="of-veloce" data-source="overfitting" data-field="veloce" data-row="0">—</span>/<span data-draw="of-lenta" data-source="overfitting" data-field="lenta" data-row="0">—</span> giorni</b>. Sul passato trasformava 1.000 $ in <b class="bt-num" data-draw="of-pass-s" data-source="overfitting" data-field="passato_strategia" data-row="0">—</b>, contro <b class="bt-num" data-draw="of-pass-b" data-source="overfitting" data-field="passato_compra_e_tieni" data-row="0">—</b> del compra e tieni.</p>
+  <p>Poi l'abbiamo usata dal <span data-draw="of-ver-da" data-source="overfitting" data-field="verifica_da" data-row="0">—</span> in poi, su dati che non aveva mai visto: <b class="bt-num" data-draw="of-fut-s" data-source="overfitting" data-field="futuro_strategia" data-row="0">—</b> contro <b class="bt-num" data-draw="of-fut-b" data-source="overfitting" data-field="futuro_compra_e_tieni" data-row="0">—</b>. Fra tutte le combinazioni, in questo nuovo periodo, è arrivata <b class="bt-num"><span data-draw="of-posto" data-source="overfitting" data-field="posto" data-row="0">—</span>ª su <span data-draw="of-su" data-source="overfitting" data-field="su" data-row="0">—</span></b>. Il vantaggio enorme del passato si è ridotto di molto e la «migliore» è finita a metà classifica: le regole erano state cucite addosso ai dati vecchi.</p>
+  <div class="bt-legend" role="group" aria-label="Linee">
+    <button class="bt-lg" data-serie="strategia" aria-pressed="false"><span class="bt-sw"></span><span class="bt-lg-name">Strategia «ottimizzata» sul passato</span></button>
+    <button class="bt-lg" data-serie="compra_e_tieni" aria-pressed="false"><span class="bt-sw is-dash"></span><span class="bt-lg-name">Compra e tieni</span></button>
+  </div>
+  <div class="bt-chart bt-short dash-skeleton" data-draw="overfit"></div>
+  <p class="bt-muted">1.000 $ investiti all'inizio del periodo di verifica, valore ogni settimana, scala logaritmica.</p>
+</section>
+
+<section class="bt-section" id="accumulo">
+  <h2>L'automazione noiosa: un acquisto al mese</h2>
+  <p>Il piano di accumulo non cerca di indovinare niente: compra <b class="bt-num" data-draw="acc-rata" data-source="accumulo" data-field="rata" data-row="0">—</b> di Bitcoin il primo giorno di ogni mese e non vende mai. In <b class="bt-num" data-draw="acc-rate" data-source="accumulo" data-field="rate" data-row="0">—</b> mesi avresti versato <b class="bt-num" data-draw="acc-versato" data-source="accumulo" data-field="versato" data-row="0">—</b>, che a fine periodo valevano <b class="bt-num" data-draw="acc-finale" data-source="accumulo" data-field="finale" data-row="0">—</b>. Non si confronta direttamente con le altre strategie, perché i soldi entrano un po' alla volta, ma è il tipo di automazione che ha senso: toglie le emozioni, non promette di battere il mercato.</p>
+</section>
+
+<section class="bt-section" id="conclusioni">
+  <h2>Cosa ci dice questa simulazione</h2>
+  <ul>
+    <li><b>Un bot automatico funziona, nel senso che esegue da solo.</b> Che guadagni dipende solo dalla strategia dentro, e la maggior parte di quelle classiche avrebbe fatto peggio di comprare e aspettare.</li>
+    <li><b>Le regole che seguono la tendenza (EMA 9/21, MACD) hanno fatto meglio sul passato di Bitcoin</b>, soprattutto perché uscivano durante i grandi crolli. È un risultato vero di questi dati, ma niente garantisce che il futuro somigli al passato, e negli anni di forte salita, come il 2023 e il 2024, sono rimaste nettamente indietro.</li>
+    <li><b>Le commissioni decidono tutto.</b> All'1% per operazione il vantaggio delle strategie più attive sparisce.</li>
+    <li><b>Ci vuole stomaco.</b> Anche le strategie migliori hanno perso più di metà del valore dal massimo, e con l'EMA 9/21 circa due operazioni su tre chiudono in perdita.</li>
+    <li><b>Qui non sono contati</b> le tasse (ogni vendita in guadagno si paga subito), i guasti o i blocchi dell'exchange, il rischio di furto, e soprattutto la tentazione di spegnere il bot nel momento sbagliato.</li>
+    <li><b>Diffida dei backtest perfetti.</b> Una strategia scelta tra centinaia perché andava meglio sul passato è quasi sempre una strategia fortunata.</li>
+  </ul>
+</section>
+
+<details id="metodo">
+  <summary>Come è fatta la simulazione</summary>
+  <ul>
+    <li>Dati: candele giornaliere BTC/USDT dall'archivio pubblico di Binance (data.binance.vision).</li>
+    <li>Capitale iniziale fisso, tutto investito o tutto in liquidità: niente leva, niente vendite allo scoperto.</li>
+    <li>Ogni segnale si calcola con la chiusura del giorno e si esegue all'apertura del giorno dopo, così la simulazione non «sbircia» il futuro.</li>
+    <li>Ogni acquisto e ogni vendita paga commissione e slippage (la differenza tra il prezzo atteso e quello ottenuto).</li>
+    <li>Golden cross: medie semplici di 50 e 200 giorni. EMA 9/21: medie esponenziali di 9 e 21 giorni. RSI: 14 giorni, compra sotto 30 e vende sopra 70. MACD: 12, 26 e 9. Bollinger: 20 giorni e 2 deviazioni standard, compra sotto la banda inferiore e vende sopra la media.</li>
+    <li>Bot a caso: ogni 7 giorni sceglie a caso se stare dentro o fuori, ripetuto con 500 sequenze diverse.</li>
+    <li>Il codice completo (simula.py) è nelle fonti di ogni tabella e nella cartella altro/simulazione-trading-bitcoin del repository.</li>
+  </ul>
+</details>
+
+</div>
+
+<script>
+window.bt = (function () {
+  const ORDINE = ['compra_e_tieni', 'golden_cross', 'ema_9_21', 'rsi', 'macd', 'bollinger'];
+  const loc = d3.formatLocale({ decimal: ',', thousands: '.', grouping: [3], currency: ['', '\u00a0$'] });
+  const usd = loc.format('$,.0f');
+  const usdBreve = (v) => v >= 1e6 ? loc.format(',.1f')(v / 1e6) + '\u00a0M$' : usd(v);
+  const pct = loc.format('.0%');
+  const pctSegno = (v) => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + pct(Math.abs(v));
+  const pctFine = (v) => loc.format('.2~%')(v);
+  const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+  const parse = d3.utcParse('%Y-%m-%d');
+  const data = (s) => { const d = parse(s); return d ? d.getUTCDate() + ' ' + MESI[d.getUTCMonth()] + ' ' + d.getUTCFullYear() : s; };
+  function colore(k) {
+    if (k === 'compra_e_tieni') return 'var(--color-fg)';
+    if (k === 'strategia') return dash.colors[5 % dash.colors.length];
+    return dash.colors[(ORDINE.indexOf(k) - 1) % dash.colors.length];
+  }
+  function pronto(el, d) { if (d.status !== 'loading') el.classList.remove('dash-skeleton'); }
+  function errore(el, d) {
+    el.replaceChildren();
+    if (d.status === 'error' || d.status === 'missing') {
+      const p = document.createElement('div'); p.className = 'bt-error'; p.textContent = 'Dati non disponibili.'; el.append(p);
+    } else { el.textContent = '\u2014'; }
+  }
+  // Un numero o una parola presa da una riga di un dataset.
+  function numero(nome, fonte, campo, fmt, dove) {
+    dash.draw(nome, (el) => {
+      const d = dash.data(fonte);
+      pronto(el, d);
+      if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '\u2014'; return; }
+      const riga = dove ? d.data.find((r) => String(r[dove[0]]) === dove[1]) : d.data[0];
+      el.textContent = riga && riga[campo] != null ? fmt(riga[campo]) : '\u2014';
+    });
+  }
+  function nomeSerie(el, k) {
+    const card = el.closest('.bt-card');
+    const b = card && card.querySelector('.bt-lg[data-serie="' + k + '"] .bt-lg-name');
+    return b ? b.textContent : k;
+  }
+  function tickLog(min, max) {
+    const tutti = [];
+    for (let e = 1; e <= 7; e++) [1, 2, 3, 5].forEach((m) => tutti.push(m * Math.pow(10, e)));
+    let t = tutti.filter((v) => v >= min && v <= max);
+    if (t.length > 6) t = t.filter((v) => /^[13]/.test(String(v)));
+    if (t.length > 6) t = t.filter((v) => /^1/.test(String(v)));
+    return t;
+  }
+  function larghezza(svg, testi) {
+    let w = 0;
+    testi.forEach((s) => { const t = svg.append('text').text(s); w = Math.max(w, t.node().getComputedTextLength() || s.length * 7); t.remove(); });
+    return w;
+  }
+  // Grafico a linee con scala logaritmica, mirino e tooltip.
+  function linee(el, o) {
+    el.replaceChildren();
+    const W = Math.max(280, el.clientWidth || 600), H = o.altezza || 300;
+    const svg = d3.select(el).append('svg').attr('class', 'bt-svg').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', o.aria);
+    const tutti = o.serie.flatMap((s) => s.punti.map((p) => p.y));
+    const ymin = d3.min(tutti) * 0.85, ymax = d3.max(tutti) * 1.15;
+    const ticks = tickLog(ymin, ymax);
+    const sx = larghezza(svg, ticks.map(usdBreve)) + 10;
+    const m = { t: 8, r: 14, b: 26, l: sx };
+    const y = d3.scaleLog().domain([ymin, ymax]).range([H - m.b, m.t]);
+    let x;
+    if (o.tipo === 'tempo') {
+      x = d3.scaleUtc().domain(d3.extent(o.serie[0].punti, (p) => p.x)).range([m.l, W - m.r]);
+    } else {
+      x = d3.scalePoint().domain(o.dominio).range([m.l, W - m.r]).padding(0.3);
+    }
+    svg.append('g').selectAll('line').data(ticks).join('line')
+      .attr('x1', m.l).attr('x2', W - m.r).attr('y1', (v) => y(v)).attr('y2', (v) => y(v))
+      .attr('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(ticks).join('text')
+      .attr('x', m.l - 8).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text(usdBreve);
+    let xt;
+    if (o.tipo === 'tempo') {
+      const [a, b] = x.domain();
+      const anni = b.getUTCFullYear() - a.getUTCFullYear();
+      const passo = Math.max(1, Math.ceil(anni / Math.max(1, Math.floor((W - m.l - m.r) / 56))));
+      xt = x.ticks(d3.utcYear.every(passo)).filter((d) => x(d) > m.l + 12 && x(d) < W - m.r - 12);
+      svg.append('g').selectAll('text').data(xt).join('text').attr('x', (d) => x(d)).attr('y', H - 6)
+        .attr('text-anchor', 'middle').text(d3.utcFormat('%Y'));
+    } else {
+      svg.append('g').selectAll('text').data(o.dominio).join('text').attr('x', (d) => x(d)).attr('y', H - 6)
+        .attr('text-anchor', 'middle').text(o.fmtX);
+    }
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-axis)');
+    const linea = d3.line().x((p) => x(p.x)).y((p) => y(p.y));
+    const g = svg.append('g');
+    o.serie.forEach((s) => {
+      g.append('path').attr('class', 'ln s-' + s.k).attr('d', linea(s.punti)).attr('fill', 'none')
+        .attr('stroke', colore(s.k)).attr('stroke-width', 2).attr('stroke-linejoin', 'round')
+        .attr('stroke-dasharray', s.k === 'compra_e_tieni' ? '5 4' : null);
+      if (o.punti) {
+        g.append('g').selectAll('circle').data(s.punti).join('circle').attr('class', 'dt s-' + s.k)
+          .attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.y)).attr('r', 4)
+          .attr('fill', colore(s.k)).attr('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+      }
+    });
+    // Mirino e tooltip
+    const xs = o.serie[0].punti.map((p) => p.x);
+    const mirino = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    const pallini = svg.append('g').style('display', 'none');
+    const tip = document.createElement('div'); tip.className = 'bt-tip'; tip.hidden = true; el.append(tip);
+    function mostra(evento) {
+      const [px] = d3.pointer(evento, svg.node());
+      let i;
+      if (o.tipo === 'tempo') {
+        const t = x.invert(px); i = d3.bisector((d) => d).center(xs, t);
+      } else {
+        i = d3.leastIndex(xs, (a, b) => Math.abs(x(a) - px) - Math.abs(x(b) - px));
+      }
+      if (i == null || i < 0) return;
+      const cx = x(xs[i]);
+      mirino.attr('x1', cx).attr('x2', cx).style('display', null);
+      const valori = o.serie.map((s) => ({ k: s.k, v: s.punti[i] ? s.punti[i].y : null })).filter((r) => r.v != null);
+      pallini.style('display', null).selectAll('circle').data(valori).join('circle').attr('cx', cx).attr('cy', (r) => y(r.v))
+        .attr('r', 4).attr('fill', (r) => colore(r.k)).attr('stroke', 'var(--color-panel)').attr('stroke-width', 2);
+      tip.replaceChildren();
+      const h = document.createElement('div'); h.className = 'bt-tip-h';
+      h.textContent = o.tipo === 'tempo' ? data(d3.utcFormat('%Y-%m-%d')(xs[i])) : o.fmtX(xs[i]);
+      tip.append(h);
+      valori.sort((a, b) => b.v - a.v).forEach((r) => {
+        const riga = document.createElement('div'); riga.className = 'bt-tip-r';
+        const n = document.createElement('span');
+        const sw = document.createElement('span'); sw.className = 'bt-sw' + (r.k === 'compra_e_tieni' ? ' is-dash' : '');
+        sw.style.color = colore(r.k); sw.style.marginRight = '6px';
+        n.append(sw, document.createTextNode(nomeSerie(el, r.k)));
+        const v = document.createElement('span'); v.textContent = usd(r.v);
+        riga.append(n, v); tip.append(riga);
+      });
+      tip.hidden = false;
+      const tw = tip.offsetWidth, sinistra = cx + 14 + tw > W ? cx - 14 - tw : cx + 14;
+      tip.style.left = Math.max(0, sinistra) + 'px'; tip.style.top = m.t + 'px';
+    }
+    function nascondi() { mirino.style('display', 'none'); pallini.style('display', 'none'); tip.hidden = true; }
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+      .attr('fill', 'transparent').style('touch-action', 'pan-y')
+      .on('pointermove', mostra).on('pointerdown', mostra).on('pointerleave', nascondi);
+  }
+  return { ORDINE, usd, usdBreve, pct, pctSegno, pctFine, data, colore, pronto, errore, numero, linee, parse };
+})();
+</script>
+
+<script>
+dash.calc('sintesi', {
+  title: 'Riepilogo: quante strategie battono il compra e tieni',
+  description: 'Conta le strategie con valore finale più alto del compra e tieni, con commissione 0,1% e con commissione 1%, e trova la migliore.',
+  inputs: ['strategie', 'costi'],
+  fn: (strategie, costi) => {
+    const bh = strategie.find((s) => s.chiave === 'compra_e_tieni');
+    const altre = strategie.filter((s) => s.chiave !== 'compra_e_tieni');
+    if (!bh || !altre.length) return [];
+    const migliore = altre.reduce((a, b) => (b.finale > a.finale ? b : a));
+    const all1 = costi.filter((c) => Number(c.commissione) === 0.01);
+    const bh1 = all1.find((c) => c.serie === 'compra_e_tieni');
+    const battono1 = bh1 ? all1.filter((c) => c.serie !== 'compra_e_tieni' && c.finale > bh1.finale).length : null;
+    return [{
+      totale: altre.length,
+      battono: altre.filter((s) => s.finale > bh.finale).length,
+      battono_1pct: battono1,
+      migliore_nome: migliore.nome,
+      migliore_finale: migliore.finale,
+    }];
+  },
+});
+</script>
+
+<script>
+(function () {
+  const b = window.bt, id = (v) => String(v);
+  b.numero('sint-totale', 'sintesi', 'totale', id);
+  b.numero('sint-battono', 'sintesi', 'battono', id);
+  b.numero('sint-battono1', 'sintesi', 'battono_1pct', id);
+  b.numero('sint-migliore', 'sintesi', 'migliore_finale', b.usd);
+  b.numero('sint-migliore-nome', 'sintesi', 'migliore_nome', id);
+  b.numero('info-capitale', 'info', 'capitale', b.usd);
+  b.numero('info-da', 'info', 'da', b.data);
+  b.numero('info-a', 'info', 'a', b.data);
+  b.numero('info-comm', 'info', 'commissione', b.pctFine);
+  b.numero('info-slip', 'info', 'slippage', b.pctFine);
+  b.numero('bh-finale', 'strategie', 'finale', b.usd, ['chiave', 'compra_e_tieni']);
+  b.numero('bh-dd', 'strategie', 'max_drawdown', b.pctSegno, ['chiave', 'compra_e_tieni']);
+  b.numero('mon-mediana', 'moneta', 'mediana', b.usd);
+  b.numero('mon-prove', 'moneta', 'prove', id);
+  b.numero('mon-p10', 'moneta', 'p10', b.usd);
+  b.numero('mon-p90', 'moneta', 'p90', b.usd);
+  b.numero('of-comb', 'overfitting', 'combinazioni', id);
+  b.numero('of-allena-a', 'overfitting', 'allena_a', b.data);
+  b.numero('of-veloce', 'overfitting', 'veloce', id);
+  b.numero('of-lenta', 'overfitting', 'lenta', id);
+  b.numero('of-pass-s', 'overfitting', 'passato_strategia', b.usd);
+  b.numero('of-pass-b', 'overfitting', 'passato_compra_e_tieni', b.usd);
+  b.numero('of-ver-da', 'overfitting', 'verifica_da', b.data);
+  b.numero('of-fut-s', 'overfitting', 'futuro_strategia', b.usd);
+  b.numero('of-fut-b', 'overfitting', 'futuro_compra_e_tieni', b.usd);
+  b.numero('of-posto', 'overfitting', 'posto', id);
+  b.numero('of-su', 'overfitting', 'su', id);
+  b.numero('acc-rata', 'accumulo', 'rata', b.usd);
+  b.numero('acc-rate', 'accumulo', 'rate', id);
+  b.numero('acc-versato', 'accumulo', 'versato', b.usd);
+  b.numero('acc-finale', 'accumulo', 'finale', b.usd);
+
+  // Colori delle legende e evidenziazione di una linea.
+  document.querySelectorAll('.bt-lg[data-serie]').forEach((btn) => {
+    const sw = btn.querySelector('.bt-sw');
+    if (sw) sw.style.color = b.colore(btn.dataset.serie);
+  });
+  function aggiorna(card, sopra) {
+    const chart = card.querySelector('.bt-chart');
+    if (!chart) return;
+    const scelte = new Set();
+    card.querySelectorAll('.bt-lg[aria-pressed="true"]').forEach((x) => scelte.add(x.dataset.serie));
+    if (sopra) scelte.add(sopra);
+    const classi = ['bt-chart'];
+    if (chart.classList.contains('bt-short')) classi.push('bt-short');
+    if (chart.classList.contains('dash-skeleton')) classi.push('dash-skeleton');
+    if (scelte.size) { classi.push('has-focus'); scelte.forEach((k) => classi.push('f-' + k)); }
+    chart.setAttribute('class', classi.join(' '));
+  }
+  document.querySelectorAll('.bt-card').forEach((card) => {
+    card.querySelectorAll('.bt-lg[data-serie]').forEach((btn) => {
+      btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') aggiorna(card, btn.dataset.serie); });
+      btn.addEventListener('pointerleave', () => aggiorna(card));
+      btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) aggiorna(card, btn.dataset.serie); });
+      btn.addEventListener('blur', () => aggiorna(card));
+      btn.addEventListener('click', () => {
+        btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        aggiorna(card);
+      });
+    });
+  });
+
+  // Grafico: valore nel tempo.
+  dash.draw('curve', (el) => {
+    const d = dash.data('curve');
+    b.pronto(el, d);
+    if (d.status !== 'ok') { b.errore(el, d); return; }
+    const gruppi = d3.group(d.data, (r) => r.serie);
+    const serie = b.ORDINE.filter((k) => gruppi.has(k)).map((k) => ({
+      k, punti: gruppi.get(k).map((r) => ({ x: b.parse(r.data), y: Number(r.valore) })).filter((p) => p.y > 0),
+    }));
+    if (!serie.length) { el.textContent = '\u2014'; return; }
+    b.linee(el, { serie, tipo: 'tempo', altezza: el.clientWidth < 500 ? 260 : 340,
+      aria: 'Grafico a linee del valore di 1.000 dollari nel tempo per sei strategie, in scala logaritmica.' });
+  });
+
+  // Grafico: commissioni.
+  dash.draw('costi', (el) => {
+    const d = dash.data('costi');
+    b.pronto(el, d);
+    if (d.status !== 'ok') { b.errore(el, d); return; }
+    const dominio = Array.from(new Set(d.data.map((r) => Number(r.commissione)))).sort((a, c) => a - c);
+    const gruppi = d3.group(d.data, (r) => r.serie);
+    const serie = b.ORDINE.filter((k) => gruppi.has(k)).map((k) => ({
+      k, punti: dominio.map((c) => { const r = gruppi.get(k).find((x) => Number(x.commissione) === c); return { x: c, y: r ? Number(r.finale) : null }; }).filter((p) => p.y > 0),
+    }));
+    b.linee(el, { serie, tipo: 'punti', dominio, fmtX: b.pctFine, punti: true, altezza: 260,
+      aria: 'Grafico del valore finale di ogni strategia al crescere della commissione per operazione.' });
+  });
+
+  // Grafico: verifica della strategia ottimizzata.
+  dash.draw('overfit', (el) => {
+    const d = dash.data('overfitting_curve');
+    b.pronto(el, d);
+    if (d.status !== 'ok') { b.errore(el, d); return; }
+    const gruppi = d3.group(d.data, (r) => r.serie);
+    const serie = ['strategia', 'compra_e_tieni'].filter((k) => gruppi.has(k)).map((k) => ({
+      k, punti: gruppi.get(k).map((r) => ({ x: b.parse(r.data), y: Number(r.valore) })).filter((p) => p.y > 0),
+    }));
+    b.linee(el, { serie, tipo: 'tempo', altezza: 260,
+      aria: 'Grafico del valore della strategia ottimizzata e del compra e tieni nel periodo di verifica.' });
+  });
+
+  // Barre: valore finale contro la fascia dei bot a caso.
+  function scalaBarre(larg) {
+    const s = dash.data('strategie'), m = dash.data('moneta');
+    if (s.status !== 'ok' || m.status !== 'ok' || !s.data.length || !m.data.length) return null;
+    const mon = m.data[0];
+    const valori = s.data.map((r) => Number(r.finale)).concat([Number(mon.p10), Number(mon.p90)]);
+    const x = d3.scaleLog().domain([d3.min(valori) * 0.7, d3.max(valori) * 1.1]).range([0, Math.max(60, larg - 70)]);
+    return { x, mon, righe: s.data, stato: 'ok' };
+  }
+  dash.draw('barra', (el) => {
+    const s = dash.data('strategie'), m = dash.data('moneta');
+    b.pronto(el, s.status === 'loading' ? s : m);
+    const W = Math.max(120, el.clientWidth || 300), H = 26;
+    const sc = scalaBarre(W);
+    if (!sc) { b.errore(el, s.status !== 'ok' ? s : m); return; }
+    const riga = sc.righe.find((r) => r.chiave === el.dataset.serie);
+    el.replaceChildren();
+    if (!riga) { el.textContent = '\u2014'; return; }
+    const { x, mon } = sc;
+    const svg = d3.select(el).append('svg').attr('class', 'bt-svg').attr('width', W).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Valore finale ' + b.usd(riga.finale));
+    svg.append('rect').attr('x', x(mon.p10)).attr('width', x(mon.p90) - x(mon.p10)).attr('y', 0).attr('height', H)
+      .attr('fill', 'var(--cds-chart-muted)').attr('opacity', 0.5);
+    svg.append('line').attr('x1', x(mon.mediana)).attr('x2', x(mon.mediana)).attr('y1', 0).attr('y2', H)
+      .attr('stroke', 'var(--cds-chart-reference)').attr('stroke-width', 2).attr('stroke-dasharray', '3 3');
+    const fine = Math.max(4, x(riga.finale));
+    svg.append('rect').attr('x', 0).attr('y', 7).attr('height', 12).attr('width', fine).attr('rx', 4)
+      .style('fill', b.colore(riga.chiave));
+    svg.append('text').attr('x', fine + 6).attr('y', 13).attr('dy', '0.32em').text(b.usd(riga.finale))
+      .style('fill', 'var(--color-fg)').style('font-variant-numeric', 'tabular-nums');
+  });
+  dash.draw('barra-asse', (el) => {
+    const W = Math.max(120, el.clientWidth || 300);
+    const sc = scalaBarre(W);
+    el.replaceChildren();
+    if (!sc) { el.textContent = ''; return; }
+    const svg = d3.select(el).append('svg').attr('class', 'bt-svg').attr('width', W).attr('height', 22).attr('aria-hidden', 'true');
+    let t = tickLog(sc.x.domain()[0], sc.x.domain()[1]);
+    if (W < 260) t = t.filter((v) => /^1/.test(String(v)));
+    svg.selectAll('text').data(t).join('text').attr('x', (v) => sc.x(v)).attr('y', 14).attr('text-anchor', 'middle').text(b.usdBreve);
+  });
+  function tickLog(min, max) {
+    const tutti = [];
+    for (let e = 1; e <= 7; e++) [1, 3].forEach((m) => tutti.push(m * Math.pow(10, e)));
+    return tutti.filter((v) => v >= min && v <= max);
+  }
+
+  // Tabelle.
+  function cella(tr, testo, classe) {
+    const td = document.createElement('td'); td.textContent = testo; if (classe) td.className = classe; tr.append(td); return td;
+  }
+  dash.draw('tab-strategie', (tb) => {
+    const d = dash.data('strategie');
+    tb.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = r.chiave;
+      const td = document.createElement('td'); td.className = 'bt-name';
+      const n = document.createElement('span'); n.textContent = r.nome;
+      const sp = document.createElement('small'); sp.textContent = r.spiega;
+      td.append(n, sp); tr.append(td);
+      cella(tr, b.usd(r.finale)); cella(tr, b.pctSegno(r.annuo)); cella(tr, b.pctSegno(r.max_drawdown));
+      cella(tr, String(r.operazioni)); cella(tr, r.vincenti == null ? '\u2014' : b.pct(r.vincenti));
+      cella(tr, b.usd(r.commissioni)); cella(tr, b.pct(r.tempo_dentro)); cella(tr, b.pct(r.batte_moneta));
+      tb.append(tr);
+    });
+  });
+  dash.draw('tab-partenze', (tb) => {
+    const d = dash.data('partenze');
+    tb.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = String(r.anno);
+      cella(tr, String(r.anno));
+      b.ORDINE.forEach((k) => cella(tr, b.usd(r[k]), k !== 'compra_e_tieni' && r[k] > r.compra_e_tieni ? 'is-win' : ''));
+      tb.append(tr);
+    });
+  });
+  dash.draw('tab-anni', (tb) => {
+    const d = dash.data('anni');
+    tb.replaceChildren();
+    if (d.status !== 'ok') return;
+    d.data.forEach((r) => {
+      const tr = document.createElement('tr'); tr.dataset.key = String(r.anno);
+      cella(tr, String(r.anno));
+      b.ORDINE.forEach((k) => cella(tr, r[k] == null ? '\u2014' : b.pctSegno(r[k]), r[k] > 0 ? 'is-pos' : r[k] < 0 ? 'is-neg' : ''));
+      tb.append(tr);
+    });
+  });
+})();
+</script>
