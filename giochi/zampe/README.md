@@ -15,10 +15,12 @@ Non serve nessun passaggio di build.
 | Classi, mosse e ultimate | `src/data/classes.js` |
 | Terreni della ruota | `src/data/terrains.js` |
 | Armi, prezzi, ricompense | `src/data/items.js` |
+| Albero dei talenti e Stelle | `src/data/talents.js` |
 | Sprite in pixel art | `src/data/sprites.js` |
 | Eventi della mappa | `src/scenes/Event.js` |
 | Regole del combattimento | `src/core/battle.js` |
 | Mappa e nemici | `src/core/run.js` |
+| Salvataggio di Stelle e talenti | `src/core/meta.js` |
 
 ## Librerie
 

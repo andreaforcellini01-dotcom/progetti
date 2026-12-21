@@ -42,7 +42,7 @@ export function newRun(starterAnimal, starterClass) {
     map: generateMap(),
     position: null,
     visited: [],
-    log: { battles: 0, coins: 0, recruits: 0 },
+    log: { battles: 0, coins: 0, recruits: 0, elites: 0 },
     over: null, // 'win' | 'lose'
   };
 }

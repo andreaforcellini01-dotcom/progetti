@@ -4,7 +4,8 @@ import { TERRAINS } from '../data/terrains.js';
 import { computeStats, charName, recruitLevel, gainXp, makeCharacter } from '../core/stats.js';
 import { CLASSES, CLASS_IDS } from '../data/classes.js';
 import { RECRUITABLE } from '../data/animals.js';
-import { pick, randomRecruit, wheelTerrains, clearRun, nodeById, depthOf, saveRun } from '../core/run.js';
+import { pick, randomRecruit, wheelTerrains, clearRun, nodeById, depthOf, saveRun, bossFloorOf } from '../core/run.js';
+import { starsForRun, awardStars, getMeta } from '../core/meta.js';
 import { G, go, goMap } from '../state.js';
 
 const healAll = (run, ratio) => run.team.forEach(c => { const m = computeStats(c).hp; c.hp = Math.max(1, Math.min(m, c.hp + Math.round(m * ratio))); });
@@ -390,11 +391,21 @@ export class End extends Phaser.Scene {
       else this.tweens.add({ targets: s, y: 316, duration: 300, yoyo: true, repeat: -1, delay: i * 120, ease: 'Quad.easeOut' });
       T(this, x, 340, charName(c), { size: 14, ox: 0.5, bold: true });
     });
-    panel(this, 300, 376, 360, 80);
-    T(this, 480, 390, `Battaglie vinte: ${run.log.battles}\nCroccantini guadagnati: ${run.log.coins}   Reclute: ${run.log.recruits}`, { size: 15, ox: 0.5, align: 'center', lineSpacing: 6 });
-    // pulsanti in fila, centrati: quando ci sara' l'albero dei talenti basta aggiungerlo a questa lista
+    panel(this, 140, 370, 330, 96);
+    T(this, 305, 384, `Battaglie vinte: ${run.log.battles}\nÉlite battute: ${run.log.elites || 0}   Reclute: ${run.log.recruits}\nCroccantini guadagnati: ${run.log.coins}`, { size: 15, ox: 0.5, align: 'center', lineSpacing: 5 });
+    // Stelle per l'albero dei talenti (una volta sola per run)
+    const here = run.position ? nodeById(run, run.position) : null;
+    const completed = win ? bossFloorOf(run) : here ? here.floor : 0;
+    const stars = starsForRun({ completed, elites: run.log.elites || 0, win });
+    if (!run.starsGiven) { run.starsGiven = stars.total; awardStars(stars.total, win); }
+    panel(this, 490, 370, 330, 96, { line: C.yellowN });
+    T(this, 655, 380, `Stelle guadagnate: +${stars.total} ★`, { size: 19, bold: true, ox: 0.5, color: C.yellow });
+    T(this, 655, 408, (stars.parts.length ? stars.parts.map(p => `${p[0]}: ${p[1]}`).join(' · ') : 'Nessuna: prova ad andare più lontano') + `\nOra hai ${getMeta().stars} ★ da spendere.`,
+      { size: 13, ox: 0.5, align: 'center', wrap: 310, lineSpacing: 2 });
+    // pulsanti in fila, centrati
     const actions = [
       ['Menu principale', () => { G.run = null; go(this, 'Title'); }, 0x3d3460],
+      ['Albero dei talenti', () => go(this, 'Talents', { from: 'End', cls: run.team[0] && run.team[0].cls }), 0xb8892a],
       ['Nuova run', () => { G.run = null; go(this, 'Starter'); }, 0xc0463a],
     ];
     const bw = 220, gap = 24;

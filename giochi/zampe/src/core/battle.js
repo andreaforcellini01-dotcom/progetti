@@ -5,24 +5,27 @@ import { CLASSES } from '../data/classes.js';
 import { TERRAINS, TERRAIN_ANIMAL_MOD, TERRAIN_CLASS_MOD } from '../data/terrains.js';
 import { WEAPONS } from '../data/items.js';
 import { computeStats, charName, movePowerMult, moveCooldown } from './stats.js';
+import { talentFx, patchMove, NO_TALENTS } from './meta.js';
 
 const rand = () => Math.random();
 const ULT_MAX = 100;
-const ultRate = b => (T(b).special === 'fastUlt' ? 1.5 : 1);
+const ultRate = (b, f) => (T(b).special === 'fastUlt' ? 1.5 : 1)
+  * (1 + f.tal.ultRate + (f.tal.terrUlt.includes(b.terrain) ? 0.25 : 0));
 const freshSt = () => ({ poison: 0, poisonDmg: 0, stun: 0, taunt: 0, defBuff: 0, shield: 0, critNext: false,
   buff: 0, buffAmt: 0, weak: 0, weakAmt: 0, harden: 0, hardenAmt: 0, guard: 0, guardBy: null });
 
 export function createBattle(playerChars, enemyChars, terrainId) {
   const mk = (ch, side, pos) => {
     const stats = computeStats(ch);
+    const tal = side === 'p' && !ch.title ? talentFx(ch.cls) : NO_TALENTS;
     return {
       id: `${side}${pos}`, side, pos, ref: ch,
       name: charName(ch), animal: ch.animal, cls: ch.cls, title: ch.title,
       stats, hp: Math.min(ch.hp, stats.hp),
       moveLevels: ch.moveLevels.slice(), weapon: ch.weapon,
-      cooldowns: {}, charge: 0, ultUsed: false,
+      cooldowns: {}, charge: Math.min(ULT_MAX, tal.ultStart), ultUsed: false, ult2: false, tal,
       st: freshSt(),
-      setteVite: false, grasso: false, firstHitDone: false, ko: false,
+      setteVite: false, grasso: false, lastStand: false, firstHitDone: false, ko: false,
     };
   };
   const b = {
@@ -42,17 +45,20 @@ export const byId = (b, id) => all(b).find(f => f.id === id);
 const T = b => TERRAINS[b.terrain];
 
 // ----- modificatori del terreno -----
+// Talenti: "Veterano" e simili dimezzano i malus; alcuni danno +10% in terreni scelti.
 export function animalTerrainMod(b, f) {
   const t = T(b);
   if (t.animalsUp.includes(f.animal)) return TERRAIN_ANIMAL_MOD;
-  if (t.animalsDown.includes(f.animal)) return -TERRAIN_ANIMAL_MOD;
+  if (t.animalsDown.includes(f.animal)) return -TERRAIN_ANIMAL_MOD * (f.tal && f.tal.softMalus ? 0.5 : 1);
   return 0;
 }
 export function classTerrainMod(b, f) {
   const t = T(b);
-  if (t.classesUp.includes(f.cls)) return TERRAIN_CLASS_MOD;
-  if (t.classesDown.includes(f.cls)) return -TERRAIN_CLASS_MOD;
-  return 0;
+  let m = 0;
+  if (t.classesUp.includes(f.cls)) m = TERRAIN_CLASS_MOD;
+  if (t.classesDown.includes(f.cls)) m = -TERRAIN_CLASS_MOD * (f.tal && f.tal.softMalus ? 0.5 : 1);
+  if (f.tal && f.tal.terrUp.includes(b.terrain)) m += TERRAIN_CLASS_MOD;
+  return m;
 }
 
 export function effStat(b, f, k) {
@@ -68,10 +74,10 @@ export function effStat(b, f, k) {
 export function terrainEffectsFor(b, f) {
   const out = [];
   const am = animalTerrainMod(b, f), cm = classTerrainMod(b, f);
-  if (am > 0) out.push({ good: true, text: `${ANIMALS[f.animal].name}: +10% Difesa, Spirito e Velocità` });
-  if (am < 0) out.push({ good: false, text: `${ANIMALS[f.animal].name}: -10% Difesa, Spirito e Velocità` });
-  if (cm > 0) out.push({ good: true, text: `${CLASSES[f.cls].name}: +10% danno e cure delle mosse` });
-  if (cm < 0) out.push({ good: false, text: `${CLASSES[f.cls].name}: -10% danno e cure delle mosse` });
+  const p = v => `${v > 0 ? '+' : '-'}${Math.round(Math.abs(v) * 100)}%`;
+  if (am) out.push({ good: am > 0, text: `${ANIMALS[f.animal].name}: ${p(am)} Difesa, Spirito e Velocità` });
+  if (cm) out.push({ good: cm > 0, text: `${CLASSES[f.cls].name}: ${p(cm)} danno e cure delle mosse` });
+  if (f.tal && f.tal.terrUlt.includes(b.terrain)) out.push({ good: true, text: 'Talento: ultimate +25% di carica' });
   const t = T(b);
   if (t.special === 'slow' && am <= 0) out.push({ good: false, text: 'Neve: -10% Velocità' });
   if (t.special === 'burn' && f.animal !== 'lucertola') out.push({ good: false, text: 'Vulcano: -3% HP a fine round' });
@@ -83,7 +89,11 @@ export function terrainEffectsFor(b, f) {
 
 // ----- mosse -----
 export function getMove(f, ref) {
-  return ref === 'ult' ? CLASSES[f.cls].ultimate : CLASSES[f.cls].moves[ref];
+  const base = ref === 'ult' ? CLASSES[f.cls].ultimate : CLASSES[f.cls].moves[ref];
+  const m = patchMove(base, f.tal);
+  // talento "Doppia tempesta": la seconda ultimate fa il 60%
+  if (ref === 'ult' && f.ult2 && m.power) return { ...m, power: m.power * 0.6 };
+  return m;
 }
 
 export function moveReady(f, ref) {
@@ -202,11 +212,17 @@ function applyDamage(b, attacker, target, amount, ev, info = {}) {
     target.setteVite = true; survived = true;
     dmg = target.hp - 1;
   }
+  let stand = false;
+  if (dmg >= target.hp && target.tal.flags.lastStand && !target.lastStand) {
+    target.lastStand = true; stand = true;
+    dmg = target.hp - 1;
+  }
   target.hp = Math.max(0, target.hp - dmg);
-  if (!info.poison && !info.burn) target.charge = Math.min(ULT_MAX, target.charge + (dmg / target.stats.hp) * 45 * ultRate(b));
+  if (!info.poison && !info.burn) target.charge = Math.min(ULT_MAX, target.charge + (dmg / target.stats.hp) * 45 * ultRate(b, target));
   ev.push({ t: 'dmg', target: target.id, amount: dmg, absorbed, crit: !!info.crit, poison: !!info.poison, burn: !!info.burn });
   if (survived) ev.push({ t: 'survive', target: target.id, text: 'Sette vite!' });
   if (fat) ev.push({ t: 'survive', target: target.id, text: 'Strato di grasso!' });
+  if (stand) ev.push({ t: 'survive', target: target.id, text: 'Ultimo baluardo!' });
   if (target.hp <= 0) { target.ko = true; target.st = freshSt(); ev.push({ t: 'ko', target: target.id }); }
   return dmg;
 }
@@ -238,7 +254,11 @@ function damageRoll(b, actor, target, move, level, forceCrit) {
   if (actor.st.buff > 0) M *= 1 + actor.st.buffAmt;
   if (actor.st.weak > 0) M *= 1 - actor.st.weakAmt;
   if (target.st.harden > 0) M *= 1 - target.st.hardenAmt;
-  let critChance = 0.05 + (T(b).id === 'notte' ? 0.05 : 0);
+  // talenti
+  if (actor.tal.flags.fury && actor.hp < actor.stats.hp / 2) M *= 1.25;
+  if (actor.tal.flags.hunter && target.st.poison > 0) M *= 1.4;
+  if (target.st.weak > 0 && alive(allies(b, actor)).some(x => x.tal.flags.dissonance)) M *= 1.15;
+  let critChance = 0.05 + actor.tal.crit + (T(b).id === 'notte' ? 0.05 : 0);
   if (w && w.passive && w.passive.type === 'crit') critChance += w.passive.bonus;
   const crit = forceCrit || rand() < critChance;
   if (crit) M *= 1.5;
@@ -253,11 +273,15 @@ export function act(b, actor, ref, targetId) {
   const level = ref === 'ult' ? 1 : actor.moveLevels[ref];
   const ev = [{ t: 'move', actor: actor.id, move: move.name, ult: ref === 'ult', kind: move.kind, target: move.target, cls: actor.cls }];
 
-  if (ref === 'ult') { actor.ultUsed = true; actor.charge = 0; }
-  else {
+  if (ref === 'ult') {
+    actor.charge = 0;
+    // talento "Doppia tempesta": la prima volta l'ultimate resta disponibile (si ricarica da zero)
+    if (actor.tal.flags.ultTwice && !actor.ult2) actor.ult2 = true;
+    else actor.ultUsed = true;
+  } else {
     const cd = moveCooldown(move, level);
     if (cd) actor.cooldowns[ref] = cd + 1; // +1 perche' scala all'inizio del prossimo turno
-    actor.charge = Math.min(ULT_MAX, actor.charge + 15 * ultRate(b));
+    actor.charge = Math.min(ULT_MAX, actor.charge + 15 * ultRate(b, actor));
   }
 
   const valid = validTargets(b, actor, move);
@@ -273,15 +297,22 @@ export function act(b, actor, ref, targetId) {
     const turnsFor = tg => (move.turns || 0) + (tg === actor ? 1 : 0); // chi agisce scala un turno subito
     const healMult = (1 + classTerrainMod(b, actor)) * movePowerMult(level) * weaponMoveMult(actor, move) * (T(b).special === 'lowHeal' ? 0.85 : 1);
     const heal = (tg, amt, note) => {
-      amt = Math.min(Math.max(1, Math.round(amt)), tg.stats.hp - tg.hp);
+      const raw = Math.max(1, Math.round(amt));
+      amt = Math.min(raw, tg.stats.hp - tg.hp);
       if (amt > 0) { tg.hp += amt; ev.push({ t: 'heal', target: tg.id, amount: amt, note }); }
+      // talento "Cura traboccante": quello che avanza diventa scudo
+      const extra = Math.round((raw - Math.max(0, amt)) * 0.5);
+      if (actor.tal.flags.overheal && extra > 0) { tg.st.shield += extra; ev.push({ t: 'shield', target: tg.id, amount: extra }); }
     };
     if (move.taunt) { actor.st.taunt = move.taunt + 1; actor.st.defBuff = move.defBuff || 0; ev.push({ t: 'status', target: actor.id, status: 'taunt', text: 'Provocazione' }); }
     if (move.revive) {
-      const down = allies(b, actor).find(x => x.ko);
-      if (down) {
-        down.ko = false; down.st = freshSt(); down.hp = Math.max(1, Math.round(down.stats.hp * move.revive));
-        ev.push({ t: 'revive', target: down.id, amount: down.hp });
+      const downs = allies(b, actor).filter(x => x.ko);
+      if (downs.length) {
+        // talento "Miracolo": rianima tutti
+        for (const down of move.reviveAll ? downs : downs.slice(0, 1)) {
+          down.ko = false; down.st = freshSt(); down.hp = Math.max(1, Math.round(down.stats.hp * move.revive));
+          ev.push({ t: 'revive', target: down.id, amount: down.hp });
+        }
         return ev;
       }
     }
@@ -305,39 +336,44 @@ export function act(b, actor, ref, targetId) {
         tg.st.shield += amt; ev.push({ t: 'shield', target: tg.id, amount: amt });
       }
       if (move.critNext) { tg.st.critNext = true; ev.push({ t: 'status', target: tg.id, status: 'crit', text: 'Mira!' }); }
+      if (move.chargeAll && tg !== actor && !tg.ultUsed) tg.charge = Math.min(ULT_MAX, tg.charge + move.chargeAll);
     }
     return ev;
   }
 
-  const hitOne = (tg) => {
+  const hitOne = (tg, mv = move) => {
     if (tg.ko) return;
     // Proteggi: il guardiano prende i colpi singoli diretti all'alleato
-    if (tg.st.guard > 0 && move.target !== 'allEnemies') {
+    if (tg.st.guard > 0 && mv.target !== 'allEnemies') {
       const gd = byId(b, tg.st.guardBy);
       if (gd && !gd.ko && gd !== tg && gd.side === tg.side) { ev.push({ t: 'status', target: gd.id, status: 'guard', text: 'Para il colpo!' }); tg = gd; }
     }
     if (T(b).special === 'dodge' && rand() < 0.1) { ev.push({ t: 'miss', target: tg.id }); return; }
     const forceCrit = actor.st.critNext;
-    const { dmg, crit } = damageRoll(b, actor, tg, move, level, forceCrit);
+    const { dmg, crit } = damageRoll(b, actor, tg, mv, level, forceCrit);
     const dealt = applyDamage(b, actor, tg, dmg, ev, { crit });
-    if (move.melee && tg.animal === 'riccio' && !actor.ko) {
+    if (mv.melee && tg.animal === 'riccio' && !actor.ko) {
       ev.push({ t: 'text', target: actor.id, text: 'Aculei!' });
       applyDamage(b, null, actor, Math.max(1, dealt * 0.15), ev, { burn: true });
     }
+    if (mv.kind === 'phys' && tg.tal.flags.thorns && !actor.ko && dealt > 0) {
+      ev.push({ t: 'text', target: actor.id, text: 'Spine!' });
+      applyDamage(b, null, actor, Math.max(1, dealt * 0.25), ev, { burn: true });
+    }
     const calm = tg.animal === 'capibara';
-    if (!tg.ko && calm && (move.poison || move.stun)) ev.push({ t: 'status', target: tg.id, status: 'immune', text: 'Calma: immune' });
-    if (!tg.ko && !calm && move.poison) {
-      let turns = move.poison;
+    if (!tg.ko && calm && (mv.poison || mv.stun)) ev.push({ t: 'status', target: tg.id, status: 'immune', text: 'Calma: immune' });
+    if (!tg.ko && !calm && mv.poison) {
+      let turns = mv.poison;
       const w = actor.weapon && WEAPONS[actor.weapon];
       if (w && w.passive && w.passive.type === 'poisonTerrain' && w.passive.terrain === b.terrain) turns += w.passive.bonus;
       tg.st.poison = Math.max(tg.st.poison, turns);
       tg.st.poisonDmg = Math.round(tg.stats.hp * 0.05);
       ev.push({ t: 'status', target: tg.id, status: 'poison', text: 'Avvelenato' });
     }
-    if (!tg.ko && !calm && move.stun) { tg.st.stun = move.stun; ev.push({ t: 'status', target: tg.id, status: 'stun', text: 'Stordito' }); }
-    if (!tg.ko && move.weaken) {
-      setTimed(tg, 'weak', move.turns, move.weaken);
-      ev.push({ t: 'status', target: tg.id, status: 'weak', text: `Danno -${Math.round(move.weaken * 100)}%` });
+    if (!tg.ko && !calm && mv.stun) { tg.st.stun = mv.stun; ev.push({ t: 'status', target: tg.id, status: 'stun', text: 'Stordito' }); }
+    if (!tg.ko && mv.weaken) {
+      setTimed(tg, 'weak', mv.turns, mv.weaken);
+      ev.push({ t: 'status', target: tg.id, status: 'weak', text: `Danno -${Math.round(mv.weaken * 100)}%` });
     }
   };
 
@@ -349,6 +385,11 @@ export function act(b, actor, ref, targetId) {
     }
   } else {
     for (const tg of targets) hitOne(tg);
+    // talento "Eco arcano": un secondo colpo piu' debole su un altro nemico
+    if (move.echo && targets.length === 1) {
+      const others = alive(foes(b, actor)).filter(x => x !== targets[0]);
+      if (others.length) hitOne(others[Math.floor(rand() * others.length)], { ...move, power: move.power * move.echo, stun: 0, poison: 0, weaken: 0 });
+    }
   }
   actor.st.critNext = false;
   actor.firstHitDone = true;

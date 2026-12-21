@@ -1,6 +1,7 @@
 import { ANIMALS } from '../data/animals.js';
 import { CLASSES } from '../data/classes.js';
 import { WEAPONS, XP } from '../data/items.js';
+import { talentFx } from './meta.js';
 
 let uidCounter = 0;
 export function newUid(prefix = 'c') {
@@ -33,9 +34,11 @@ export function computeStats(ch) {
   const a = ANIMALS[ch.animal].stats;
   const c = CLASSES[ch.cls].bonus;
   const w = ch.weapon ? WEAPONS[ch.weapon].stats : {};
+  // i talenti valgono solo per la tua squadra: i nemici hanno sempre un titolo (selvatico, élite, Boss)
+  const t = ch.title ? {} : talentFx(ch.cls).stats;
   const out = {};
   for (const k of STAT_KEYS) {
-    let v = (a[k] || 0) + (c[k] || 0) + (w[k] || 0);
+    let v = ((a[k] || 0) + (c[k] || 0) + (w[k] || 0)) * (1 + (t[k] || 0));
     if (ch.scale !== 1) v = k === 'hp' ? v * ch.scale : v * (1 + (ch.scale - 1) * 0.5);
     v *= 1 + XP.statPerLevel * ((ch.level || 1) - 1);
     out[k] = Math.round(v);

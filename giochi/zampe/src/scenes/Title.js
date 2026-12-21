@@ -2,6 +2,7 @@ import { T, C, button, panel } from '../ui/widgets.js';
 import { buildTextures, fighterKey } from '../ui/textures.js';
 import { G, go } from '../state.js';
 import { loadRun, clearRun } from '../core/run.js';
+import { getMeta } from '../core/meta.js';
 
 export class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
@@ -40,6 +41,7 @@ export class Title extends Phaser.Scene {
       button(this, 480, y0 + 50, 240, 40, 'Continua la run', () => { G.run = saved; go(this, 'Map'); }, { color: 0x3d3460 });
     }
     button(this, 860, 40, 140, 40, 'Guida', () => go(this, 'Guide', { from: 'Title' }), { color: 0x3d3460, size: 18 });
+    button(this, 860, 90, 140, 40, `Talenti ★ ${getMeta().stars}`, () => go(this, 'Talents', { from: 'Title' }), { color: 0x3d3460, size: 18 });
     T(this, 950, 532, 'Prototipo · atto 1 · titolo provvisorio', { size: 13, ox: 1, oy: 1, color: '#2a1d2e' });
   }
 }

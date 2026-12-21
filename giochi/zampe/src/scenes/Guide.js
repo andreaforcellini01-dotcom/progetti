@@ -9,6 +9,7 @@ import { WEAPONS, ECONOMY, XP, MAX_TEAM, MAX_MOVE_LEVEL } from '../data/items.js
 import { STAT_NAMES } from '../core/stats.js';
 import { NODE_TYPES } from '../core/run.js';
 import { go } from '../state.js';
+import { STARS, TALENT_COST, TALENT_NEED } from '../data/talents.js';
 
 const pct = v => `${Math.round(v * 100)}%`;
 const names = (ids, table) => ids.filter(id => table[id]).map(id => table[id].name);
@@ -46,6 +47,17 @@ const BASICS = [
       `• Mosse: si potenziano fino al livello ${MAX_MOVE_LEVEL} al Riposo o allo Shop: +20% di potenza, e al livello 3 un turno di ricarica in meno.`,
       '• Armi: ogni arma è legata a una classe (vedi la scheda Classi). Una per personaggio.',
       '• Croccantini: la moneta del gioco. Si guadagnano vincendo e si spendono allo Shop per cure, mosse, armi, nuovi compagni e per togliere terreni dalla ruota.',
+    ],
+  },
+  {
+    name: 'Stelle e talenti',
+    text: () => [
+      `A fine run, vinta o persa, guadagni Stelle: 1 ogni ${STARS.perFloors} piani superati, ${STARS.elite} per ogni Élite (o sfidante) battuta, ${STARS.boss} per il boss e ${STARS.win} in più per la vittoria.`,
+      'Le Stelle si spendono nell\'Albero dei talenti (dal menu, dalla scelta iniziale o a fine run). I talenti sono permanenti.',
+      '• C\'è un albero per ogni classe: vale per tutti gli animali di quella classe nella tua squadra, anche quelli reclutati.',
+      `• 5 livelli: statistiche, statistiche avanzate, mosse, terreni e un talento finale. Costano ${TALENT_COST.join(', ')} Stelle l'uno.`,
+      `• Per sbloccare un livello servono ${TALENT_NEED} talenti del livello prima. Del talento finale se ne sceglie uno solo tra due.`,
+      '• Puoi azzerare un albero quando vuoi: ti ridà tutte le Stelle spese.',
     ],
   },
   {

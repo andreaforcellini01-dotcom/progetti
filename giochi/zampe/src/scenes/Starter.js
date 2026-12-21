@@ -4,6 +4,7 @@ import { ANIMALS, RECRUITABLE } from '../data/animals.js';
 import { CLASSES, CLASS_IDS } from '../data/classes.js';
 import { computeStats, makeCharacter, STAT_NAMES } from '../core/stats.js';
 import { newRun, saveRun } from '../core/run.js';
+import { ownedOf } from '../core/meta.js';
 import { G, go } from '../state.js';
 
 const STARTERS = RECRUITABLE;
@@ -62,11 +63,14 @@ export class Starter extends Phaser.Scene {
     }, { color: 0xc0463a, size: 19 });
     button(this, 90, 516, 120, 34, 'Indietro', () => go(this, 'Title'));
     button(this, 230, 516, 140, 34, 'Guida', () => go(this, 'Guide', { from: 'Starter', tab: 'classi' }));
+    this.talBtn = button(this, 384, 516, 150, 34, 'Talenti', () => go(this, 'Talents', { from: 'Starter', cls: this.cls }));
     this.refresh();
   }
 
   refresh() {
     Starter.last = { animal: this.animal, cls: this.cls };
+    const nTal = ownedOf(this.cls).length;
+    this.talBtn.setLabel(nTal ? `Talenti (${nTal})` : 'Talenti');
     this.animalBtns.forEach(({ id, ct }) => ct.draw(id === this.animal));
     this.classBtns.forEach(({ id, b }) => b.setAlpha(id === this.cls ? 1 : 0.55).setScale(id === this.cls ? 1.04 : 1));
     this.preview.setTexture(fighterKey(this.animal, this.cls));

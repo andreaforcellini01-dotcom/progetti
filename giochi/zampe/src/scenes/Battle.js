@@ -412,7 +412,8 @@ export class Battle extends Phaser.Scene {
         if (ref === 'ult') label = f.ultUsed ? `${mv.name} (usata)` : ready ? `★ ${mv.name}` : `${mv.name} ${Math.floor(f.charge)}%`;
         else if (!ready) label = `${mv.name} (tra ${f.cooldowns[ref]})`;
         const lvl = ref === 'ult' ? '' : `\nLivello ${f.moveLevels[ref]}. Ricarica: ${moveCooldown(mv, f.moveLevels[ref]) || 'nessuna'}.`;
-        const tip = `${mv.desc}${lvl}${ref === 'ult' ? '\nUna volta per battaglia, quando la barra viola è piena.' : ''}`;
+        const once = f.tal.flags.ultTwice ? '\nDue volte per battaglia (la seconda al 60%), quando la barra viola è piena.' : '\nUna volta per battaglia, quando la barra viola è piena.';
+        const tip = `${mv.desc}${lvl}${ref === 'ult' ? once : ''}`;
         const b = button(this, 128 + i * 236, 506, 224, 40, label, () => this.pickTarget(f, ref, resolve), {
           disabled: !ready, tip, size: 15, color: ref === 'ult' ? 0x8a5a1a : cls.color,
         });
@@ -594,6 +595,7 @@ export class Battle extends Phaser.Scene {
     this.actPanel.removeAll(true);
     if (result === 'win') {
       run.log.battles += 1;
+      if (this.isDuel || this.node.type === 'domatore') run.log.elites = (run.log.elites || 0) + 1;
       if (this.isBoss) { run.over = 'win'; go(this, 'End', { result: 'win' }); return; }
       const defeated = this.enemyChars;
       go(this, 'Reward', { type: this.isDuel ? 'duello' : this.node.type, defeated, floor: depthOf(G.run, this.node.floor), xpScale: xpScaleOf(G.run), terrain: this.terrain });
