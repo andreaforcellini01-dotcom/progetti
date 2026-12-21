@@ -32,7 +32,7 @@ export const WEAPON_PRICE = { comune: 50, rara: 120 };
 
 export const ECONOMY = {
   startCoins: 30,
-  reward: { battaglia: [15, 25], domatore: [40, 60], boss: [100, 100] },
+  reward: { battaglia: [15, 25], domatore: [40, 60], duello: [30, 40], boss: [100, 100] },
   healPrice: 30, healAmount: 0.5,
   upgradePrice: [60, 80],          // prezzo per portare la mossa al livello 2 / 3
   removeTerrainPrice: 75, removeTerrainStep: 25, removeTerrainMax: 3,
@@ -47,7 +47,7 @@ export const ECONOMY = {
 // Esperienza: ogni nemico sconfitto da' PE a tutta la squadra.
 export const XP = {
   perEnemy: 10, perFloor: 3,      // PE per nemico: 10 + 3 per ogni piano
-  domatoreMult: 1.5,              // i nemici del domatore valgono di piu'
+  domatoreMult: 1.5,              // i nemici dell'Elite (e lo sfidante degli eventi) valgono di piu'
   first: 15, step: 10,            // PE per salire: 15 per il livello 2, poi +10 a ogni livello
   maxLevel: 10,
   statPerLevel: 0.06,             // +6% a tutte le statistiche per livello

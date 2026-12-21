@@ -64,7 +64,7 @@ export function gainXp(ch, amount) {
 
 // scale: su una mappa piu' lunga ogni battaglia vale meno PE, cosi' a fine run si arriva allo stesso livello.
 export function xpForBattle(enemies, floor, type, scale = 1) {
-  const mult = type === 'domatore' ? XP.domatoreMult : 1;
+  const mult = type === 'domatore' || type === 'duello' ? XP.domatoreMult : 1;
   return Math.max(1, Math.round(enemies.length * (XP.perEnemy + XP.perFloor * floor) * mult * scale));
 }
 

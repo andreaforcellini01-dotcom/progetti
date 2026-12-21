@@ -18,6 +18,7 @@ export class Battle extends Phaser.Scene {
 
   init(data) {
     this.nodeId = data.nodeId;
+    this.isDuel = !!data.duel; // sfida lanciata dall'evento "Lo sfidante solitario"
     // la scena viene riusata a ogni battaglia: azzera lo stato della precedente
     this.started = false; this.battle = null; this.order = [];
     this.targeting = null; this.tInfo = null; this.markers = null;
@@ -26,7 +27,8 @@ export class Battle extends Phaser.Scene {
   create() {
     const run = G.run;
     this.node = nodeById(run, this.nodeId);
-    this.enemyChars = enemiesFor(run, this.node);
+    this.enemyChars = this.isDuel && run.duel ? [run.duel] : enemiesFor(run, this.node);
+    if (this.isDuel) run.duel = null;
     this.isBoss = this.node.type === 'boss';
     this.terrain = this.isBoss ? bossTerrain() : pick(wheelTerrains(run));
     this.cameras.main.fadeIn(250, 20, 17, 30);
@@ -44,7 +46,7 @@ export class Battle extends Phaser.Scene {
     const layer = this.add.container(0, 0);
     this.add.image(0, 0, 'bg_map').setOrigin(0).setScale(3).setAlpha(0.5).setDepth(-1);
     layer.add(T(this, 480, 24, this.isBoss ? 'Il boss combatte sempre in Foresta' : 'La ruota dei terreni', { size: 28, bold: true, ox: 0.5, color: C.yellow, stroke: '#14111e', strokeW: 6 }));
-    const typeName = { battaglia: 'Animali selvatici', domatore: 'Scontro élite', boss: 'Boss: il Tasso guerriero' }[this.node.type];
+    const typeName = this.isDuel ? 'Sfida: uno contro tutti' : { battaglia: 'Animali selvatici', domatore: 'Scontro élite', boss: 'Boss: il Tasso guerriero' }[this.node.type];
     layer.add(T(this, 480, 62, typeName, { size: 16, ox: 0.5, color: C.ink, stroke: '#14111e', strokeW: 4 }));
 
     const wheel = this.add.container(cx, cy);
@@ -281,6 +283,11 @@ export class Battle extends Phaser.Scene {
     this.started = true;
     G.run.team = this.order.slice();
     this.battle = B.createBattle(this.order, this.enemyChars, this.terrain);
+    // bacche blu dell'evento: la squadra parte con l'ultimate gia' carica a meta'
+    if (G.run.nextBattle && G.run.nextBattle.charge) {
+      for (const f of this.battle.player) f.charge = Math.max(f.charge, G.run.nextBattle.charge);
+      G.run.nextBattle = null;
+    }
     for (const f of B.all(this.battle)) {
       const v = this.views[f.id];
       if (v) {
@@ -589,7 +596,7 @@ export class Battle extends Phaser.Scene {
       run.log.battles += 1;
       if (this.isBoss) { run.over = 'win'; go(this, 'End', { result: 'win' }); return; }
       const defeated = this.enemyChars;
-      go(this, 'Reward', { type: this.node.type, defeated, floor: depthOf(G.run, this.node.floor), xpScale: xpScaleOf(G.run), terrain: this.terrain });
+      go(this, 'Reward', { type: this.isDuel ? 'duello' : this.node.type, defeated, floor: depthOf(G.run, this.node.floor), xpScale: xpScaleOf(G.run), terrain: this.terrain });
     } else {
       run.over = 'lose';
       go(this, 'End', { result: 'lose' });

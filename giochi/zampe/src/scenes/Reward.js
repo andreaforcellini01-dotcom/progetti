@@ -37,6 +37,17 @@ export class Reward extends Phaser.Scene {
       const w = pick(pool.length ? pool : Object.values(WEAPONS).filter(x => x.cls === cls));
       this.queue.push(() => this.offerWeapon(w));
     }
+    if (type === 'duello') {
+      // lo sfidante lascia sempre un'arma rara, di una classe della tua squadra
+      const classes = [...new Set(run.team.map(c => c.cls))];
+      const rares = Object.values(WEAPONS).filter(w => w.rarity === 'rara' && classes.includes(w.cls));
+      if (rares.length) this.queue.push(() => this.offerWeapon(pick(rares), 'Lo sfidante ti consegna la sua arma'));
+    }
+    // uovo del nido: si schiude dopo due battaglie vinte
+    if (run.egg) {
+      run.egg.battles -= 1;
+      if (run.egg.battles <= 0) { run.egg = null; this.queue.push(() => this.hatchEgg()); }
+    }
     if (type === 'battaglia') {
       const recruitable = defeated.filter(c => ANIMALS[c.animal].recruitable);
       if (recruitable.length && Math.random() < ECONOMY.recruitChance) this.queue.push(() => this.offerRecruit(pick(recruitable)));
@@ -84,11 +95,11 @@ export class Reward extends Phaser.Scene {
     this.stepLayer.add(button(this, 480, 470, 220, 44, 'Torna alla mappa', () => goMap(this), { color: 0xc0463a, size: 18 }));
   }
 
-  offerWeapon(w) {
+  offerWeapon(w, title = 'L\'élite lascia cadere un\'arma') {
     const run = G.run;
     const L = this.stepLayer = this.add.container(0, 0);
     L.add(panel(this, 230, 190, 500, 220));
-    L.add(T(this, 480, 204, 'L\'élite lascia cadere un\'arma', { size: 20, bold: true, ox: 0.5 }));
+    L.add(T(this, 480, 204, title, { size: 20, bold: true, ox: 0.5 }));
     L.add(T(this, 480, 244, `${w.name} (${w.rarity})`, { size: 22, bold: true, ox: 0.5, color: w.rarity === 'rara' ? '#b8a0ff' : C.yellow }));
     L.add(T(this, 480, 280, `Per la classe: ${CLASSES[w.cls].name}\n${w.desc}`, { size: 15, ox: 0.5, align: 'center', color: C.dim }));
     const can = run.team.filter(c => c.cls === w.cls);
@@ -120,6 +131,23 @@ export class Reward extends Phaser.Scene {
       L.add(z);
     });
     L.add(button(this, 480, 440, 160, 34, 'No, grazie', () => this.next(), { size: 14 }));
+  }
+
+  hatchEgg() {
+    const run = G.run;
+    const L = this.stepLayer = this.add.container(0, 0);
+    L.add(panel(this, 230, 190, 500, 250));
+    L.add(T(this, 480, 204, 'L\'uovo si schiude!', { size: 22, bold: true, ox: 0.5, color: C.yellow }));
+    if (run.team.length < MAX_TEAM) {
+      const ch = makeCharacter(pick(Object.keys(ANIMALS).filter(a => ANIMALS[a].recruitable)), pick(CLASS_IDS), { level: recruitLevel(run.team) });
+      run.team.push(ch); run.log.recruits += 1;
+      L.add(this.add.image(480, 350, `f_${ch.animal}_${ch.cls}`).setOrigin(0.5, 1).setScale(3));
+      L.add(T(this, 480, 360, `${charName(ch)} si unisce alla squadra!`, { size: 17, bold: true, ox: 0.5, color: C.green }));
+    } else {
+      run.coins += 60; run.log.coins += 60;
+      L.add(T(this, 480, 280, 'La squadra è al completo: il piccolo torna nel bosco\ne ti lascia 60 Croccantini per ringraziarti.', { size: 16, ox: 0.5, align: 'center', color: C.green }));
+    }
+    L.add(button(this, 480, 410, 160, 34, 'Continua', () => this.next(), { size: 15 }));
   }
 
   addRecruit(ch) {

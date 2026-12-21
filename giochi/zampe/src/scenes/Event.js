@@ -1,13 +1,33 @@
-import { T, C, button, panel, chooseMove, chooseCharacter } from '../ui/widgets.js';
+import { T, C, button, panel, chooseMove, chooseCharacter, modal } from '../ui/widgets.js';
 import { WEAPONS, MAX_TEAM, MAX_MOVE_LEVEL, ECONOMY } from '../data/items.js';
 import { TERRAINS } from '../data/terrains.js';
-import { computeStats, charName, recruitLevel } from '../core/stats.js';
-import { pick, randomRecruit, wheelTerrains, clearRun } from '../core/run.js';
+import { computeStats, charName, recruitLevel, gainXp, makeCharacter } from '../core/stats.js';
+import { CLASSES, CLASS_IDS } from '../data/classes.js';
+import { RECRUITABLE } from '../data/animals.js';
+import { pick, randomRecruit, wheelTerrains, clearRun, nodeById, depthOf, saveRun } from '../core/run.js';
 import { G, go, goMap } from '../state.js';
 
 const healAll = (run, ratio) => run.team.forEach(c => { const m = computeStats(c).hp; c.hp = Math.max(1, Math.min(m, c.hp + Math.round(m * ratio))); });
 
-// Ogni evento: testo, immagine e due scelte. effect(run) restituisce il testo del risultato.
+
+// --- aiuti per gli eventi che chiedono una scelta in piu' (restituiscono una Promise) ---
+// Sceglie un compagno; null se si annulla.
+const askChar = (scene, run, title, filter) => new Promise(res =>
+  chooseCharacter(scene, run.team, title, filter, ch => res(ch), { onCancel: () => res(null) }));
+// Finestra con una lista di pulsanti; restituisce l'indice scelto o null.
+function askList(scene, title, labels) {
+  return new Promise(res => {
+    const h = 110 + labels.length * 50;
+    const m = modal(scene, 460, h, title);
+    labels.forEach((l, i) => m.ct.add(button(scene, 480, m.y + 74 + i * 50, 380, 40, l, () => { m.close(); res(i); }, { size: 15 })));
+    m.ct.add(button(scene, 480, m.y + m.h - 26, 140, 32, 'Annulla', () => { m.close(); res(null); }, { size: 14 }));
+  });
+}
+const depthHere = run => { const n = run.position && nodeById(run, run.position); return n ? depthOf(run, n.floor) : 0; };
+const hurt = (c, ratio) => { const m = computeStats(c).hp; c.hp = Math.max(1, c.hp - Math.round(m * ratio)); };
+
+// Ogni evento: testo, immagine e due scelte. effect(run, ev, scene) restituisce il testo del risultato,
+// oppure una Promise (per le scelte con una finestra in piu'); null = annullato, si torna alle due scelte.
 export const EVENTS = [
   {
     id: 'riccio', title: 'Un riccio ferito', img: 'f_riccio_none',
@@ -75,17 +95,159 @@ export const EVENTS = [
       { label: 'Lascia perdere', effect: () => 'Meglio non rischiare.' },
     ],
   },
+  {
+    id: 'stagno', title: 'Lo stagno limpido', img: null,
+    text: 'Uno stagno d\'acqua limpidissima. Si vedono pesci argentati e qualcosa che luccica sul fondo.',
+    choices: [
+      { label: 'Riposati sulla riva', effect: run => { healAll(run, 0.2); return 'Un po\' di pace: tutta la squadra recupera il 20% degli HP.'; } },
+      { label: 'Prova a pescare', effect: run => {
+        if (Math.random() < 0.5) { run.coins += 50; return 'Abbocca qualcosa di pesante: un sacchetto con 50 Croccantini!'; }
+        return 'Solo alghe e uno stivale. Niente da fare.';
+      } },
+    ],
+  },
+  {
+    id: 'maestro', title: 'Il vecchio maestro', img: null,
+    text: 'Una tartaruga anzianissima medita sotto un albero. "Posso insegnarvi qualcosa", dice piano.',
+    choices: [
+      { label: 'Allenamento duro', can: run => run.team.some(c => c.moveLevels.some(l => l < MAX_MOVE_LEVEL)), effect: async (run, ev, scene) => {
+        const c = await askChar(scene, run, 'Chi si allena?', c => c.moveLevels.some(l => l < MAX_MOVE_LEVEL));
+        if (!c) return null;
+        const i = await new Promise(res => chooseMove(scene, c, `Quale mossa allena ${charName(c)}?`, res, { onCancel: () => res(null) }));
+        if (i == null) return null;
+        c.moveLevels[i] += 1; hurt(c, 0.25);
+        return `${charName(c)} è stremato (-25% HP), ma ${CLASSES[c.cls].moves[i].name} sale al livello ${c.moveLevels[i]}.`;
+      } },
+      { label: 'Ascolta le sue storie', effect: run => {
+        const xp = Math.round(12 + 4 * depthHere(run));
+        const up = run.team.filter(c => { const r = gainXp(c, xp); return r.to > r.from; });
+        return `Storie antiche e sagge: +${xp} PE a tutta la squadra.${up.length ? `\n${up.map(charName).join(', ')} ${up.length > 1 ? 'salgono' : 'sale'} di livello!` : ''}`;
+      } },
+    ],
+  },
+  {
+    id: 'scommessa', title: 'La scommessa del procione', img: 'f_procione_none',
+    text: 'Un procione con un cappello buffo agita tre gusci di noce. "Indovina dov\'è la ghianda e raddoppi!"',
+    choices: [
+      { label: 'Punta 30 Croccantini', can: run => run.coins >= 30, effect: run => {
+        if (Math.random() < 0.5) { run.coins += 30; return 'Indovinato! Il procione ti paga 30 Croccantini, un po\' scocciato.'; }
+        run.coins -= 30; return 'Sotto il guscio non c\'è niente. Il procione sparisce con i tuoi 30 Croccantini.';
+      } },
+      { label: 'No, grazie', effect: () => 'Il procione alza le spalle e cerca un altro pollo.' },
+    ],
+  },
+  {
+    id: 'fabbro', title: 'Il fabbro talpa', img: null,
+    text: 'Da una buca spunta una talpa con un martello. "Lavoro armi. Le miglioro o le compro, decidi tu."',
+    choices: [
+      { label: 'Migliora un\'arma comune (40)', can: run => run.coins >= 40 && run.team.some(c => c.weapon && WEAPONS[c.weapon].rarity === 'comune'), effect: async (run, ev, scene) => {
+        const c = await askChar(scene, run, 'Di chi è l\'arma da migliorare?', c => c.weapon && WEAPONS[c.weapon].rarity === 'comune');
+        if (!c) return null;
+        const rare = Object.values(WEAPONS).find(w => w.cls === c.cls && w.rarity === 'rara');
+        if (!rare) return null;
+        run.coins -= 40; const old = WEAPONS[c.weapon].name; c.weapon = rare.id;
+        return `Tin tin tin! ${old} diventa ${rare.name}.`;
+      } },
+      { label: 'Vendi un\'arma (+60)', can: run => run.team.some(c => c.weapon), effect: async (run, ev, scene) => {
+        const c = await askChar(scene, run, 'Quale arma vendi?', c => !!c.weapon);
+        if (!c) return null;
+        const old = WEAPONS[c.weapon].name; c.weapon = null; run.coins += 60;
+        return `La talpa si porta via ${old} e ti dà 60 Croccantini.`;
+      } },
+    ],
+  },
+  {
+    id: 'tempesta', title: 'La tempesta', img: null,
+    text: 'Il cielo diventa nero e comincia a diluviare. Poco più avanti c\'è una grotta asciutta.',
+    choices: [
+      { label: 'Prosegui sotto la pioggia', effect: run => { healAll(run, -0.1); run.coins += 40; return 'Fradici (-10% HP a tutti), ma nel fango trovate 40 Croccantini.'; } },
+      { label: 'Riparati nella grotta', effect: () => 'Aspettate che passi. Niente di male, niente di buono.' },
+    ],
+  },
+  {
+    id: 'santuario', title: 'Il santuario dei terreni', img: null,
+    text: 'Un piccolo altare con otto incavi, uno per ogni terreno. Alcuni sono vuoti.',
+    choices: [
+      { label: 'Rimetti un terreno sulla ruota', can: run => run.removedTerrains.length > 0, effect: async (run, ev, scene) => {
+        const i = await askList(scene, 'Quale terreno torna sulla ruota?', run.removedTerrains.map(t => TERRAINS[t].name));
+        if (i == null) return null;
+        const [t] = run.removedTerrains.splice(i, 1);
+        return `Il simbolo "${TERRAINS[t].name}" si riaccende: può di nuovo uscire sulla ruota.`;
+      } },
+      { label: 'Scegli un terreno da togliere (50)', can: run => run.coins >= 50 && wheelTerrains(run).length > 3 && run.removedTerrains.length < ECONOMY.removeTerrainMax, effect: async (run, ev, scene) => {
+        const opts = wheelTerrains(run);
+        const i = await askList(scene, 'Quale terreno togli dalla ruota?', opts.map(t => TERRAINS[t].name));
+        if (i == null) return null;
+        run.coins -= 50; run.removedTerrains.push(opts[i]);
+        return `Il simbolo "${TERRAINS[opts[i]].name}" si spegne: non uscirà più sulla ruota.`;
+      } },
+    ],
+  },
+  {
+    id: 'specchio', title: 'Lo specchio d\'acqua', img: null,
+    text: 'Una pozza perfettamente immobile. Chi ci si specchia vede se stesso... con un altro mestiere.',
+    choices: [
+      { label: 'Specchiati', effect: async (run, ev, scene) => {
+        const c = await askChar(scene, run, 'Chi si specchia?', null);
+        if (!c) return null;
+        const opts = Phaser.Utils.Array.Shuffle(CLASS_IDS.filter(k => k !== c.cls)).slice(0, 2);
+        const i = await askList(scene, `${charName(c)} diventa...`, opts.map(k => `${CLASSES[k].name}: ${CLASSES[k].role}`));
+        if (i == null) return null;
+        const ratio = c.hp / computeStats(c).hp;
+        const oldName = charName(c);
+        c.cls = opts[i]; c.moveLevels = [1, 1, 1];
+        let extra = '';
+        if (c.weapon && WEAPONS[c.weapon].cls !== c.cls) { extra = ` La sua ${WEAPONS[c.weapon].name} non serve più: la vendi per 30 Croccantini.`; c.weapon = null; run.coins += 30; }
+        c.hp = Math.max(1, Math.round(computeStats(c).hp * ratio));
+        return `${oldName} ora è ${charName(c)}! Le mosse ripartono dal livello 1.${extra}`;
+      } },
+      { label: 'Guarda e vai avanti', effect: () => 'Un bel riflesso. Meglio restare come siete.' },
+    ],
+  },
+  {
+    id: 'bacche', title: 'Le bacche misteriose', img: null,
+    text: 'Un cespuglio pieno di bacche: metà rosse, metà blu. Hanno entrambe un profumo invitante.',
+    choices: [
+      { label: 'Mangia le rosse', effect: run => { healAll(run, 0.3); return 'Dolcissime: tutta la squadra recupera il 30% degli HP.'; } },
+      { label: 'Mangia le blu', effect: run => { run.nextBattle = { charge: 50 }; return 'Un formicolio di energia! Nella prossima battaglia la squadra parte con l\'ultimate già carica a metà.'; } },
+    ],
+  },
+  {
+    id: 'nido', title: 'Il nido abbandonato', img: null,
+    text: 'In un nido senza genitori c\'è un uovo tiepido, a pallini colorati.',
+    choices: [
+      { label: 'Prendi l\'uovo', can: run => !run.egg, effect: run => { run.egg = { battles: 2 }; return 'Lo avvolgi con cura. Dopo due battaglie vinte dovrebbe schiudersi...'; } },
+      { label: 'Lascialo dov\'è', effect: () => 'Magari i genitori torneranno.' },
+    ],
+  },
+  {
+    id: 'sfida', title: 'Lo sfidante solitario', img: 'challenger',
+    text: 'Un guerriero errante ti sbarra la strada. "Uno contro tutti voi. Se vincete, la mia arma migliore è vostra."',
+    choices: [
+      { label: 'Accetta la sfida', effect: (run, ev, scene) => { run.duel = ev.challenger; saveRun(run); scene.duel = true; return 'Che la sfida abbia inizio!'; } },
+      { label: 'Rifiuta e prosegui', effect: () => 'Lo sfidante sbuffa e se ne va a cercare avversari più coraggiosi.' },
+    ],
+  },
 ];
 
 export class EventScene extends Phaser.Scene {
   constructor() { super('Event'); }
   create() {
     const run = G.run;
+    this.duel = false; // la scena viene riusata: azzera la sfida dell'evento precedente
+    run.duel = null;
     run.seenEvents = run.seenEvents || [];
     const pool = EVENTS.filter(e => !run.seenEvents.includes(e.id));
     const ev = { ...(pool.length ? pick(pool) : pick(EVENTS)) };
     run.seenEvents.push(ev.id);
     if (ev.img === 'recruit') ev.recruit = randomRecruit(0.8, recruitLevel(G.run.team));
+    if (ev.img === 'challenger') {
+      // un'élite da sola, piu' forte se la tua squadra e' numerosa
+      const cls = pick(CLASS_IDS);
+      const common = Object.values(WEAPONS).filter(w => w.cls === cls && w.rarity === 'comune');
+      const scale = 0.72 + 0.04 * depthHere(run) + 0.22 * (run.team.length - 1);
+      ev.recruit = ev.challenger = makeCharacter(pick(RECRUITABLE), cls, { scale, weapon: pick(common).id, title: 'élite' });
+    }
 
     this.cameras.main.fadeIn(250, 20, 17, 30);
     this.add.image(0, 0, 'bg_foresta').setOrigin(0).setScale(3);
@@ -97,14 +259,24 @@ export class EventScene extends Phaser.Scene {
     else this.drawProp(ev.id);
     T(this, 480, 270, ev.text, { size: 17, ox: 0.5, align: 'center', wrap: 580 });
 
+    this.showChoices(run, ev);
+  }
+
+  showChoices(run, ev) {
     const layer = this.add.container(0, 0);
+    let busy = false;
     ev.choices.forEach((ch, i) => {
       const ok = !ch.can || ch.can(run);
-      layer.add(button(this, 330 + i * 300, 360, 270, 46, ch.label, () => {
-        const result = ch.effect(run, ev);
+      layer.add(button(this, 330 + i * 300, 360, 270, 46, ch.label, async () => {
+        if (busy) return;
+        busy = true; layer.setVisible(false);
+        const result = await ch.effect(run, ev, this);
+        if (result == null) { layer.destroy(); this.showChoices(run, ev); return; } // annullato: si torna alle scelte
         layer.destroy();
+        saveRun(run);
         T(this, 480, 340, result, { size: 18, bold: true, ox: 0.5, align: 'center', wrap: 580, color: C.green });
-        button(this, 480, 430, 220, 42, 'Continua', () => goMap(this), { color: 0xc0463a });
+        if (this.duel) button(this, 480, 430, 220, 42, 'Combatti!', () => go(this, 'Battle', { nodeId: run.position, duel: true }), { color: 0xc0463a });
+        else button(this, 480, 430, 220, 42, 'Continua', () => goMap(this), { color: 0xc0463a });
       }, { disabled: !ok, size: 15 }));
     });
   }
@@ -122,6 +294,39 @@ export class EventScene extends Phaser.Scene {
       g.fillStyle(0x4b4d57, 1); g.fillRoundedRect(440, 150, 80, 90, 12);
       g.fillStyle(0x7fe3f0, 1); g.fillCircle(462, 175, 7); g.fillStyle(0x6cc04a, 1); g.fillTriangle(490, 165, 502, 185, 478, 185);
       g.fillStyle(0xff7a2a, 1); g.fillTriangle(480, 200, 494, 226, 466, 226);
+    } else if (id === 'stagno' || id === 'specchio') {
+      g.fillStyle(0x4a7a3a, 1); g.fillEllipse(480, 214, 250, 70);
+      g.fillStyle(id === 'specchio' ? 0xbfe6f0 : 0x4f8fd8, 1); g.fillEllipse(480, 212, 220, 54);
+      g.fillStyle(0xffffff, 0.5); g.fillEllipse(440, 204, 60, 8); g.fillEllipse(520, 220, 40, 6);
+      if (id === 'stagno') { g.fillStyle(0xc0c8d0, 1); g.fillEllipse(470, 216, 16, 6); g.fillEllipse(506, 206, 12, 5); }
+      else { const sh = this.add.ellipse(480, 212, 220, 54, 0xffffff, 0.15); this.tweens.add({ targets: sh, alpha: 0.4, duration: 1100, yoyo: true, repeat: -1 }); }
+    } else if (id === 'maestro') {
+      g.fillStyle(0x6a8a4a, 1); g.fillEllipse(480, 220, 130, 60);          // guscio
+      g.fillStyle(0x4f6a35, 1); [[456, 210], [490, 204], [506, 226], [468, 232]].forEach(([x, y]) => g.fillCircle(x, y, 10));
+      g.fillStyle(0xb8a878, 1); g.fillCircle(558, 214, 16); g.fillRect(420, 236, 16, 12); g.fillRect(526, 236, 16, 12);
+      g.fillStyle(0xf2f2f2, 1); g.fillTriangle(560, 224, 572, 224, 566, 244);  // barba
+      g.fillStyle(0x14111e, 1); g.fillRect(562, 208, 3, 3);
+    } else if (id === 'fabbro') {
+      g.fillStyle(0x4a3a2a, 1); g.fillEllipse(480, 240, 200, 26);
+      g.fillStyle(0x5a5a66, 1); g.fillRect(500, 200, 90, 18); g.fillRect(520, 218, 50, 24);        // incudine
+      g.fillStyle(0x6a5a5a, 1); g.fillCircle(440, 210, 26);                                       // talpa
+      g.fillStyle(0xf0a0a8, 1); g.fillCircle(460, 214, 6);
+      g.fillStyle(0x8a6a3a, 1); g.fillRect(462, 170, 6, 40); g.fillStyle(0x9a9aa8, 1); g.fillRect(452, 164, 26, 12);
+    } else if (id === 'tempesta') {
+      g.fillStyle(0x4b4d5a, 1); [[430, 170, 40], [480, 160, 50], [535, 172, 38]].forEach(([x, y, r]) => g.fillCircle(x, y, r));
+      g.fillStyle(0x7fa8d8, 1); for (let i = 0; i < 14; i++) g.fillRect(410 + i * 11, 210 + (i % 3) * 10, 3, 14);
+      g.fillStyle(0xf6d24a, 1); g.fillTriangle(492, 196, 476, 228, 496, 220); g.fillTriangle(496, 220, 486, 250, 506, 214);
+    } else if (id === 'santuario') {
+      g.fillStyle(0x8a8a96, 1); g.fillRect(400, 160, 160, 20); g.fillRect(410, 180, 20, 66); g.fillRect(530, 180, 20, 66);
+      g.fillStyle(0x6e6e78, 1); g.fillRect(440, 200, 80, 46);
+      [0x3d8a3a, 0xe0a040, 0x9ab8d8, 0xc8402a, 0x8cc040, 0xe07aa8, 0x8a8070, 0x6a6a8a].forEach((c, i) => { g.fillStyle(c, 1); g.fillCircle(450 + (i % 4) * 20, 212 + Math.floor(i / 4) * 20, 6); });
+    } else if (id === 'bacche') {
+      g.fillStyle(0x3d6b33, 1); [[440, 210, 40], [490, 196, 46], [536, 214, 36]].forEach(([x, y, r]) => g.fillCircle(x, y, r));
+      for (let i = 0; i < 16; i++) { g.fillStyle(i % 2 ? 0xe2443a : 0x4f6fd8, 1); g.fillCircle(420 + (i * 37) % 140, 180 + (i * 23) % 60, 6); }
+    } else if (id === 'nido') {
+      g.fillStyle(0x8a6a3a, 1); g.fillEllipse(480, 230, 150, 40); g.fillStyle(0x6a4a2a, 1); g.fillEllipse(480, 222, 120, 26);
+      g.fillStyle(0xf6efe0, 1); g.fillEllipse(480, 204, 44, 56);
+      g.fillStyle(0x7fd65a, 1); g.fillCircle(470, 196, 5); g.fillStyle(0xe07aa8, 1); g.fillCircle(490, 210, 5); g.fillStyle(0x4f8fd8, 1); g.fillCircle(478, 220, 4);
     } else {
       g.fillStyle(0x6a4a30, 1); g.fillRect(380, 180, 200, 66); g.fillStyle(0x4a3222, 1); g.fillEllipse(572, 213, 30, 66);
       g.fillStyle(0x14111e, 1); g.fillEllipse(572, 213, 18, 44); g.fillStyle(0xf6d24a, 1); g.fillCircle(570, 214, 4);
