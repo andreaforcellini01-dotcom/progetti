@@ -83,10 +83,20 @@ function blob(b, list, ramp, o = {}) {
 function sky(s, ramp, h = HZ + 6, o = {}) {
   for (let y = 0; y < HZ + 12; y++) for (let x = 0; x < BW; x++) s.set(x, y, tone(ramp, y / h + (o.wave ? (fbm(x * 0.012, y * 0.05, 5) - 0.5) * o.wave : 0), x, y, 0.6));
 }
+// nuvola a batuffoli: dietro i ciuffi alti e chiari, davanti quelli bassi; il fondo e' tondeggiante e in ombra
 function cloud(b, cx, base, w, ramp, seed) {
-  const r = rng(seed), l = [];
-  for (let i = 0, n = 4 + floor(w / 12); i < n; i++) { const t = (i + 0.5) / n, k = sin(t * PI); l.push([cx - w / 2 + t * w, base - k * w * 0.1 - r() * 2, w * (0.1 + 0.1 * k + r() * 0.04), w * (0.07 + 0.1 * k + r() * 0.03)]); }
-  blob(b, l, ramp, { flat: base + 1, rough: 0.12, seed, bias: 0.12 });
+  const r = rng(seed * 7 + 3), l = [], peak = 0.36 + r() * 0.28, n = 3 + round(w / 16);
+  for (let i = 0; i < n; i++) { // fila bassa, piu' piccola verso le punte
+    const t = (i + 0.5) / n, k = sin(t * PI), rx = w * (0.075 + 0.07 * k) + r() * 2;
+    l.push([cx + (t - 0.5) * w * 0.86, base - rx * 0.62 - r() * 2, rx * 1.12, rx * 0.72]);
+  }
+  for (let i = 0, m = 2 + round(w / 22); i < m; i++) { // cima
+    const t = peak + ((i + 0.5) / m - 0.5) * 0.56, k = 1 - abs(t - peak) * 2, rx = w * (0.08 + 0.085 * k) + r() * 2;
+    l.push([cx + (t - 0.5) * w, base - w * (0.1 + 0.13 * k) - r() * 2, rx, rx * 0.92]);
+  }
+  const top = min(...l.map(c => c[1] - c[3])), h = base - top;
+  l.sort((p, q) => p[1] - q[1]);
+  l.forEach((c, i) => blob(b, [c], ramp, { rough: 0.16, seed: seed + i, gain: 0.95, bias: 0.3 - ((c[1] - top) / h) * 0.34 }));
 }
 // profilo di colline riempito con tono: top(x) = altezza
 function land(b, top, ramp, o = {}) {
@@ -372,10 +382,10 @@ const PAINT = {
     const petal = [0xffffff, 0xffe066, 0xffa8c8, 0xd0b8ff, 0xffc89a, 0xfff2b0, 0xb4dcff, 0xffd0e0];
     const spots = [[148, 163], [94, 132], [46, 174], [236, 163], [290, 132], [338, 174]];
     for (let y = 124; y < BH + 6;) {
-      const p = (y - 121) / 95, step = 3.4 + p * 5.6;
+      const p = (y - 121) / 95, step = 3.1 + p * 4.3;
       for (let x = r() * step; x < BW; x += step * (0.75 + r() * 0.5)) {
         const fy = round(y + (r() - 0.5) * step * 0.8); if (abs(x - 192) < 15 + max(0, (fy - 120) / 96) * 50) continue;
-        if (spots.some(([sx, sy]) => ((x - sx) / 21) ** 2 + ((fy - sy + 7) / 11) ** 2 < 1) && r() < 0.72) continue; // piu' radi dietro agli animali, che si devono vedere bene
+        if (spots.some(([sx, sy]) => ((x - sx) / 21) ** 2 + ((fy - sy + 7) / 11) ** 2 < 1) && r() < 0.86) continue; // piu' radi dietro agli animali, che si devono vedere bene
         const z = 1 / (p + 0.16), patch = floor(noise((x - 192) * z * 0.03 + 30, z * 1.6, 21) * 13), c = petal[(r() < 0.68 ? patch : floor(r() * 8)) % 8];
         const h = round(1 + p * 4.5 + r() * 1.5);
         if (h >= 3) b.tint(x + 1, fy + 1, 0x14402a, 0.4);
@@ -383,7 +393,7 @@ const PAINT = {
         if (h < 3) { b.set(x, fy, 0x3f8a44); b.set(x, fy - 1, c); if (p > 0.08) b.set(x + 1, fy - 1, mix(c, 0x6a3a70, 0.2)); }
         else { bloom(b, round(x), fy, h, c, c === 0xffe066 || c === 0xfff2b0 ? 0xf2a24a : 0xffd84a); if (p > 0.55 && r() < 0.6) { b.set(x + 1, fy - 1, 0x5aa84a); b.set(x - 1, fy - 2, 0x5aa84a); } }
       }
-      y += step * 0.72;
+      y += step * 0.62;
     }
     fountain(b, 192, 143);
     // ciliegi in fiore ai lati
@@ -583,9 +593,10 @@ const R = (a, b) => a + Math.random() * (b - a);
 const dust = (scene, o, d = -5) => scene.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: -10, advance: o.lifespan || 0, ...o }).setDepth(d);
 function clouds(scene, ramp, list) {
   list.forEach(([y, w, ms, a = 1], i) => {
-    const key = reg(scene, `cl_${ramp[0]}_${w}`, () => { const b = new Buf(w + 12, round(w * 0.5)); cloud(b, w / 2 + 6, b.h - 3, w, ramp, w + 5); return b.canvas(); });
+    const key = reg(scene, `cl_${ramp[0]}_${w}`, () => { const b = new Buf(w + 16, round(w * 0.5) + 6); cloud(b, w / 2 + 8, b.h - 3, w, ramp, w + 5); return b.canvas(); });
     const im = scene.add.image(0, y, key).setScale(BG_SCALE).setAlpha(a).setDepth(-11), hw = im.displayWidth / 2;
-    const go = x0 => { im.x = x0; scene.tweens.add({ targets: im, x: 960 + hw, duration: ms * (960 + hw - x0) / 1000, onComplete: () => go(-hw) }); };
+    // da destra verso sinistra, poi ricomincia da destra
+    const go = x0 => { im.x = x0; scene.tweens.add({ targets: im, x: -hw, duration: ms * 0.6 * (x0 + hw) / 1000, onComplete: () => go(960 + hw) }); };
     go(((i + 0.3) / list.length) * 1000 + R(-60, 60));
   });
 }
@@ -602,7 +613,7 @@ function birds(scene, col, y, every, n = 1) {
   scene.time.delayedCall(1500, go); scene.time.addEvent({ delay: every, loop: true, callback: go });
 }
 function smoke(scene, x, y, tint, o = {}) {
-  scene.add.particles(0, 0, 'px', { x: { min: x - 6, max: x + 6 }, y, lifespan: 5200, speedY: { min: -30, max: -16 }, speedX: { min: 3, max: 14 }, scale: { start: 4, end: 11 }, alpha: { start: 0.42, end: 0 }, tint, frequency: 330, advance: 5200, ...o }).setDepth(-9.5);
+  scene.add.particles(0, 0, 'px', { x: { min: x - 6, max: x + 6 }, y, lifespan: 5200, speedY: { min: -30, max: -16 }, speedX: { min: -14, max: -3 }, scale: { start: 4, end: 11 }, alpha: { start: 0.42, end: 0 }, tint, frequency: 330, advance: 5200, ...o }).setDepth(-9.5);
 }
 const LIVE = {
   foresta(scene) {
@@ -616,11 +627,11 @@ const LIVE = {
     dust(scene, { y: { min: 150, max: 430 }, lifespan: 4200, speedY: { min: -9, max: 5 }, speedX: { min: -9, max: 9 }, tint: 0xfff6b0, scale: 1, alpha: { values: [0, 0.9, 0] }, frequency: 240 });
   },
   deserto(scene) {
-    dust(scene, { x: -10, y: { min: 310, max: 540 }, lifespan: 5000, speedX: { min: 150, max: 260 }, tint: [0xfadb9a, 0xfff0c0], scale: { min: 0.8, max: 1.5 }, alpha: 0.65, frequency: 110 });
+    dust(scene, { x: 970, y: { min: 310, max: 540 }, lifespan: 6000, speedX: { min: -260, max: -150 }, tint: [0xfadb9a, 0xfff0c0], scale: { min: 0.8, max: 1.5 }, alpha: 0.65, frequency: 110 });
     birds(scene, 0x5a3438, 120, 26000, 2);
     // ogni tanto passa un cespuglio che rotola
     const key = reg(scene, 'tumble', () => { const b = new Buf(13, 13); for (let i = 0; i < 90; i++) { const a = i * 2.4, d = 2.5 + (i % 7) * 0.62; b.set(6 + cos(a) * d, 6 + sin(a) * d, [0x7a5234, 0xa87a4a, 0xd0a868][i % 3]); } return b.canvas(); });
-    const go = () => { const y = R(330, 350), im = scene.add.image(-30, y, key).setScale(BG_SCALE).setDepth(-4); scene.tweens.add({ targets: im, x: 1000, angle: 1500, duration: 7500, onComplete: () => im.destroy() }); scene.tweens.add({ targets: im, y: y - 24, duration: 420, yoyo: true, repeat: 8, ease: 'Quad.easeOut' }); };
+    const go = () => { const y = R(330, 350), im = scene.add.image(990, y, key).setScale(BG_SCALE).setDepth(-4); scene.tweens.add({ targets: im, x: -40, angle: -1500, duration: 7500, onComplete: () => im.destroy() }); scene.tweens.add({ targets: im, y: y - 24, duration: 420, yoyo: true, repeat: 8, ease: 'Quad.easeOut' }); };
     scene.time.delayedCall(2500, go); scene.time.addEvent({ delay: 14000, loop: true, callback: go });
   },
   neve(scene) {
@@ -638,17 +649,17 @@ const LIVE = {
     clouds(scene, WHITE, [[104, 96, 70000], [88, 60, 100000], [150, 40, 130000, 0.85], [118, 74, 84000]]);
     birds(scene, 0x3a4a6a, 130, 24000, 3);
     butterflies(scene, [0xffffff, 0xf6d24a]);
-    dust(scene, { x: -10, y: { min: 300, max: 520 }, lifespan: 9000, speedX: { min: 90, max: 130 }, speedY: { min: -12, max: 10 }, tint: 0xffffff, scale: 1, alpha: 0.8, frequency: 900 });
+    dust(scene, { x: 970, y: { min: 300, max: 520 }, lifespan: 9000, speedX: { min: -130, max: -90 }, speedY: { min: -12, max: 10 }, tint: 0xffffff, scale: 1, alpha: 0.8, frequency: 900 });
   },
   giardino(scene) {
     clouds(scene, [0xb8d4ec, 0xdceaf6, 0xfaf2f6, 0xffffff], [[92, 74, 90000], [120, 50, 120000]]);
     butterflies(scene, [0xf6d24a, 0xffffff, 0x8a9af0, 0xf28aac]);
-    dust(scene, { lifespan: 9500, speedY: { min: 30, max: 48 }, speedX: { min: -10, max: 34 }, tint: [0xfcc4d2, 0xf09ab8, 0xffeaee], scale: { min: 1.2, max: 2 }, alpha: 0.95, frequency: 210 });
+    dust(scene, { lifespan: 9500, speedY: { min: 30, max: 48 }, speedX: { min: -34, max: 10 }, tint: [0xfcc4d2, 0xf09ab8, 0xffeaee], scale: { min: 1.2, max: 2 }, alpha: 0.95, frequency: 210 });
   },
   montagna(scene) {
     clouds(scene, WHITE, [[92, 84, 60000], [140, 56, 80000, 0.9]]);
     birds(scene, 0x2c2a40, 150, 22000, 1);
-    dust(scene, { x: -10, y: { min: 60, max: 480 }, lifespan: 5000, speedX: { min: 190, max: 300 }, speedY: { min: -6, max: 10 }, tint: 0xffffff, scale: { min: 0.8, max: 1.4 }, alpha: 0.55, frequency: 170 });
+    dust(scene, { x: 970, y: { min: 60, max: 480 }, lifespan: 5000, speedX: { min: -300, max: -190 }, speedY: { min: -6, max: 10 }, tint: 0xffffff, scale: { min: 0.8, max: 1.4 }, alpha: 0.55, frequency: 170 });
     dust(scene, { x: { min: 66, max: 108 }, y: { min: 318, max: 330 }, lifespan: 1300, speedY: { min: -26, max: -10 }, speedX: { min: -12, max: 12 }, tint: 0xffffff, scale: { start: 2, end: 5 }, alpha: { start: 0.5, end: 0 }, frequency: 120 }, -8);
   },
   citta(scene) {
