@@ -299,23 +299,71 @@ async function charge(scene, av, t, sp, ult) {
   await tweenP(scene, { targets: av.spr, x: t.x - d * 74, y: t.y, duration: ms, ease: 'Cubic.easeIn' });
   av.idler.hold('strike');
   if (av.ch.cls === 'guardiano') flash(scene, t.x - d * 24, t.y - MID, 'fx_hit', { scale: 5, tint: 0x9cc4ff });
-  else slash(scene, t, d);
-  if (ult) {
-    for (const a of [70, -40]) { await wait(scene, 100 / sp); slash(scene, t, d, { angle: a, scale: 5, tint: 0xffe27a }); }
-    scene.cameras.main.shake(260, 0.014); scene.cameras.main.flash(120, 255, 240, 200);
-    ring(scene, t.x, t.y - MID, 0xffe27a, sp); dust(scene, t.x, t.y, 10);
-  }
+  else if (!ult) slash(scene, t, d);
   scene.tweens.add({ targets: av.spr, x: t.x - d * 82, duration: 90 / sp });
+  if (!ult) goHome(scene, av, sp); // nell'ultimate i colpi (e il ritorno) li gestisce playWave
+}
+
+function goHome(scene, av, sp) {
+  const y0 = av.spr.y;
   scene.time.delayedCall(230 / sp, () => {
     if (av.dead) return;
     av.idler.free();
     scene.tweens.add({ targets: av.spr, x: av.x, duration: 260 / sp });
-    scene.tweens.add({ targets: av.spr, y: { from: t.y, to: av.y }, duration: 260 / sp, onComplete: () => { if (!av.dead) settle(scene, av); } });
+    scene.tweens.add({ targets: av.spr, y: { from: y0, to: av.y }, duration: 260 / sp, onComplete: () => { if (!av.dead) settle(scene, av); } });
   });
 }
 
 async function shootAll(scene, av, tv, sp, opt) {
   await Promise.all(tv.map((t, k) => shoot(scene, av, t, { ...opt, delay: k * 80, sp })));
+}
+
+// Un colpo di un'ultimate a piu' colpi: si risolve quando colpisce, subito prima dei numeri del danno.
+export async function playWave(scene, av, tv, { cls, i, last }, sp = 1) {
+  const d = facing(av);
+  av.freeT?.remove();
+  if (cls === 'guerriero') {
+    const t = tv[0]; if (!t) return;
+    if (i) { // si ritrae un attimo e riparte
+      av.idler.hold('wind');
+      await tweenP(scene, { targets: av.spr, x: t.x - d * (last ? 112 : 98), duration: (last ? 150 : 80) / sp, ease: 'Quad.easeOut' });
+      await tweenP(scene, { targets: av.spr, x: t.x - d * 74, duration: 60 / sp, ease: 'Quad.easeIn' });
+    }
+    av.idler.hold('strike');
+    slash(scene, t, d, { angle: [0, 70, -40][i % 3], scale: last ? 6 : 4.5, tint: last ? 0xffe27a : undefined });
+    if (last) { scene.cameras.main.shake(260, 0.014); scene.cameras.main.flash(120, 255, 240, 200); ring(scene, t.x, t.y - MID, 0xffe27a, sp); dust(scene, t.x, t.y, 10); }
+  } else if (cls === 'mago') {
+    darken(scene, sp, last ? 260 : 420);
+    av.idler.hold('cast'); gather(scene, av, CLASS_TINT.mago, sp, 6);
+    await wait(scene, 150 / sp);
+    av.idler.hold('strike');
+    for (const t of tv) bolt(scene, t, sp);
+    scene.cameras.main.shake(last ? 220 : 110, last ? 0.013 : 0.007);
+    if (last) { scene.cameras.main.flash(120, 200, 180, 255); for (const t of tv) ring(scene, t.x, t.y - MID, 0xb08aff, sp); }
+    await wait(scene, 50 / sp);
+  } else if (cls === 'arciere') { // un ventaglio di frecce sul bersaglio: quella al centro fa il danno
+    await Promise.all(tv.map(t => tweenArrows(scene, t, d, sp)));
+  }
+}
+
+function tweenArrows(scene, t, d, sp) {
+  return new Promise(res => {
+    for (let k = 0; k < 4; k++) {
+      const x = t.x + (k ? rnd(-52, 52) : 0), y = k ? t.y - rnd(0, 20) : t.y - MID + 8;
+      const a = scene.add.image(x - d * 120, -40, 'fx_arrow').setScale(k ? 2.5 : 3.2).setAngle(d > 0 ? 72 : 108).setDepth(372);
+      scene.tweens.add({ targets: a, x, y, duration: 170 / sp, delay: (k * 25) / sp, ease: 'Quad.easeIn', onComplete: () => {
+        if (!k) res(); else dust(scene, x, y, 1);
+        scene.tweens.add({ targets: a, alpha: 0, delay: k ? 250 : 0, duration: k ? 200 : 60, onComplete: () => a.destroy() });
+      } });
+    }
+  });
+}
+
+// Fine dell'ultimate: chi ha attaccato torna a posto.
+export function endWaves(scene, av, sp = 1) {
+  if (av.dead) return;
+  if (av.away) goHome(scene, av, sp);
+  else av.freeT = scene.time.delayedCall(260 / sp, () => { if (!av.dead) av.idler.free(); });
 }
 
 // Animazione di una mossa. tv = view dei bersagli. Si risolve al momento dell'impatto.
@@ -389,14 +437,7 @@ export async function playMove(scene, av, tv, e, sp = 1) {
       scene.tweens.add({ targets: a, x: av.x + d * 200, y: -40, duration: 230 / sp, delay: (i * 45) / sp, onComplete: () => a.destroy() });
     }
     await wait(scene, 480 / sp);
-    const foes = tv.length ? tv : [{ x: 480 + d * 230, y: 400 }];
-    for (let i = 0; i < 24; i++) {
-      const t = foes[i % foes.length], x = t.x + rnd(-60, 60), y = t.y - rnd(0, 26);
-      const a = scene.add.image(x - d * 120, -40, 'fx_arrow').setScale(2.5).setAngle(d > 0 ? 72 : 108).setDepth(372);
-      scene.tweens.add({ targets: a, x, y, duration: 190 / sp, delay: (i * 24) / sp, ease: 'Quad.easeIn', onComplete: () => { dust(scene, x, y, 1); scene.tweens.add({ targets: a, alpha: 0, delay: 250, duration: 200, onComplete: () => a.destroy() }); } });
-    }
-    await wait(scene, 330 / sp);
-    free(); return;
+    return; // le frecce che ricadono arrivano una per volta con playWave
   }
 
   // mago, guaritore, bardo: raccolgono energia e lanciano
@@ -404,12 +445,7 @@ export async function playMove(scene, av, tv, e, sp = 1) {
   gather(scene, av, colors, sp, e.ult ? 24 : 10);
   await wait(scene, (e.ult ? 320 : 210) / sp);
   av.idler.hold('strike');
-  if (e.ult && cls === 'mago') { // Tempesta arcana
-    darken(scene, sp, 700);
-    for (let i = 0; i < 2; i++) for (const t of tv) { bolt(scene, t, sp); scene.cameras.main.shake(90, 0.008); await wait(scene, 90 / sp); }
-    scene.cameras.main.flash(120, 200, 180, 255);
-    free(); return;
-  }
+  if (e.ult && cls === 'mago') return; // Tempesta arcana: i fulmini arrivano con playWave
   if (cls === 'bardo') {
     if (e.target === 'allEnemies') for (let i = 0; i < 2; i++) { ring(scene, av.x + d * 40, av.y - 60, colors[i], sp, 30); }
     await Promise.all(tv.flatMap((t, k) => ['fx_note', 'fx_note2'].map((tex, j) => shoot(scene, av, t, { tex, tint: colors[j], scale: 3.4, delay: k * 70 + j * 80, sp, arc: j ? 34 : -20, spin: 0.01, dur: 290 }))));

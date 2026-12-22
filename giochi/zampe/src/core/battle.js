@@ -144,12 +144,12 @@ export function startTurn(b, f) {
   if (f.animal === 'lucertola' && T(b).hot && f.hp < f.stats.hp) {
     let amt = Math.round(f.stats.hp * 0.05 * (T(b).special === 'lowHeal' ? 0.85 : 1));
     amt = Math.min(amt, f.stats.hp - f.hp);
-    if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, amount: amt, note: 'Sangue freddo' }); }
+    if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, hp: f.hp, amount: amt, note: 'Sangue freddo' }); }
   }
   if (f.animal === 'axolotl' && f.hp < f.stats.hp) {
     let amt = Math.round(f.stats.hp * 0.04 * (T(b).special === 'lowHeal' ? 0.85 : 1));
     amt = Math.min(Math.max(1, amt), f.stats.hp - f.hp);
-    if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, amount: amt, note: 'Rigenerazione' }); }
+    if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, hp: f.hp, amount: amt, note: 'Rigenerazione' }); }
   }
   if (f.st.stun > 0) {
     f.st.stun -= 1;
@@ -186,13 +186,13 @@ export function endRound(b) {
     if (!regen) continue;
     for (const f of alive(side)) {
       const amt = Math.min(Math.max(1, Math.round(f.stats.hp * regen)), f.stats.hp - f.hp);
-      if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, amount: amt, note: 'Druido' }); }
+      if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, hp: f.hp, amount: amt, note: 'Druido' }); }
     }
   }
   if (T(b).special === 'bloom') {
     for (const f of alive(all(b))) {
       const amt = Math.min(Math.max(1, Math.round(f.stats.hp * 0.03)), f.stats.hp - f.hp);
-      if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, amount: amt, note: 'Giardino' }); }
+      if (amt > 0) { f.hp += amt; ev.push({ t: 'heal', target: f.id, hp: f.hp, amount: amt, note: 'Giardino' }); }
     }
   }
   return ev;
@@ -212,24 +212,28 @@ function applyDamage(b, attacker, target, amount, ev, info = {}) {
     target.st.shield -= absorbed;
     dmg -= absorbed;
   }
+  // le ultimate a piu' colpi (combo) valgono come un colpo solo per grasso, Sette vite e Ultimo baluardo:
+  // l'effetto scatta una volta e protegge fino alla fine della mossa
+  const same = k => info.combo && target[k] === info.combo;
   let fat = false;
-  if (target.animal === 'foca' && !target.grasso && !info.poison && !info.burn && dmg > 0) {
-    target.grasso = true; fat = true;
+  if (target.animal === 'foca' && (!target.grasso || same('grassoIn')) && !info.poison && !info.burn && dmg > 0) {
+    fat = !target.grasso; target.grasso = true; target.grassoIn = info.combo;
     dmg = Math.max(1, Math.round(dmg / 2));
   }
   let survived = false;
+  if (dmg >= target.hp && same('savedIn')) dmg = target.hp - 1;
   if (dmg >= target.hp && target.animal === 'gatto' && !target.setteVite) {
-    target.setteVite = true; survived = true;
+    target.setteVite = true; survived = true; target.savedIn = info.combo;
     dmg = target.hp - 1;
   }
   let stand = false;
   if (dmg >= target.hp && target.tal.flags.lastStand && !target.lastStand) {
-    target.lastStand = true; stand = true;
+    target.lastStand = true; stand = true; target.savedIn = info.combo;
     dmg = target.hp - 1;
   }
   target.hp = Math.max(0, target.hp - dmg);
   if (!info.poison && !info.burn) target.charge = Math.min(ULT_MAX, target.charge + (dmg / target.stats.hp) * 45 * ultRate(b, target));
-  ev.push({ t: 'dmg', target: target.id, amount: dmg, absorbed, crit: !!info.crit, poison: !!info.poison, burn: !!info.burn });
+  ev.push({ t: 'dmg', target: target.id, hp: target.hp, sh: target.st.shield, amount: dmg, absorbed, crit: !!info.crit, poison: !!info.poison, burn: !!info.burn });
   if (survived) ev.push({ t: 'survive', target: target.id, text: 'Sette vite!' });
   if (fat) ev.push({ t: 'survive', target: target.id, text: 'Strato di grasso!' });
   if (stand) ev.push({ t: 'survive', target: target.id, text: 'Ultimo baluardo!' });
@@ -310,10 +314,10 @@ export function act(b, actor, ref, targetId) {
     const heal = (tg, amt, note) => {
       const raw = Math.max(1, Math.round(amt));
       amt = Math.min(raw, tg.stats.hp - tg.hp);
-      if (amt > 0) { tg.hp += amt; ev.push({ t: 'heal', target: tg.id, amount: amt, note }); }
+      if (amt > 0) { tg.hp += amt; ev.push({ t: 'heal', target: tg.id, hp: tg.hp, amount: amt, note }); }
       // talento "Cura traboccante": quello che avanza diventa scudo
       const extra = Math.round((raw - Math.max(0, amt)) * 0.5);
-      if (actor.tal.flags.overheal && extra > 0) { tg.st.shield += extra; ev.push({ t: 'shield', target: tg.id, amount: extra }); }
+      if (actor.tal.flags.overheal && extra > 0) { tg.st.shield += extra; ev.push({ t: 'shield', target: tg.id, sh: tg.st.shield, amount: extra }); }
     };
     if (move.taunt) { actor.st.taunt = move.taunt + 1; actor.st.defBuff = move.defBuff || 0; ev.push({ t: 'status', target: actor.id, status: 'taunt', text: 'Provocazione' }); }
     if (move.revive) {
@@ -322,7 +326,7 @@ export function act(b, actor, ref, targetId) {
         // talento "Miracolo": rianima tutti
         for (const down of move.reviveAll ? downs : downs.slice(0, 1)) {
           down.ko = false; down.st = freshSt(); down.hp = Math.max(1, Math.round(down.stats.hp * move.revive));
-          ev.push({ t: 'revive', target: down.id, amount: down.hp });
+          ev.push({ t: 'revive', target: down.id, hp: down.hp, amount: down.hp });
         }
         return ev;
       }
@@ -344,7 +348,7 @@ export function act(b, actor, ref, targetId) {
       if (move.shield) {
         let amt = Math.round(move.shield * actor.stats.mag * (1 + classTerrainMod(b, actor)) * movePowerMult(level));
         if (T(b).special === 'lowHeal') amt = Math.round(amt * 0.85);
-        tg.st.shield += amt; ev.push({ t: 'shield', target: tg.id, amount: amt });
+        tg.st.shield += amt; ev.push({ t: 'shield', target: tg.id, sh: tg.st.shield, amount: amt });
       }
       if (move.critNext) { tg.st.critNext = true; ev.push({ t: 'status', target: tg.id, status: 'crit', text: 'Mira!' }); }
       if (move.chargeAll && tg !== actor && !tg.ultUsed) tg.charge = Math.min(ULT_MAX, tg.charge + move.chargeAll);
@@ -352,22 +356,29 @@ export function act(b, actor, ref, targetId) {
     return ev;
   }
 
-  const hitOne = (tg, mv = move) => {
+  // part (solo per le combo) = { first, last }: primo o ultimo colpo della serie
+  const sum = {}; // danno totale fatto a ognuno durante la combo
+  const hitOne = (tg, mv = move, part = null) => {
     if (tg.ko) return;
     // Proteggi: il guardiano prende i colpi singoli diretti all'alleato
     if (tg.st.guard > 0 && mv.target !== 'allEnemies') {
       const gd = byId(b, tg.st.guardBy);
-      if (gd && !gd.ko && gd !== tg && gd.side === tg.side) { ev.push({ t: 'status', target: gd.id, status: 'guard', text: 'Para il colpo!' }); tg = gd; }
+      if (gd && !gd.ko && gd !== tg && gd.side === tg.side) { if (!part || part.first) ev.push({ t: 'status', target: gd.id, status: 'guard', text: 'Para il colpo!' }); tg = gd; }
     }
     if (T(b).special === 'dodge' && rand() < 0.1) { ev.push({ t: 'miss', target: tg.id }); return; }
     if (tg.tal.dodge && rand() < tg.tal.dodge) { ev.push({ t: 'miss', target: tg.id }); return; }
     const forceCrit = actor.st.critNext;
     const { dmg, crit } = damageRoll(b, actor, tg, mv, level, forceCrit);
-    const dealt = applyDamage(b, actor, tg, dmg, ev, { crit });
+    let dealt = applyDamage(b, actor, tg, dmg, ev, { crit, combo: part && sum });
+    if (part) {
+      sum[tg.id] = (sum[tg.id] || 0) + dealt;
+      if (!part.last && !tg.ko) return; // spine, cure, stordimento... arrivano una volta sola, a fine combo
+      dealt = sum[tg.id];
+    }
     // talento del Paladino: si cura di una parte del danno fatto
     if (actor.tal.lifesteal && dealt > 0 && !actor.ko) {
       const amt = Math.min(Math.round(dealt * actor.tal.lifesteal), actor.stats.hp - actor.hp);
-      if (amt > 0) { actor.hp += amt; ev.push({ t: 'heal', target: actor.id, amount: amt, note: 'Paladino' }); }
+      if (amt > 0) { actor.hp += amt; ev.push({ t: 'heal', target: actor.id, hp: actor.hp, amount: amt, note: 'Paladino' }); }
     }
     if (mv.melee && tg.animal === 'riccio' && !actor.ko) {
       ev.push({ t: 'text', target: actor.id, text: 'Aculei!' });
@@ -401,8 +412,17 @@ export function act(b, actor, ref, targetId) {
     for (let i = 0; i < (move.hits || 1); i++) {
       const pool = alive(foes(b, actor));
       if (!pool.length) break;
+      ev.push({ t: 'wave', i, actor: actor.id });
       hitOne(pool[Math.floor(rand() * pool.length)]);
     }
+  } else if (move.combo) { // la potenza della mossa e' divisa in piu' colpi
+    const tot = move.combo.reduce((s, x) => s + x, 0);
+    move.combo.forEach((w, i) => {
+      const up = targets.filter(t => !t.ko);
+      if (!up.length || actor.ko) return;
+      ev.push({ t: 'wave', i, actor: actor.id });
+      for (const tg of up) hitOne(tg, { ...move, power: (move.power * w) / tot }, { first: i === 0, last: i === move.combo.length - 1 });
+    });
   } else {
     for (const tg of targets) hitOne(tg);
     // talento "Eco arcano": un secondo colpo piu' debole su un altro nemico
@@ -415,7 +435,7 @@ export function act(b, actor, ref, targetId) {
   if (move.teamHeal) {
     for (const tg of alive(allies(b, actor))) {
       const amt = Math.min(Math.max(1, Math.round(tg.stats.hp * move.teamHeal)), tg.stats.hp - tg.hp);
-      if (amt > 0) { tg.hp += amt; ev.push({ t: 'heal', target: tg.id, amount: amt, note: move.name }); }
+      if (amt > 0) { tg.hp += amt; ev.push({ t: 'heal', target: tg.id, hp: tg.hp, amount: amt, note: move.name }); }
     }
   }
   actor.st.critNext = false;

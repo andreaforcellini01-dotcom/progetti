@@ -22,8 +22,8 @@ export const CLASSES = {
       { id: 'provocazione', name: 'Provocazione', kind: 'support', target: 'self', cooldown: 3, taunt: 2, defBuff: 0.3,
         desc: 'Per 2 turni i nemici devono colpire lui. +30% Difesa.' },
     ],
-    ultimate: { id: 'caricaFuriosa', name: 'Carica furiosa', kind: 'phys', target: 'enemy', melee: true, power: 2.2, stun: 1,
-      desc: '220% Attacco e stordisce per 1 turno.' },
+    ultimate: { id: 'caricaFuriosa', name: 'Carica furiosa', kind: 'phys', target: 'enemy', melee: true, power: 2.2, combo: [3, 3, 5], stun: 1,
+      desc: '3 colpi sullo stesso nemico: 220% Attacco in tutto. Stordisce per 1 turno.' },
   },
   mago: {
     id: 'mago', name: 'Mago', role: 'Danno magico ad area',
@@ -37,8 +37,8 @@ export const CLASSES = {
       { id: 'barriera', name: 'Barriera', kind: 'support', target: 'ally', cooldown: 3, shield: 1.5,
         desc: 'Scudo su un alleato pari al 150% della Magia.' },
     ],
-    ultimate: { id: 'tempestaArcana', name: 'Tempesta arcana', kind: 'mag', target: 'allEnemies', power: 1.8,
-      desc: '180% Magia a tutti i nemici.' },
+    ultimate: { id: 'tempestaArcana', name: 'Tempesta arcana', kind: 'mag', target: 'allEnemies', power: 1.8, combo: [1, 1, 1],
+      desc: '3 scariche di fulmini su tutti i nemici: 180% Magia in tutto.' },
   },
   arciere: {
     id: 'arciere', name: 'Arciere', role: 'Colpisce chiunque, anche in retroguardia',

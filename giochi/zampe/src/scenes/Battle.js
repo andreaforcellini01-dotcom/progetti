@@ -23,6 +23,7 @@ export class Battle extends Phaser.Scene {
     this.isDuel = !!data.duel; // sfida lanciata dall'evento "Lo sfidante solitario"
     // la scena viene riusata a ogni battaglia: azzera lo stato della precedente
     this.started = false; this.battle = null; this.order = [];
+    this.playing = false; this.midCombo = false;
     this.targeting = null; this.tInfo = null; this.markers = null;
   }
 
@@ -364,11 +365,12 @@ export class Battle extends Phaser.Scene {
   refreshAll() {
     for (const f of B.all(this.battle)) {
       const v = this.views[f.id]; if (!v) continue;
-      v.bar.set(f.hp / f.stats.hp, f.st.shield / f.stats.hp);
-      v.hpT.setText(`${f.hp}`);
+      if (!this.playing) { v.hp = f.hp; v.sh = f.st.shield; }
+      v.bar.set(v.hp / f.stats.hp, v.sh / f.stats.hp);
+      v.hpT.setText(`${v.hp}`);
       v.drawCharge(f.ultUsed ? 0 : f.charge / 100, B.moveReady(f, 'ult'));
       const tags = [];
-      if (f.st.shield > 0) tags.push(`Scudo ${f.st.shield}`);
+      if (v.sh > 0) tags.push(`Scudo ${v.sh}`);
       if (f.st.poison > 0) tags.push(`Veleno ${f.st.poison}`);
       if (f.st.stun > 0) tags.push('Stordito');
       if (f.st.taunt > 0) tags.push('Provoca');
@@ -377,10 +379,10 @@ export class Battle extends Phaser.Scene {
       if (f.st.weak > 0) tags.push('Indebolito');
       if (f.st.harden > 0) tags.push('Pietra');
       if (f.st.guard > 0) tags.push('Protetto');
-      v.stT.setText(tags.join(' · '));
+      if (!this.midCombo) v.stT.setText(tags.join(' · '));
       // la caduta la disegna l'evento 'ko': qui lo sprite non si tocca
       v.ui.setAlpha(v.dead ? 0.35 : 1);
-      v.idler.sleepy = f.st.stun > 0;
+      if (!this.midCombo) v.idler.sleepy = f.st.stun > 0;
     }
   }
 
@@ -476,17 +478,42 @@ export class Battle extends Phaser.Scene {
   }
 
   // ================= ANIMAZIONE DEGLI EVENTI =================
+  // Il motore calcola tutta la mossa in un colpo: durante l'animazione le barre seguono gli HP scritti
+  // negli eventi (e.hp, e.sh), cosi' scendono a ogni colpo e non tutte insieme al primo.
   async play(events) {
+    this.playing = true;
+    const done = new Set();
     for (let i = 0; i < events.length; i++) {
-      try { await this.playOne(events, i); } catch (err) { console.error(err); window.zampeError?.(err.stack || err); }
+      if (done.has(i)) continue;
+      try {
+        if (events[i].t === 'wave') await this.playWave(events, i, done);
+        else await this.playOne(events, i);
+      } catch (err) { console.error(err); window.zampeError?.(err.stack || err); }
       this.refreshAll();
     }
+    this.playing = false; this.midCombo = false;
+    this.refreshAll();
   }
 
-  async playOne(events, i) {
+  // Un colpo di un'ultimate a piu' colpi: l'animazione, poi i danni di tutti i bersagli insieme.
+  async playWave(events, i, done) {
+    const e = events[i], next = events.findIndex((x, j) => j > i && x.t === 'wave');
+    const hits = [];
+    for (let j = i + 1; j < (next < 0 ? events.length : next); j++) if (events[j].t === 'miss' || (events[j].t === 'dmg' && !events[j].burn && !events[j].poison)) hits.push(j);
+    const av = this.views[e.actor], last = next < 0;
+    await FX.playWave(this, av, hits.map(j => this.views[events[j].target]).filter(Boolean), { cls: this.lastCls, i: e.i, last }, this.speed);
+    this.midCombo = !last; // gli stati (es. Stordito) si mostrano solo dopo l'ultimo colpo
+    if (last) FX.endWaves(this, av, this.speed);
+    hits.forEach(j => done.add(j));
+    await Promise.all(hits.map(j => this.playOne(events, j, e.i)));
+  }
+
+  async playOne(events, i, wave = -1) {
     {
       const e = events[i];
       const sp = this.speed;
+      const seen = this.views[e.target];
+      if (seen) { if (e.hp != null) seen.hp = e.hp; if (e.sh != null) seen.sh = e.sh; if (e.t === 'ko') { seen.hp = 0; seen.sh = 0; } }
       if (e.t === 'move') {
         const targets = [];
         for (let j = i + 1; j < events.length && events[j].t !== 'move'; j++) if (events[j].target && !targets.includes(events[j].target) && ['dmg', 'miss', 'shield', 'status', 'heal'].includes(events[j].t)) targets.push(events[j].target);
@@ -498,8 +525,10 @@ export class Battle extends Phaser.Scene {
         if (e.poison || e.burn) FX.shiver(this, v, spikes ? 'fx_hit' : e.poison && !v.onFire ? 'fx_bubble' : 'fx_flame', sp);
         else FX.hurt(this, v, { sp, crit: e.crit, cls: this.lastCls, absorbed: !e.amount && e.absorbed > 0 });
         const col = e.poison ? '#9be05a' : e.burn ? '#ff9a4a' : e.crit ? C.yellow : C.ink;
-        floatText(this, v.x + (Math.random() - 0.5) * 20, v.y - 120, `${e.crit ? 'Critico! ' : ''}-${e.amount}${e.absorbed ? ` (scudo ${e.absorbed})` : ''}`, col, e.crit ? 24 : 20);
-        v.bar.set(f.hp / f.stats.hp, f.st.shield / f.stats.hp); v.hpT.setText(`${f.hp}`);
+        // nelle ultimate a piu' colpi i numeri si mettono uno accanto all'altro invece che sovrapposti
+        const dx = wave < 0 ? (Math.random() - 0.5) * 20 : ((wave % 3) - 1) * 40;
+        floatText(this, v.x + dx, v.y - 120, `${e.crit ? 'Critico! ' : ''}-${e.amount}${e.absorbed ? ` (scudo ${e.absorbed})` : ''}`, col, e.crit ? 24 : 20);
+        v.bar.set(v.hp / f.stats.hp, v.sh / f.stats.hp); v.hpT.setText(`${v.hp}`);
         await wait(this, (e.crit ? 330 : 250) / sp);
       } else if (e.t === 'miss') {
         const v = this.views[e.target];
