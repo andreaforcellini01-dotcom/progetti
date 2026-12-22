@@ -9,6 +9,8 @@ import { loadRun, clearRun } from '../core/run.js';
 import { getMeta } from '../core/meta.js';
 import { backdrop } from '../ui/scenery.js';
 
+const LOOK_KEY = 'zampe.title.v1'; // com'erano gli animali l'ultima volta che si e' visto il titolo
+
 export class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
   create() {
@@ -45,15 +47,31 @@ export class Title extends Phaser.Scene {
     for (const [label, w, h, fn, o] of row) { button(this, x + w / 2, 490, w, h, label, fn, o); x += w + 18; }
     T(this, 950, 532, 'Prototipo · atto 1 · titolo provvisorio', { size: 13, ox: 1, oy: 1, stroke: '#14111e', strokeW: 4 });
   }
-  // Tutti gli animali sul prato, ogni volta con classi diverse. Se ne tocchi uno, salta.
+  // Tutti gli animali sul prato. Ogni volta posti e classi nuovi: nessuno resta dov'era o com'era l'ultima volta.
   crowd() {
-    const spots = [[208, 352], [392, 346], [568, 346], [752, 352], [76, 444], [238, 450], [400, 444], [560, 444], [722, 450], [884, 444]];
-    const animals = Phaser.Utils.Array.Shuffle(RECRUITABLE.slice()).slice(0, spots.length);
-    const classes = [...Phaser.Utils.Array.Shuffle(CLASS_IDS.slice()), ...Phaser.Utils.Array.Shuffle(CLASS_IDS.slice())];
+    const { Shuffle } = Phaser.Utils.Array, { Between } = Phaser.Math;
+    let last = {};
+    try { last = JSON.parse(localStorage.getItem(LOOK_KEY)) || {}; } catch (e) { /* senza memoria si sceglie a caso */ }
+    // posti a caso sul prato, abbastanza lontani da non coprirsi
+    let spots = [];
+    for (let tries = 0; spots.length < RECRUITABLE.length && tries < 60000; tries++) {
+      if (tries % 400 === 399) spots = [];
+      const x = Between(66, 894), y = Between(338, 448);
+      if (spots.every(([a, b]) => ((x - a) / 112) ** 2 + ((y - b) / 84) ** 2 >= 1)) spots.push([x, y]);
+    }
+    const animals = RECRUITABLE.slice(0, spots.length);
+    // si rimescola finche' tutti sono cambiati rispetto all'ultima volta
+    const mixUntil = (list, ok) => { for (let i = 0; i < 300; i++) { Shuffle(list); if (animals.every((a, k) => !last[a] || ok(last[a], list[k]))) break; } return list; };
+    mixUntil(spots, (old, s) => Math.hypot(old.x - s[0], (old.y - s[1]) * 2) > 130);
+    const classes = mixUntil([...CLASS_IDS, ...Shuffle(CLASS_IDS.slice())].slice(0, animals.length), (old, c) => old.c !== c);
+    const look = {};
+    animals.forEach((a, i) => { look[a] = { x: spots[i][0], y: spots[i][1], c: classes[i] }; });
+    try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch (e) { /* pazienza */ }
+
     animals.forEach((a, i) => {
-      const [x, y] = spots[i], c = classes[i], scale = y < 400 ? 2.5 : 3;
+      const { x, y, c } = look[a], scale = y < 385 ? 2.5 : 3;
       const shadow = this.add.ellipse(x, y - 3, 30 * scale, 6 * scale, 0x000000, 0.22).setDepth(y - 1);
-      const s = this.add.image(x, y, fighterKey(a, c)).setOrigin(0.5, 1).setScale(scale).setDepth(y).setFlipX(x > 480);
+      const s = this.add.image(x, y, fighterKey(a, c)).setOrigin(0.5, 1).setScale(scale).setDepth(y).setFlipX(Math.random() < 0.5);
       const idler = new Idler(this, s, a, c);
       const hop = (h = 34) => {
         if (s.hopping) return; s.hopping = true;
