@@ -1,6 +1,8 @@
 // Crea le texture del gioco a partire dalle griglie di sprites.js
 // e dipinge gli sfondi dei terreni in pixel art (320x180, ingranditi x3).
 import { ANIMAL_SPRITES, CLASS_GEAR, ICONS, NODE_GLYPHS, NODE_GLYPH_PALETTE } from '../data/sprites.js';
+import { FX_SPRITES } from '../data/fx.js';
+import { POSES, BATTLE_POSES } from '../data/poses.js';
 import { CLASS_IDS } from '../data/classes.js';
 import { TERRAINS } from '../data/terrains.js';
 
@@ -46,6 +48,93 @@ export function composite(animal, cls) {
 
 export const fighterKey = (animal, cls) => `f_${animal}_${cls}`;
 
+// ---------- pose (fotogrammi) ----------
+const PAD = 10; // margine ai lati: code e armi escono dalla sagoma normale
+const GP = 6; // margine della griglia di lavoro
+
+function applyOps(g, ops) {
+  const get = (x, y) => g[y + GP]?.[x + GP] ?? '.';
+  const set = (x, y, c) => { if (g[y + GP] && x + GP >= 0 && x + GP < g[0].length) g[y + GP][x + GP] = c; };
+  const move = (cells, erase) => {
+    const got = cells.map(([x, y, dx, dy]) => [x + dx, y + dy, get(x, y)]);
+    if (erase) for (const [x, y] of cells) set(x, y, '.');
+    for (const [x, y, c] of got) if (c !== '.') set(x, y, c);
+  };
+  for (const [op, ...a] of ops) {
+    if (op === 'px') { [...a[2]].forEach((c, i) => { if (c !== ' ') set(a[0] + i, a[1], c); }); continue; }
+    const cells = [];
+    if (op === 'mv' || op === 'cp') { for (let y = a[1]; y <= a[3]; y++) for (let x = a[0]; x <= a[2]; x++) cells.push([x, y, a[4], a[5]]); }
+    if (op === 'rs') a[3].forEach((d, i) => { if (d) for (let x = a[0]; x <= a[1]; x++) cells.push([x, a[2] + i, d, 0]); });
+    if (op === 'cs') a[3].forEach((d, i) => { if (d) for (let y = a[0]; y <= a[1]; y++) cells.push([a[2] + i, y, 0, d]); });
+    move(cells, op !== 'cp');
+  }
+}
+
+// disegna una griglia ruotata attorno alla sua ancora (pixel interi, niente sfumature)
+function drawRotated(ctx, sprite, px, py, deg) {
+  const a = sprite.anchor;
+  if (!deg) { drawGrid(ctx, sprite, px - a.x, py - a.y); return; }
+  const r = (deg * Math.PI) / 180, co = Math.cos(r), si = Math.sin(r);
+  for (let y = -22; y <= 22; y++) for (let x = -22; x <= 22; x++) {
+    const ch = sprite.rows[Math.round(-x * si + y * co) + a.y]?.[Math.round(x * co + y * si) + a.x];
+    if (ch && ch !== '.') { ctx.fillStyle = sprite.palette[ch]; ctx.fillRect(px + x, py + y, 1, 1); }
+  }
+}
+
+function resolvePose(animal, name) {
+  const P = POSES[animal];
+  if (name === 'base') return {};
+  if (name === 'breath') return { squash: P.breath, hat: [0, 1], hand: [0, 1] };
+  if (name === 'blink') return { eyes: true };
+  if (name === 'fall') return { ...BATTLE_POSES.hurt, noHat: true };
+  if (name === 'ko') return { eyes: true, ko: true };
+  if (BATTLE_POSES[name]) return BATTLE_POSES[name];
+  if (P.extra[name]) return P.extra[name];
+  const [, act, i] = name.split(':'); // 'act:0:2' = fotogramma 2 del gesto 0
+  return P.acts[act].seq[i] || {};
+}
+
+function posedCanvas(animal, cls, name) {
+  const a = ANIMAL_SPRITES[animal], pose = resolvePose(animal, name), h = a.rows.length;
+  let g = Array.from({ length: h + GP * 2 }, (_, y) => Array.from({ length: 32 + GP * 2 }, (_, x) => a.rows[y - GP]?.[x - GP] || '.'));
+  if (pose.eyes) applyOps(g, POSES[animal].blink);
+  if (pose.ops) applyOps(g, pose.ops);
+  if (pose.squash) { g.splice(pose.squash + GP, 1); g.unshift(g[0].map(() => '.')); }
+  // il corpo si piega: ogni riga scivola un po' piu' di quella sotto, le zampe restano ferme
+  const leanAt = y => (pose.lean ? Math.round(pose.lean * Math.max(0, Math.min(1, (h - 5 - y) / (h - 11)))) : 0);
+  if (pose.lean) g = g.map((row, y) => { const d = leanAt(y - GP); return row.map((_, x) => row[x - d] ?? '.'); });
+  if (pose.ko) { // a pancia in su, appoggiato a terra
+    g.reverse();
+    while (g[g.length - 1].every(c => c === '.')) { g.pop(); g.unshift(g[0].map(() => '.')); }
+  }
+  const c = canvas(COMP_W + PAD * 2, COMP_H), ctx = c.getContext('2d');
+  const ax = 6 + PAD, ay = COMP_H - h, gy = pose.ko ? COMP_H - g.length : ay - GP;
+  g.forEach((row, y) => row.forEach((ch, x) => { if (ch !== '.') { ctx.fillStyle = a.palette[ch]; ctx.fillRect(ax - GP + x, gy + y, 1, 1); } }));
+  const gear = cls && cls !== 'none' && !pose.ko && CLASS_GEAR[cls];
+  if (gear) {
+    const [hx, hy] = pose.hat || [0, 0], [wx, wy] = pose.hand || [0, 0], w = pose.weapon?.[cls] || [0, 0, 0];
+    if (!pose.noHat) drawGrid(ctx, gear.hat, Math.round(ax + a.head.x - gear.hat.anchor.x) + hx + leanAt(a.head.y), Math.round(ay + a.head.y - gear.hat.anchor.y) + hy);
+    drawRotated(ctx, gear.weapon, Math.round(ax + a.hand.x) + wx + w[0] + leanAt(a.hand.y), Math.round(ay + a.hand.y) + wy + w[1], w[2]);
+  }
+  return c;
+}
+
+// Texture di una posa, creata la prima volta che serve.
+export function poseKey(scene, animal, cls, name) {
+  const key = `${fighterKey(animal, cls)}@${name}`;
+  if (!scene.textures.exists(key)) register(scene, key, posedCanvas(animal, cls, name));
+  return key;
+}
+export function hatKey(scene, cls) {
+  const key = `hat_${cls}`;
+  if (!scene.textures.exists(key)) {
+    const hat = CLASS_GEAR[cls].hat, c = canvas(hat.rows[0].length, hat.rows.length);
+    drawGrid(c.getContext('2d'), hat, 0, 0);
+    register(scene, key, c);
+  }
+  return key;
+}
+
 export function buildTextures(scene) {
   for (const animal of Object.keys(ANIMAL_SPRITES)) {
     register(scene, `f_${animal}_none`, composite(animal, null));
@@ -56,6 +145,12 @@ export function buildTextures(scene) {
     drawGrid(c.getContext('2d'), icon, 0, 0);
     register(scene, `i_${k}`, c);
   }
+  for (const [k, fx] of Object.entries(FX_SPRITES)) {
+    const c = canvas(fx.rows[0].length, fx.rows.length);
+    drawGrid(c.getContext('2d'), fx, 0, 0);
+    register(scene, `fx_${k}`, c);
+  }
+  register(scene, 'fx_slash', slashCanvas());
   // pixel bianco per le particelle
   const px = canvas(2, 2); const pc = px.getContext('2d'); pc.fillStyle = '#fff'; pc.fillRect(0, 0, 2, 2);
   register(scene, 'px', px);
@@ -64,6 +159,16 @@ export function buildTextures(scene) {
   register(scene, 'bg_map', paintMap());
   register(scene, 'bg_map_prato', paintMapPrato());
   for (const [type, rows] of Object.entries(NODE_GLYPHS)) register(scene, `g_${type}`, glyphCanvas(rows));
+}
+
+// mezzaluna del fendente
+function slashCanvas() {
+  const c = canvas(26, 26), ctx = c.getContext('2d');
+  for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) {
+    const d = Math.hypot(x - 12.5, y - 12.5), e = Math.hypot(x - 8, y - 15.5);
+    if (d < 12.6 && e > 12.2) { ctx.fillStyle = e > 14 ? '#ffffff' : '#ffe9a8'; ctx.fillRect(x, y, 1, 1); }
+  }
+  return c;
 }
 
 // ---------- icone delle tappe ----------

@@ -1,4 +1,5 @@
 import { T, C, button, panel } from '../ui/widgets.js';
+import { Idler } from '../ui/idle.js';
 import { buildTextures, fighterKey } from '../ui/textures.js';
 import { G, go } from '../state.js';
 import { loadRun, clearRun } from '../core/run.js';
@@ -23,7 +24,7 @@ export class Title extends Phaser.Scene {
       this.add.ellipse(x, 416, 96, 18, 0x000000, 0.22);
       const s = this.add.image(x, 420, fighterKey(a, c)).setOrigin(0.5, 1).setScale(3);
       if (i === 1) s.setScale(3.4);
-      this.tweens.add({ targets: s, y: 414, duration: 700 + i * 90, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: i * 150 });
+      new Idler(this, s, a, c);
     });
 
     T(this, 480, 54, 'ZAMPE', { size: 96, bold: true, ox: 0.5, color: '#fff6e8', stroke: '#2a1d2e', strokeW: 12 });

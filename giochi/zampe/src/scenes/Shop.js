@@ -1,4 +1,5 @@
 import { T, C, button, panel, coinLabel, chooseCharacter, chooseMove, modal, floatText } from '../ui/widgets.js';
+import { Idler } from '../ui/idle.js';
 import { fighterKey } from '../ui/textures.js';
 import { TERRAINS } from '../data/terrains.js';
 import { CLASSES } from '../data/classes.js';
@@ -27,7 +28,7 @@ export class Shop extends Phaser.Scene {
     // il negoziante
     this.add.ellipse(130, 468, 110, 20, 0x000000, 0.3);
     const keeper = this.add.image(130, 470, 'f_corvo_none').setOrigin(0.5, 1).setScale(4);
-    this.tweens.add({ targets: keeper, scaleY: 4.12, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    new Idler(this, keeper, 'corvo', null);
     panel(this, 30, 150, 220, 112, { color: 0xfff6e8, line: 0x2a1d2e, alpha: 1 });
     T(this, 42, 160, 'Cra! Tutto ciò che luccica ha un prezzo. E io i prezzi li conosco tutti.', { size: 15, color: '#2a1d2e', wrap: 196 });
 

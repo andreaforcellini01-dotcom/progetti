@@ -1,5 +1,7 @@
 import { T, C, button, panel, tooltip, hpBar, floatText, cardFace, cardBack, CARD_W, CARD_H, modal } from '../ui/widgets.js';
 import { fighterKey } from '../ui/textures.js';
+import { Idler } from '../ui/idle.js';
+import * as FX from '../ui/battleFx.js';
 import { TERRAINS } from '../data/terrains.js';
 import { CLASSES } from '../data/classes.js';
 import { ECONOMY } from '../data/items.js';
@@ -8,7 +10,7 @@ import { moveCooldown, computeStats } from '../core/stats.js';
 import { nodeById, enemiesFor, wheelTerrains, bossTerrain, pick, depthOf, xpScaleOf } from '../core/run.js';
 import { G, go, wait, tweenP } from '../state.js';
 
-const SCALE = 2.5;
+const { SCALE } = FX;
 const SLOTS_P = [{ x: 370, y: 408 }, { x: 236, y: 330 }, { x: 116, y: 434 }];
 const SLOTS_E = SLOTS_P.map(s => ({ x: 960 - s.x, y: s.y }));
 const STATUS_COL = { poison: '#9be05a', stun: '#f6d24a', taunt: '#ff8a6a', crit: '#f6d24a', buff: '#ff9ad0', weak: '#b0a0ff', harden: '#9cc4ff', guard: '#9cc4ff', cleanse: '#7fd65a' };
@@ -254,6 +256,7 @@ export class Battle extends Phaser.Scene {
     const shadow = this.add.ellipse(s.x, s.y - 2, 80, 16, 0x000000, 0.28).setDepth(s.y - 1);
     const spr = this.add.image(s.x, s.y, fighterKey(ch.animal, ch.cls)).setOrigin(0.5, 1).setScale(SCALE).setDepth(s.y);
     if (side === 'e') spr.setFlipX(true);
+    const idler = new Idler(this, spr, ch.animal, ch.cls);
     const ui = this.add.container(s.x, s.y - 128).setDepth(300).setAlpha(0);
     const name = T(this, 0, -18, ch.title === 'Boss' ? 'BOSS · Tasso guerriero' : side === 'p' ? `${chShort(ch)} · Liv. ${ch.level || 1}` : chShort(ch), { size: 13, bold: true, ox: 0.5, stroke: '#14111e', strokeW: 4 });
     const bar = hpBar(this, 92, 9);
@@ -261,7 +264,7 @@ export class Battle extends Phaser.Scene {
     const charge = this.add.graphics();
     const stT = T(this, 0, 22, '', { size: 11, bold: true, ox: 0.5, stroke: '#14111e', strokeW: 3, align: 'center' });
     ui.add([name, bar, hpT, charge, stT]);
-    const v = { id, ch, side, pos, spr, ui, bar, hpT, charge, stT, shadow, x: s.x, y: s.y };
+    const v = { id, ch, side, pos, spr, idler, dead: false, away: false, ui, bar, hpT, charge, stT, shadow, x: s.x, y: s.y };
     this.views[id] = v;
     v.drawCharge = (r, ready) => {
       charge.clear();
@@ -272,6 +275,11 @@ export class Battle extends Phaser.Scene {
     bar.set(ch.hp / st); hpT.setText(`${ch.hp}`);
     v.drawCharge(0, false);
     return v;
+  }
+
+  // l'ombra segue l'animale a terra (nei salti resta giu')
+  update() {
+    for (const v of Object.values(this.views || {})) if (v.spr.active) v.shadow.setPosition(v.spr.x, (v.away ? v.spr.y : v.y) - 2);
   }
 
   statsPreview(ch) {
@@ -312,7 +320,7 @@ export class Battle extends Phaser.Scene {
         // un errore in un turno non deve fermare la battaglia: lo si mostra e si va avanti
         try {
           const v = this.views[f.id];
-          this.tweens.add({ targets: v.spr, y: v.y - 8, duration: 120, yoyo: true });
+          FX.turnHop(this, v);
           const st = B.startTurn(b, f);
           await this.play(st.events);
           if (!st.skip && !f.ko) {
@@ -332,7 +340,8 @@ export class Battle extends Phaser.Scene {
       await this.play(B.endRound(b));
       this.refreshAll();
     }
-    await wait(this, 500);
+    for (const v of Object.values(this.views)) if (v.side === 'p' && B.outcome(b) === 'win') FX.cheer(this, v);
+    await wait(this, 1000);
     this.finish(B.outcome(b));
   }
 
@@ -369,7 +378,9 @@ export class Battle extends Phaser.Scene {
       if (f.st.harden > 0) tags.push('Pietra');
       if (f.st.guard > 0) tags.push('Protetto');
       v.stT.setText(tags.join(' · '));
-      if (f.ko) { v.spr.setAlpha(0.3).setTint(0x555566); v.ui.setAlpha(0.35); }
+      // la caduta la disegna l'evento 'ko': qui lo sprite non si tocca
+      v.ui.setAlpha(v.dead ? 0.35 : 1);
+      v.idler.sleepy = f.st.stun > 0;
     }
   }
 
@@ -385,7 +396,7 @@ export class Battle extends Phaser.Scene {
       if (this.targeting && this.targeting.ids.includes(v.id)) v.spr.setTint(0xfff1a8);
       else if (!this.targeting && v.f) tooltip.show(this, this.fighterTip(v.f), v.x, v.y - 140);
     });
-    z.on('pointerout', () => { if (!v.f || !v.f.ko) v.spr.clearTint(); tooltip.hide(this); });
+    z.on('pointerout', () => { if (!v.dead) v.spr.clearTint(); tooltip.hide(this); });
   }
 
   fighterTip(f) {
@@ -461,7 +472,7 @@ export class Battle extends Phaser.Scene {
     this.targeting = null;
     (this.markers || []).forEach(m => m.destroy());
     this.markers = [];
-    for (const v of Object.values(this.views)) if (v.f && !v.f.ko) v.spr.clearTint();
+    for (const v of Object.values(this.views)) if (!v.dead) v.spr.clearTint();
   }
 
   // ================= ANIMAZIONE DEGLI EVENTI =================
@@ -478,28 +489,26 @@ export class Battle extends Phaser.Scene {
       const sp = this.speed;
       if (e.t === 'move') {
         const targets = [];
-        for (let j = i + 1; j < events.length && events[j].t !== 'move'; j++) if (events[j].target && !targets.includes(events[j].target) && ['dmg', 'miss', 'shield', 'status'].includes(events[j].t)) targets.push(events[j].target);
+        for (let j = i + 1; j < events.length && events[j].t !== 'move'; j++) if (events[j].target && !targets.includes(events[j].target) && ['dmg', 'miss', 'shield', 'status', 'heal'].includes(events[j].t)) targets.push(events[j].target);
         await this.animMove(e, targets);
       } else if (e.t === 'dmg') {
         const v = this.views[e.target];
         const f = B.byId(this.battle, e.target);
-        if (!e.poison && !e.burn) {
-          v.spr.setTintFill(0xffffff);
-          this.time.delayedCall(80 / sp, () => { if (!f.ko) v.spr.clearTint(); });
-          this.tweens.add({ targets: v.spr, x: v.x + (v.side === 'p' ? -8 : 8), duration: 50 / sp, yoyo: true, repeat: 1 });
-          if (e.crit) this.cameras.main.shake(120, 0.006);
-        }
+        const spikes = e.burn && /Aculei|Spine/.test(events[i - 1]?.text || '');
+        if (e.poison || e.burn) FX.shiver(this, v, spikes ? 'fx_hit' : e.poison && !v.onFire ? 'fx_bubble' : 'fx_flame', sp);
+        else FX.hurt(this, v, { sp, crit: e.crit, cls: this.lastCls, absorbed: !e.amount && e.absorbed > 0 });
         const col = e.poison ? '#9be05a' : e.burn ? '#ff9a4a' : e.crit ? C.yellow : C.ink;
         floatText(this, v.x + (Math.random() - 0.5) * 20, v.y - 120, `${e.crit ? 'Critico! ' : ''}-${e.amount}${e.absorbed ? ` (scudo ${e.absorbed})` : ''}`, col, e.crit ? 24 : 20);
         v.bar.set(f.hp / f.stats.hp, f.st.shield / f.stats.hp); v.hpT.setText(`${f.hp}`);
-        await wait(this, 220 / sp);
+        await wait(this, (e.crit ? 330 : 250) / sp);
       } else if (e.t === 'miss') {
         const v = this.views[e.target];
-        this.tweens.add({ targets: v.spr, x: v.x + (v.side === 'p' ? -24 : 24), duration: 120 / sp, yoyo: true });
+        FX.dodge(this, v, sp);
         floatText(this, v.x, v.y - 120, 'Schivato!', C.dim);
         await wait(this, 260 / sp);
       } else if (e.t === 'heal') {
         const v = this.views[e.target];
+        FX.rise(this, v, 'fx_plus', { tint: [0x9cf07a, 0xd8ffc0] });
         floatText(this, v.x, v.y - 120, `+${e.amount}`, C.green);
         await wait(this, 260 / sp);
       } else if (e.t === 'shield') {
@@ -510,17 +519,19 @@ export class Battle extends Phaser.Scene {
         await wait(this, 300 / sp);
       } else if (e.t === 'status') {
         const v = this.views[e.target];
+        FX.statusFx(this, v, e);
+        if (e.status === 'poison') v.onFire = /Bruci/.test(e.text);
         floatText(this, v.x, v.y - 140, e.text, STATUS_COL[e.status] || C.ink, 17);
         await wait(this, 240 / sp);
       } else if (e.t === 'ko') {
         const v = this.views[e.target];
         floatText(this, v.x, v.y - 150, 'KO', C.red, 26);
-        await tweenP(this, { targets: v.spr, alpha: 0.3, angle: v.side === 'p' ? -12 : 12, duration: 380 / sp });
-        v.spr.setTint(0x555566); v.ui.setAlpha(0.35);
+        v.ui.setAlpha(0.35);
+        await FX.knockOut(this, v, sp);
       } else if (e.t === 'revive') {
         const v = this.views[e.target];
-        v.spr.clearTint(); v.ui.setAlpha(1);
-        await tweenP(this, { targets: v.spr, alpha: 1, angle: 0, duration: 380 / sp });
+        v.ui.setAlpha(1);
+        await FX.standUp(this, v, sp);
         floatText(this, v.x, v.y - 150, `Rianimato! +${e.amount}`, C.green, 22);
         this.cameras.main.flash(150, 200, 255, 200);
         await wait(this, 420 / sp);
@@ -537,55 +548,10 @@ export class Battle extends Phaser.Scene {
   }
 
   async animMove(e, targets) {
-    const sp = this.speed;
     const av = this.views[e.actor];
+    this.lastCls = e.cls;
     this.banner.setText(`${av.f ? av.f.name : chShort(av.ch)}: ${e.move}${e.ult ? '!' : ''}`).setColor(e.ult ? C.yellow : C.ink).setAlpha(1);
-    if (e.ult) {
-      this.cameras.main.flash(200, 246, 210, 74);
-      const glow = this.add.circle(av.x, av.y - 55, 30, 0xf6d24a, 0.5).setDepth(av.y - 1);
-      await tweenP(this, { targets: glow, scale: 3, alpha: 0, duration: 450 / sp });
-      glow.destroy();
-    }
-    const tv = targets.map(id => this.views[id]).filter(Boolean);
-    if (e.kind === 'support') {
-      await tweenP(this, { targets: av.spr, scaleY: SCALE * 1.08, duration: 140 / sp, yoyo: true });
-      return;
-    }
-    const melee = (e.cls === 'guerriero' || e.cls === 'guardiano') && e.target !== 'allEnemies';
-    if (melee && tv[0]) {
-      const dx = tv[0].x - av.x, dir = Math.sign(dx);
-      await tweenP(this, { targets: av.spr, x: tv[0].x - dir * 80, y: tv[0].y, duration: 200 / sp, ease: 'Cubic.easeIn' });
-      this.tweens.add({ targets: av.spr, x: av.x, y: av.y, duration: 260 / sp, delay: 120 / sp, ease: 'Cubic.easeOut' });
-      return;
-    }
-    if (e.cls === 'guerriero') { // fendente: un'onda d'urto verso tutti
-      await tweenP(this, { targets: av.spr, x: av.x + (av.side === 'p' ? 40 : -40), duration: 140 / sp, yoyo: true });
-      for (const t of tv) this.slash(t);
-      await wait(this, 160 / sp);
-      return;
-    }
-    // proiettili: frecce (arciere) o globi magici (mago)
-    await tweenP(this, { targets: av.spr, x: av.x + (av.side === 'p' ? -10 : 10), duration: 90 / sp, yoyo: true });
-    const shots = (e.target === 'randomEnemies' ? tv : tv).map((t, k) => new Promise(res => {
-      const isArrow = e.cls === 'arciere';
-      const proj = isArrow
-        ? this.add.rectangle(av.x, av.y - 60, 22, 3, 0xfff6e8).setDepth(350)
-        : this.add.circle(av.x, av.y - 60, 8, { guaritore: 0xffe08a, bardo: 0xff8ad0 }[e.cls] || 0xb08aff).setStrokeStyle(2, 0xfff6e8).setDepth(350);
-      proj.setRotation(Math.atan2(t.y - av.y, t.x - av.x));
-      if (!isArrow) {
-        const trail = this.add.particles(0, 0, 'px', { follow: proj, lifespan: 300, scale: { start: 2, end: 0 }, tint: [0xb08aff, 0x7fe3f0], frequency: 20 }).setDepth(349);
-        this.time.delayedCall(700, () => trail.destroy());
-      }
-      this.tweens.add({ targets: proj, x: t.x, y: t.y - 60, duration: 260 / sp, delay: k * 70 / sp, ease: 'Quad.easeIn', onComplete: () => { proj.destroy(); res(); } });
-    }));
-    await Promise.all(shots);
-  }
-
-  slash(t) {
-    const g = this.add.graphics().setDepth(360);
-    g.lineStyle(4, 0xfff6e8, 1);
-    g.beginPath(); g.arc(t.x, t.y - 60, 40, -2.4, -0.6); g.strokePath();
-    this.tweens.add({ targets: g, alpha: 0, duration: 300, onComplete: () => g.destroy() });
+    await FX.playMove(this, av, targets.map(id => this.views[id]).filter(Boolean), e, this.speed);
   }
 
   // ================= FINE =================

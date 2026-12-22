@@ -1,4 +1,5 @@
 import { T, C, button, panel } from '../ui/widgets.js';
+import { Idler } from '../ui/idle.js';
 import { fighterKey } from '../ui/textures.js';
 import { ANIMALS, RECRUITABLE } from '../data/animals.js';
 import { CLASSES, CLASS_IDS } from '../data/classes.js';
@@ -49,7 +50,7 @@ export class Starter extends Phaser.Scene {
     // anteprima
     panel(this, 628, 92, 310, 400, { color: 0x1e1a2b });
     this.preview = this.add.image(783, 234, fighterKey('gatto', 'guerriero')).setOrigin(0.5, 1).setScale(3.4);
-    this.tweens.add({ targets: this.preview, y: 228, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.idler = new Idler(this, this.preview, 'gatto', 'guerriero');
     this.pName = T(this, 783, 104, '', { size: 20, bold: true, ox: 0.5, color: C.yellow });
     this.pRole = T(this, 783, 128, '', { size: 13, ox: 0.5, color: C.dim });
     this.pStats = T(this, 646, 244, '', { size: 13, lineSpacing: 3 });
@@ -73,7 +74,7 @@ export class Starter extends Phaser.Scene {
     this.talBtn.setLabel(nTal ? `Talenti (${nTal})` : 'Talenti');
     this.animalBtns.forEach(({ id, ct }) => ct.draw(id === this.animal));
     this.classBtns.forEach(({ id, b }) => b.setAlpha(id === this.cls ? 1 : 0.55).setScale(id === this.cls ? 1.04 : 1));
-    this.preview.setTexture(fighterKey(this.animal, this.cls));
+    this.idler.setFighter(this.animal, this.cls);
     const ch = makeCharacter(this.animal, this.cls);
     const st = computeStats(ch);
     this.pName.setText(charName(ch)); // con una specializzazione: "Gatto mago di fuoco"
