@@ -7,12 +7,12 @@ const { sin, cos, abs, floor, round, min, max, hypot, sqrt, PI } = Math;
 
 // ---------- attrezzi ----------
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
-function hash(x, y, s = 0) {
+export function hash(x, y, s = 0) {
   let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 974711);
   n = Math.imul(n ^ (n >>> 13), 1274126177);
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
-function noise(x, y, s = 0) {
+export function noise(x, y, s = 0) {
   const xi = floor(x), yi = floor(y), f = x - xi, g = y - yi, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g);
   const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
@@ -26,12 +26,12 @@ export function mix(a, b, t) {
   return (f(16) << 16) | (f(8) << 8) | f(0);
 }
 // colore della scala (dal buio alla luce) per un valore 0-1; tra due colori vicini c'e' il retino
-function tone(ramp, v, x, y, soft = 0.45) {
+export function tone(ramp, v, x, y, soft = 0.45) {
   const k = clamp(v, 0, 0.9999) * (ramp.length - 1), i = floor(k), f = clamp((k - i - 0.5) / soft + 0.5);
   return ramp[f > bay(x, y) ? i + 1 : i];
 }
 
-class Buf {
+export class Buf {
   constructor(w = BW, h = BH) { this.w = w; this.h = h; this.d = new Uint32Array(w * h); this.live = new Map(); }
   set(x, y, c) {
     x = round(x); y = round(y);
@@ -646,7 +646,7 @@ function scene2(id) {
   if (!made[id]) { const s = new Buf(), b = new Buf(); PAINT[id](s, b, rng(17 + id.length * 97)); b.after?.(); made[id] = { s, b }; }
   return made[id];
 }
-function reg(scene, key, draw) {
+export function reg(scene, key, draw) {
   if (!scene.textures.exists(key)) scene.textures.addCanvas(key, draw());
   return key;
 }

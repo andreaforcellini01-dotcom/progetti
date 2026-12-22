@@ -17,16 +17,16 @@ export class Reward extends Phaser.Scene {
     this.cameras.main.fadeIn(250, 20, 17, 30);
     this.add.image(0, 0, 'bg_map').setOrigin(0).setScale(3);
     this.add.rectangle(480, 270, 960, 540, 0x14111e, 0.5);
-    T(this, 480, 30, 'Vittoria!', { size: 44, bold: true, ox: 0.5, color: C.yellow, stroke: '#2a1d2e', strokeW: 8 });
+    T(this, 480, 14, 'Vittoria!', { size: 44, bold: true, ox: 0.5, color: C.yellow, stroke: '#2a1d2e', strokeW: 8 });
 
-    if (ECONOMY.winHeal) T(this, 480, 80, `Chi è rimasto in piedi recupera il ${Math.round(ECONOMY.winHeal * 100)}% dei PV`, { size: 15, ox: 0.5, color: C.green });
+    if (ECONOMY.winHeal) T(this, 480, 69, `Chi è rimasto in piedi recupera il ${Math.round(ECONOMY.winHeal * 100)}% dei PV`, { size: 15, ox: 0.5, color: C.green });
     const lesto = run.team.some(c => c.animal === 'procione');
     const mult = (lesto ? 1.25 : 1) * (this.data2.terrain === 'citta' ? 1.25 : 1);
     const coins = Math.round(rewardCoins(type) * mult);
     run.coins += coins; run.log.coins += coins;
     panel(this, 40, 100, 270, 72);
     coinLabel(this, 66, 136, `+${coins}`);
-    T(this, 156, 136, `Croccantini${mult > 1 ? ` +${Math.round((mult - 1) * 100)}%` : ''}\n(totale ${run.coins})`, { size: 14, oy: 0.5, color: C.dim });
+    T(this, 150, 136, `Croccantini${mult > 1 ? ` +${Math.round((mult - 1) * 100)}%` : ''}\n(totale ${run.coins})`, { size: 14, oy: 0.5, color: C.dim });
     this.showXp(xpForBattle(defeated, this.data2.floor || 0, type, this.data2.xpScale || 1));
 
     this.queue = [];
@@ -98,9 +98,9 @@ export class Reward extends Phaser.Scene {
   offerWeapon(w, title = 'L\'élite lascia cadere un\'arma') {
     const run = G.run;
     const L = this.stepLayer = this.add.container(0, 0);
-    L.add(panel(this, 230, 190, 500, 220));
+    L.add(panel(this, 230, 190, 500, 220, { frame: w.rarity === 'rara' ? 'gold' : 'iron' }));
     L.add(T(this, 480, 204, title, { size: 20, bold: true, ox: 0.5 }));
-    L.add(T(this, 480, 244, `${w.name} (${w.rarity})`, { size: 22, bold: true, ox: 0.5, color: w.rarity === 'rara' ? '#b8a0ff' : C.yellow }));
+    L.add(T(this, 480, 244, `${w.name} (${w.rarity})`, { size: 22, bold: true, ox: 0.5, color: w.rarity === 'rara' ? C.yellow : '#dde1ee' }));
     L.add(T(this, 480, 280, `Per la classe: ${CLASSES[w.cls].name}\n${w.desc}`, { size: 15, ox: 0.5, align: 'center', color: C.dim }));
     const can = run.team.filter(c => c.cls === w.cls);
     L.add(button(this, 390, 370, 180, 40, 'Equipaggia', () => {

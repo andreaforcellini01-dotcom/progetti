@@ -1,6 +1,7 @@
 // Albero dei talenti: si spendono le Stelle guadagnate a fine run. Un albero per classe, a raggiera:
 // al centro la base, 4 rami di statistiche, da ogni statistica 2 potenziamenti; 2 sono specializzazioni.
-import { T, C, button, panel, tooltip } from '../ui/widgets.js';
+import { slot, disc } from '../ui/skin.js';
+import { T, C, button, panel, titlePlate, tooltip } from '../ui/widgets.js';
 import { fighterKey } from '../ui/textures.js';
 import { CLASSES, CLASS_IDS } from '../data/classes.js';
 import { TALENTS, STARS, SPECIAL_MIN, STAT_LABEL, STAT_SHORT } from '../data/talents.js';
@@ -31,7 +32,7 @@ export class Talents extends Phaser.Scene {
     this.cameras.main.fadeIn(250, 20, 17, 30);
     this.add.image(0, 0, 'bg_map').setOrigin(0).setScale(3).setAlpha(0.5);
     this.add.rectangle(480, 270, 960, 540, 0x14111e, 0.62);
-    T(this, 480, 12, 'Albero dei talenti', { size: 30, bold: true, ox: 0.5, color: C.yellow });
+    titlePlate(this, 480, 25, 'Albero dei talenti', { size: 24, minW: 360 });
     this.starsT = T(this, 940, 16, '', { size: 24, bold: true, ox: 1, color: C.yellow });
 
     this.tabs = CLASS_IDS.map((id, i) => {
@@ -39,15 +40,15 @@ export class Talents extends Phaser.Scene {
         { size: 16, color: CLASSES[id].color });
       return { id, b };
     });
-    panel(this, TREE_X, TOP, TREE_W, BOTTOM - TOP, { color: 0x1e1a2b });
-    panel(this, SIDE_X, TOP, SIDE_W, BOTTOM - TOP, { color: 0x1e1a2b });
+    panel(this, TREE_X, TOP, TREE_W, BOTTOM - TOP);
+    panel(this, SIDE_X, TOP, SIDE_W, BOTTOM - TOP);
     this.tree = this.add.container(0, 0);
     this.side = this.add.container(0, 0);
 
     button(this, 90, 514, 130, 34, 'Indietro', () => {
       if (this.from === 'End') G.run = null;
       go(this, this.from === 'End' ? 'Title' : this.from);
-    }, { size: 15 });
+    }, { size: 15, icon: 'u_back' });
     let x = 170;
     if (this.from === 'End') {
       button(this, 240, 514, 140, 34, 'Nuova run', () => { G.run = null; go(this, 'Starter'); }, { size: 15, color: 0xc0463a });
@@ -62,7 +63,7 @@ export class Talents extends Phaser.Scene {
     const meta = getMeta();
     const cls = this.cls;
     this.starsT.setText(`★ ${meta.stars}`);
-    this.tabs.forEach(({ id, b }) => b.setAlpha(id === cls ? 1 : 0.55).setScale(id === cls ? 1.05 : 1));
+    this.tabs.forEach(({ id, b }) => b.setSel(id === cls));
     this.tree.removeAll(true);
     this.side.removeAll(true);
     const owned = ownedOf(cls);
@@ -110,12 +111,7 @@ export class Talents extends Phaser.Scene {
 
   circle(id, x, y, r, fill, stroke, label, labelColor, size, tip, o = {}) {
     const ct = this.add.container(x, y);
-    const g = this.add.graphics();
-    g.fillStyle(0x0d0a14, 0.6); g.fillCircle(2, 3, r);
-    g.fillStyle(fill, 1); g.fillCircle(0, 0, r);
-    if (o.gold) { g.lineStyle(2, C.yellowN, o.dim ? 0.4 : 1); g.strokeCircle(0, 0, r + 4); }
-    g.lineStyle(this.sel === id ? 3 : 2, stroke, o.dim ? 0.6 : 0.95); g.strokeCircle(0, 0, r);
-    ct.add(g);
+    ct.add(disc(this, r, fill, stroke, { gold: o.gold, dim: o.dim, thick: this.sel === id }));
     if (label) ct.add(T(this, 0, 0, label, { size, bold: true, ox: 0.5, oy: 0.5, color: labelColor }));
     const z = this.add.zone(0, 0, r * 2 + 6, r * 2 + 6).setInteractive({ useHandCursor: true });
     z.on('pointerover', () => tooltip.show(this, tip, x, y - r - 6));
@@ -146,8 +142,7 @@ export class Talents extends Phaser.Scene {
     const x0 = SIDE_X + 16, w = SIDE_W - 32;
     const add = o => { this.side.add(o); return o; };
     // classe
-    const g = add(this.add.graphics());
-    g.fillStyle(CLASSES[cls].color, 1); g.fillRoundedRect(x0, TOP + 14, 64, 72, 6);
+    add(slot(this, x0, TOP + 14, 64, 72, { fill: CLASSES[cls].color, line: 0xdca868 }));
     add(this.add.image(x0 + 32, TOP + 82, fighterKey('gatto', cls)).setOrigin(0.5, 1).setScale(2));
     add(T(this, x0 + 78, TOP + 14, CLASSES[cls].name, { size: 22, bold: true, color: C.yellow }));
     add(T(this, x0 + 78, TOP + 44, `Spese ${spentOn(cls)} di ${treeCost(cls)} ★`, { size: 14, color: C.dim }));
@@ -201,7 +196,7 @@ export class Talents extends Phaser.Scene {
       resetTree(cls);
       this.sel = null;
       this.draw();
-    }, { size: 14, color: 0x3d3460 });
+    }, { size: 14 });
     reset.setEnabled(spentOn(cls) > 0);
     this.side.add(reset);
   }

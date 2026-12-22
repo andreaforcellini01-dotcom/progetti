@@ -1,5 +1,6 @@
 // Crea le texture del gioco a partire dalle griglie di sprites.js
 // e dipinge gli sfondi dei terreni in pixel art (320x180, ingranditi x3).
+import { ICON_PALETTE, MOVE_ICONS, UI_ICONS } from '../data/icons.js';
 import { ANIMAL_SPRITES, CLASS_GEAR, ICONS, NODE_GLYPHS, NODE_GLYPH_PALETTE } from '../data/sprites.js';
 import { FX_SPRITES } from '../data/fx.js';
 import { POSES, BATTLE_POSES } from '../data/poses.js';
@@ -156,6 +157,8 @@ export function buildTextures(scene) {
   register(scene, 'bg_map', paintMap());
   register(scene, 'bg_map_prato', paintMapPrato());
   for (const [type, rows] of Object.entries(NODE_GLYPHS)) register(scene, `g_${type}`, glyphCanvas(rows));
+  for (const [id, rows] of Object.entries(MOVE_ICONS)) register(scene, `m_${id}`, glyphCanvas(rows, ICON_PALETTE));
+  for (const [id, rows] of Object.entries(UI_ICONS)) register(scene, `u_${id}`, glyphCanvas(rows, ICON_PALETTE));
 }
 
 // mezzaluna del fendente
@@ -171,7 +174,7 @@ function slashCanvas() {
 // ---------- icone delle tappe ----------
 export const NODE_COLORS = { battaglia: 0xc0463a, domatore: 0x8a3ab0, shop: 0xd09a2a, evento: 0x3a7ad0, riposo: 0x3f9a4a, boss: 0x2a1d2e };
 // glifo a colori con il contorno scuro attorno
-function glyphCanvas(rows) {
+function glyphCanvas(rows, pal = NODE_GLYPH_PALETTE) {
   const w = rows[0].length + 2, h = rows.length + 2;
   const on = (x, y) => rows[y - 1]?.[x - 1] && rows[y - 1][x - 1] !== '.';
   const c = canvas(w, h), ctx = c.getContext('2d');
@@ -179,7 +182,7 @@ function glyphCanvas(rows) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (!on(x, y) && (on(x + 1, y) || on(x - 1, y) || on(x, y + 1) || on(x, y - 1))) ctx.fillRect(x, y, 1, 1);
   }
-  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== '.') { ctx.fillStyle = NODE_GLYPH_PALETTE[r[x]]; ctx.fillRect(x + 1, y + 1, 1, 1); } });
+  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] !== '.') { ctx.fillStyle = pal[r[x]]; ctx.fillRect(x + 1, y + 1, 1, 1); } });
   return c;
 }
 

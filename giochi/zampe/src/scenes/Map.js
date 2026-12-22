@@ -1,3 +1,4 @@
+import { slot } from '../ui/skin.js';
 import { T, C, button, panel, tooltip, hpBar, coinLabel, modal, charDetails } from '../ui/widgets.js';
 import { fighterKey, NODE_COLORS } from '../ui/textures.js';
 import { TERRAINS } from '../data/terrains.js';
@@ -24,7 +25,7 @@ export class MapScene extends Phaser.Scene {
     if (!prato) this.add.rectangle(625, 270, 640, 540, 0x14111e, 0.25);
 
     // ---- pannello squadra ----
-    panel(this, 12, 12, 290, 516, { color: 0x1e1a2b, alpha: 0.95 });
+    panel(this, 12, 12, 290, 516);
     T(this, 28, 22, 'Atto 1 · Bosco', { size: 22, bold: true, color: C.yellow });
     const here0 = run.position ? nodeById(run, run.position) : null;
     const cur = here0 ? here0.floor : -1, bossF = bossFloorOf(run);
@@ -36,8 +37,7 @@ export class MapScene extends Phaser.Scene {
     run.team.forEach((ch, i) => {
       const y = 140 + i * 92;
       const st = computeStats(ch);
-      const g = this.add.graphics();
-      g.fillStyle(0x2a2440, 1); g.fillRoundedRect(24, y, 266, 84, 6);
+      slot(this, 24, y, 266, 84);
       this.add.image(62, y + 80, fighterKey(ch.animal, ch.cls)).setOrigin(0.5, 1).setScale(1.6);
       T(this, 104, y + 8, charName(ch), { size: 14, bold: true });
       const bar = hpBar(this, 86, 8); bar.setPosition(200, y + 32); bar.set(ch.hp / st.hp);

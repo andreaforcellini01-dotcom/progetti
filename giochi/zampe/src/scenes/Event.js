@@ -1,4 +1,4 @@
-import { T, C, button, panel, chooseMove, chooseCharacter, modal } from '../ui/widgets.js';
+import { T, C, button, panel, titlePlate, chooseMove, chooseCharacter, modal } from '../ui/widgets.js';
 import { WEAPONS, MAX_TEAM, MAX_MOVE_LEVEL, ECONOMY } from '../data/items.js';
 import { TERRAINS } from '../data/terrains.js';
 import { computeStats, charName, recruitLevel, gainXp, makeCharacter } from '../core/stats.js';
@@ -254,8 +254,8 @@ export class EventScene extends Phaser.Scene {
     this.cameras.main.fadeIn(250, 20, 17, 30);
     backdrop(this, 'foresta');
     this.add.rectangle(480, 270, 960, 540, 0x14111e, 0.5);
-    panel(this, 150, 60, 660, 420, { color: 0x1e1a2b, alpha: 0.96 });
-    T(this, 480, 78, ev.title, { size: 30, bold: true, ox: 0.5, color: C.yellow });
+    panel(this, 150, 60, 660, 420);
+    titlePlate(this, 480, 66, ev.title, { size: 26, minW: 320 });
     const key = ev.recruit ? `f_${ev.recruit.animal}_${ev.recruit.cls}` : ev.img;
     if (key) this.add.image(480, 250, key).setOrigin(0.5, 1).setScale(3.2);
     else this.drawProp(ev.id);
@@ -343,7 +343,7 @@ export class Rest extends Phaser.Scene {
     this.cameras.main.fadeIn(250, 20, 17, 30);
     backdrop(this, 'foresta');
     this.add.rectangle(480, 270, 960, 540, 0x0d0a20, 0.55);
-    T(this, 480, 30, 'Riposo al falò', { size: 34, bold: true, ox: 0.5, color: C.yellow, stroke: '#14111e', strokeW: 6 });
+    titlePlate(this, 480, 46, 'Riposo al falò', { size: 30, minW: 360 });
     // falò
     const g = this.add.graphics();
     g.fillStyle(0x6a4a30, 1); g.fillRect(440, 396, 80, 10); g.fillRect(452, 388, 56, 8);
@@ -399,20 +399,20 @@ export class End extends Phaser.Scene {
     const completed = win ? bossFloorOf(run) : here ? here.floor : 0;
     const stars = starsForRun({ completed, elites: run.log.elites || 0, win });
     if (!run.starsGiven) { run.starsGiven = stars.total; awardStars(stars.total, win); }
-    panel(this, 490, 370, 330, 96, { line: C.yellowN });
+    panel(this, 490, 370, 330, 96, { frame: 'gold' });
     T(this, 655, 380, `Stelle guadagnate: +${stars.total} ★`, { size: 19, bold: true, ox: 0.5, color: C.yellow });
     T(this, 655, 408, (stars.parts.length ? stars.parts.map(p => `${p[0]}: ${p[1]}`).join(' · ') : 'Nessuna: prova ad andare più lontano') + `\nOra hai ${getMeta().stars} ★ da spendere.`,
       { size: 13, ox: 0.5, align: 'center', wrap: 310, lineSpacing: 2 });
     // pulsanti in fila, centrati
     const actions = [
-      ['Menu principale', () => { G.run = null; go(this, 'Title'); }, 0x3d3460],
+      ['Menu principale', () => { G.run = null; go(this, 'Title'); }, null],
       ['Albero dei talenti', () => go(this, 'Talents', { from: 'End', cls: run.team[0] && run.team[0].cls }), 0xb8892a],
       ['Nuova run', () => { G.run = null; go(this, 'Starter'); }, 0xc0463a],
     ];
     const bw = 220, gap = 24;
     actions.forEach(([label, fn, color], i) => {
       const x = 480 + (i - (actions.length - 1) / 2) * (bw + gap);
-      button(this, x, 496, bw, 46, label, fn, { color, size: 19 });
+      button(this, x, 502, bw, 46, label, fn, { color: color ?? undefined, size: 18 });
     });
   }
 }

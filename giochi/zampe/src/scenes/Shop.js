@@ -1,4 +1,4 @@
-import { T, C, button, panel, coinLabel, chooseCharacter, chooseMove, modal, floatText } from '../ui/widgets.js';
+import { T, C, button, panel, titlePlate, coinLabel, chooseCharacter, chooseMove, modal, floatText } from '../ui/widgets.js';
 import { Idler } from '../ui/idle.js';
 import { fighterKey } from '../ui/textures.js';
 import { TERRAINS } from '../data/terrains.js';
@@ -30,11 +30,15 @@ export class Shop extends Phaser.Scene {
     this.add.ellipse(130, 468, 110, 20, 0x000000, 0.3);
     const keeper = this.add.image(130, 470, 'f_corvo_none').setOrigin(0.5, 1).setScale(4);
     new Idler(this, keeper, 'corvo', null);
-    panel(this, 30, 150, 220, 112, { color: 0xfff6e8, line: 0x2a1d2e, alpha: 1 });
-    T(this, 42, 160, 'Cra! Tutto ciò che luccica ha un prezzo. E io i prezzi li conosco tutti.', { size: 15, color: '#2a1d2e', wrap: 196 });
+    panel(this, 24, 142, 224, 118, { frame: 'paper' });
+    const tail = this.add.graphics(); // la punta del fumetto, verso il becco del corvo
+    [[20, 0], [16, 1], [12, 2], [8, 3], [4, 4]].forEach(([tw, k]) => { tail.fillStyle(0x1a1018, 1); tail.fillRect(150, 256 + k * 4, tw + 4, 4); tail.fillStyle(0xfff6e0, 1); tail.fillRect(152, 256 + k * 4, tw - 2, 4); });
 
-    T(this, 600, 18, 'Shop del corvo', { size: 30, bold: true, ox: 0.5, color: C.yellow, stroke: '#14111e', strokeW: 6 });
-    this.coins = coinLabel(this, 290, 34, run.coins);
+    T(this, 38, 152, 'Cra! Tutto ciò che luccica ha un prezzo. E io i prezzi li conosco tutti.', { size: 15, color: '#2a1d2e', wrap: 196 });
+
+    titlePlate(this, 613, 33, 'Shop del corvo', { size: 27, minW: 330 });
+    panel(this, 290, 16, 112, 36, { corners: false });
+    this.coins = coinLabel(this, 304, 34, run.coins);
 
     const items = [];
     items.push({
@@ -58,7 +62,7 @@ export class Shop extends Phaser.Scene {
     shop.weapons.forEach(wid => {
       const w = WEAPONS[wid];
       items.push({
-        id: `w_${wid}`, name: `${w.name} (${w.rarity})`, price: WEAPON_PRICE[w.rarity], desc: `${CLASSES[w.cls].name}. ${w.desc}`, rare: w.rarity === 'rara',
+        id: `w_${wid}`, name: `${w.name} (${w.rarity})`, price: WEAPON_PRICE[w.rarity], desc: `${CLASSES[w.cls].name}. ${w.desc}`, rare: w.rarity === 'rara', weapon: true,
         disabled: !run.team.some(c => c.cls === w.cls) ? 'Nessuno della squadra può usarla' : null,
         buy: done => chooseCharacter(this, run.team, `Chi prende ${w.name}?`, c => c.cls === w.cls, ch => { ch.weapon = wid; done(true); }, { onCancel: () => done(false) }),
       });
@@ -82,12 +86,13 @@ export class Shop extends Phaser.Scene {
       const col = i % 2, row = Math.floor(i / 2);
       const x = 290 + col * 330, y = 74 + row * 128;
       const sold = shop.sold.includes(it.id) && !it.repeat;
-      panel(this, x, y, 316, 116, { color: it.rare ? 0x2f2650 : 0x1e1a2b, line: it.rare ? 0xb8a0ff : 0x4b4170 });
-      T(this, x + 14, y + 10, it.name, { size: 16, bold: true, color: it.rare ? '#d4c6ff' : C.ink, wrap: 290 });
-      T(this, x + 14, y + 36, it.desc, { size: 13, color: C.dim, wrap: it.recruit ? 220 : 290 });
-      if (it.recruit) this.add.image(x + 276, y + 82, fighterKey(it.recruit.animal, it.recruit.cls)).setOrigin(0.5, 1).setScale(1.4);
-      const label = sold ? 'Venduto' : it.disabled ? it.disabled : `Compra · ${it.priceLabel || it.price}`;
-      const b = button(this, x + 100, y + 94, 176, 30, label, () => {
+      // cornice d'oro per le armi rare, di ferro per quelle comuni
+      panel(this, x, y, 316, 116, { frame: it.rare ? 'gold' : it.weapon ? 'iron' : 'wood', fill: it.rare ? 0x33264e : undefined });
+      T(this, x + 16, y + 11, it.name, { size: 16, bold: true, color: it.rare ? C.yellow : C.ink, wrap: 290 });
+      T(this, x + 16, y + 36, it.desc, { size: 13, color: C.dim, wrap: it.recruit ? 220 : 290 });
+      if (it.recruit) this.add.image(x + 270, y + 100, fighterKey(it.recruit.animal, it.recruit.cls)).setOrigin(0.5, 1).setScale(1.5);
+      const label = sold ? 'Venduto' : it.disabled ? it.disabled : `${it.priceLabel || it.price}`;
+      const b = button(this, x + 104, y + 89, 176, 34, label, () => {
         if (it.price && run.coins < it.price) { floatText(this, x + 158, y + 60, 'Croccantini insufficienti', C.red, 16); return; }
         it.buy((ok, paidInside) => {
           if (!ok) return;
@@ -96,13 +101,13 @@ export class Shop extends Phaser.Scene {
           saveRun(run);
           this.scene.restart({ nodeId: this.nodeId });
         });
-      }, { disabled: sold || !!it.disabled, size: it.disabled && !sold ? 12 : 14, color: 0x3f9a4a });
+      }, { disabled: sold || !!it.disabled, size: it.disabled && !sold ? 11 : 16, color: 0x3f9a4a, icon: sold || it.disabled ? null : 'i_coin' });
     });
 
     // cambia la merce (armi e recluta): ogni cambio costa di piu'
     const rerollPrice = ECONOMY.rerollPrice + ECONOMY.rerollStep * shop.rerolls;
-    T(this, 130, 270, shop.rerolls ? `Merce cambiata ${shop.rerolls} ${shop.rerolls === 1 ? 'volta' : 'volte'}` : 'Non ti piace la merce?', { size: 13, ox: 0.5, color: C.dim, stroke: '#14111e', strokeW: 3 });
-    button(this, 130, 310, 200, 36, `Cambia merce · ${rerollPrice}`, () => {
+    T(this, 130, 284, shop.rerolls ? `Merce cambiata ${shop.rerolls} ${shop.rerolls === 1 ? 'volta' : 'volte'}` : 'Non ti piace la merce?', { size: 13, ox: 0.5, color: C.dim, stroke: '#14111e', strokeW: 3 });
+    button(this, 130, 324, 200, 38, `Cambia merce: ${rerollPrice}`, () => {
       if (run.coins < rerollPrice) { floatText(this, 130, 250, 'Croccantini insufficienti', C.red, 16); return; }
       run.coins -= rerollPrice;
       Object.assign(shop, this.newStock(run));
@@ -110,7 +115,7 @@ export class Shop extends Phaser.Scene {
       shop.sold = shop.sold.filter(id => !id.startsWith('w_') && id !== 'recluta');
       saveRun(run);
       this.scene.restart({ nodeId: this.nodeId });
-    }, { color: 0x6a4bd1, size: 14 });
+    }, { color: 0x6a4bd1, size: 14, icon: 'i_coin' });
 
     button(this, 130, 516, 200, 40, 'Esci dallo shop', () => { run.shop = null; goMap(this); }, { color: 0xc0463a, size: 17 });
   }
@@ -125,7 +130,7 @@ export class Shop extends Phaser.Scene {
   }
 
   chooseTerrain(list, cb) {
-    const m = modal(this, 520, 300, 'Quale terreno togli?');
+    const m = modal(this, 540, 310, 'Quale terreno togli?');
     list.forEach((t, i) => {
       const col = i % 3, row = Math.floor(i / 3);
       m.ct.add(button(this, m.x + 95 + col * 165, m.y + 90 + row * 60, 150, 44, TERRAINS[t].name, () => { m.close(); cb(t); }, { color: TERRAINS[t].colors.wheel }));

@@ -1,6 +1,7 @@
 // Guida: spiega regole, classi, animali e terreni.
 // I testi di classi, animali e terreni si leggono dai file in data/, cosi' la guida resta aggiornata da sola.
-import { T, C, button, panel } from '../ui/widgets.js';
+import { slot } from '../ui/skin.js';
+import { T, C, button, panel, titlePlate } from '../ui/widgets.js';
 import { fighterKey } from '../ui/textures.js';
 import { ANIMALS, RECRUITABLE } from '../data/animals.js';
 import { CLASSES, CLASS_IDS } from '../data/classes.js';
@@ -95,18 +96,18 @@ export class Guide extends Phaser.Scene {
     this.cameras.main.fadeIn(250, 20, 17, 30);
     this.add.image(0, 0, 'bg_map').setOrigin(0).setScale(3).setAlpha(0.5);
     this.add.rectangle(480, 270, 960, 540, 0x14111e, 0.6);
-    T(this, 480, 12, 'Guida', { size: 30, bold: true, ox: 0.5, color: C.yellow });
+    titlePlate(this, 480, 25, 'Guida', { size: 24, minW: 260 });
 
     this.tabBtns = TABS.map((t, i) => {
       const b = button(this, 480 + (i - 1.5) * 186, 68, 176, 34, t.name, () => this.show(t.id, 0), { size: 16 });
       return { id: t.id, b };
     });
-    panel(this, LIST_X, TOP, LIST_W, BOTTOM - TOP, { color: 0x1e1a2b });
-    panel(this, BODY_X, TOP, BODY_W, BOTTOM - TOP, { color: 0x1e1a2b });
+    panel(this, LIST_X, TOP, LIST_W, BOTTOM - TOP);
+    panel(this, BODY_X, TOP, BODY_W, BOTTOM - TOP);
     this.listLayer = this.add.container(0, 0);
     this.body = this.add.container(0, 0);
 
-    button(this, 90, 514, 130, 34, 'Indietro', () => go(this, this.from), { size: 15 });
+    button(this, 90, 514, 130, 34, 'Indietro', () => go(this, this.from), { size: 15, icon: 'u_back' });
     this.show(this.tab, 0);
   }
 
@@ -120,14 +121,14 @@ export class Guide extends Phaser.Scene {
 
   show(tab, index) {
     this.tab = tab; this.index = index;
-    this.tabBtns.forEach(({ id, b }) => b.setAlpha(id === tab ? 1 : 0.6).setScale(id === tab ? 1.04 : 1));
+    this.tabBtns.forEach(({ id, b }) => b.setSel(id === tab));
     this.listLayer.removeAll(true);
     const items = this.entries(tab);
     const step = Math.min(44, Math.floor((BOTTOM - TOP - 16) / items.length));
     items.forEach((it, i) => {
       const sel = i === index;
       const b = button(this, LIST_X + LIST_W / 2, TOP + 10 + step * i + (step - 4) / 2, LIST_W - 20, step - 4, it.name,
-        () => this.show(tab, i), { size: 15, color: sel ? (it.color ?? 0x4b3d80) : 0x2a2440, line: sel ? C.yellowN : 0x6e6585 });
+        () => this.show(tab, i), { size: 15, color: it.color, sel, dull: !sel });
       this.listLayer.add(b);
     });
     this.body.removeAll(true);
@@ -145,7 +146,7 @@ export class Guide extends Phaser.Scene {
   drawClass(id) {
     const cls = CLASSES[id];
     const x0 = BODY_X + 20;
-    const g = this.add.graphics(); g.fillStyle(cls.color, 1); g.fillRoundedRect(x0, TOP + 14, 110, 120, 8);
+    const g = slot(this, x0, TOP + 14, 110, 120, { fill: cls.color, line: 0xdca868 });
     this.body.add(g);
     this.body.add(this.add.image(x0 + 55, TOP + 128, fighterKey('gatto', id)).setOrigin(0.5, 1).setScale(3));
     const tx = x0 + 128, tw = BODY_W - 168;
@@ -171,7 +172,7 @@ export class Guide extends Phaser.Scene {
   drawAnimal(id) {
     const a = ANIMALS[id];
     const x0 = BODY_X + 20;
-    const g = this.add.graphics(); g.fillStyle(0x2a2440, 1); g.fillRoundedRect(x0, TOP + 14, 130, 120, 8);
+    const g = slot(this, x0, TOP + 14, 130, 120, { fill: 0x4a5a78, line: 0xdca868 });
     this.body.add(g);
     this.body.add(this.add.image(x0 + 65, TOP + 128, `f_${id}_none`).setOrigin(0.5, 1).setScale(3.4));
     const tx = x0 + 150, tw = BODY_W - 190;
@@ -195,7 +196,7 @@ export class Guide extends Phaser.Scene {
     const t = TERRAINS[id];
     const x0 = BODY_X + 20;
     const img = this.add.image(x0, TOP + 16, terrainKey(this, id)).setOrigin(0).setDisplaySize(272, 153);
-    const fr = this.add.graphics(); fr.lineStyle(2, 0xfff6e8, 0.8); fr.strokeRect(x0, TOP + 16, 272, 153);
+    const fr = this.add.graphics(); fr.lineStyle(8, 0x1a1018, 1); fr.strokeRect(x0, TOP + 16, 272, 153); fr.lineStyle(4, 0x8f5c34, 1); fr.strokeRect(x0, TOP + 16, 272, 153);
     this.body.add([img, fr]);
     const tx = x0 + 292, tw = BODY_W - 332;
     this.text(tx, TOP + 12, t.name, { size: 26, bold: true, color: C.yellow });

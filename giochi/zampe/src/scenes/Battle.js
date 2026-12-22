@@ -1,4 +1,5 @@
-import { T, C, button, panel, tooltip, hpBar, floatText, cardFace, cardBack, CARD_W, CARD_H, modal } from '../ui/widgets.js';
+import { T, C, button, panel, titlePlate, tooltip, hpBar, floatText, cardFace, cardBack, CARD_W, CARD_H, modal } from '../ui/widgets.js';
+import { slot } from '../ui/skin.js';
 import { fighterKey } from '../ui/textures.js';
 import { Idler } from '../ui/idle.js';
 import * as FX from '../ui/battleFx.js';
@@ -49,9 +50,9 @@ export class Battle extends Phaser.Scene {
     const cx = 480, cy = 282, R = 160;
     const layer = this.add.container(0, 0);
     this.add.image(0, 0, 'bg_map').setOrigin(0).setScale(3).setAlpha(0.5).setDepth(-1);
-    layer.add(T(this, 480, 24, this.isBoss ? 'Il boss combatte sempre in Foresta' : 'La ruota dei terreni', { size: 28, bold: true, ox: 0.5, color: C.yellow, stroke: '#14111e', strokeW: 6 }));
+    layer.add(titlePlate(this, 480, 32, this.isBoss ? 'Il boss combatte sempre in Foresta' : 'La ruota dei terreni', { size: 24, minW: 360 }));
     const typeName = this.isDuel ? 'Sfida: uno contro tutti' : { battaglia: 'Animali selvatici', domatore: 'Scontro élite', boss: 'Boss: il Tasso guerriero' }[this.node.type];
-    layer.add(T(this, 480, 62, typeName, { size: 16, ox: 0.5, color: C.ink, stroke: '#14111e', strokeW: 4 }));
+    layer.add(T(this, 480, 58, typeName, { size: 16, ox: 0.5, color: C.ink, stroke: '#14111e', strokeW: 4 }));
 
     const wheel = this.add.container(cx, cy);
     const g = this.add.graphics();
@@ -72,7 +73,8 @@ export class Battle extends Phaser.Scene {
     hub.fillStyle(0x14111e, 1); hub.fillCircle(0, 0, 26); hub.lineStyle(3, 0xf6d24a, 1); hub.strokeCircle(0, 0, 26);
     wheel.add(hub);
     wheel.add(this.add.image(0, 0, 'i_paw').setScale(2.4).setTint(0xf6d24a));
-    const rim = this.add.graphics(); rim.lineStyle(6, 0x14111e, 1); rim.strokeCircle(cx, cy, R + 2); rim.lineStyle(2, 0xf6d24a, 1); rim.strokeCircle(cx, cy, R + 6);
+    const rim = this.add.graphics(); rim.lineStyle(18, 0x1a1018, 1); rim.strokeCircle(cx, cy, R + 7); rim.lineStyle(12, 0x8f5c34, 1); rim.strokeCircle(cx, cy, R + 7); rim.lineStyle(3, 0xdca868, 1); rim.strokeCircle(cx, cy, R + 11);
+    for (let i = 0; i < 12; i++) { rim.fillStyle(0xf3cc58, 1); rim.fillRect(Math.round(cx + Math.cos(i * Math.PI / 6 + 0.26) * (R + 7)) - 2, Math.round(cy + Math.sin(i * Math.PI / 6 + 0.26) * (R + 7)) - 2, 4, 4); }
     const ptr = this.add.graphics();
     ptr.fillStyle(0xf6d24a, 1); ptr.lineStyle(3, 0x14111e, 1);
     ptr.fillTriangle(cx - 16, cy - R - 26, cx + 16, cy - R - 26, cx, cy - R + 8);
@@ -122,13 +124,11 @@ export class Battle extends Phaser.Scene {
     this.children.list.filter(c => c.depth === -1).forEach(c => c.destroy());
     backdrop(this, this.terrain);
     // barra superiore
-    const top = this.add.graphics().setDepth(50);
-    top.fillStyle(0x14111e, 0.82); top.fillRect(0, 0, 960, 46);
-    this.roundTxt = T(this, 14, 13, '', { size: 16, bold: true, color: C.yellow }).setDepth(51);
+    this.roundTxt = T(this, 20, 25, '', { size: 16, bold: true, color: C.yellow, oy: 0.5 }).setDepth(52);
     this.banner = T(this, 480, 64, '', { size: 20, bold: true, ox: 0.5, stroke: '#14111e', strokeW: 6 }).setDepth(60);
     this.orderLayer = this.add.container(0, 0).setDepth(51);
     this.terrainButton();
-    this.speedBtn = button(this, 566, 23, 84, 32, 'Veloce: no', () => {
+    this.speedBtn = button(this, 574, 25, 88, 36, 'Veloce: no', () => {
       this.speed = this.speed === 1 ? 2.2 : 1;
       this.speedBtn.setLabel(this.speed === 1 ? 'Veloce: no' : 'Veloce: sì');
     }, { size: 13 });
@@ -148,18 +148,18 @@ export class Battle extends Phaser.Scene {
       return { up, down };
     };
     const me = count('p'), foe = count('e');
-    const tb = button(this, 790, 23, 320, 34, '', () => this.toggleTerrainInfo(), { color: t.colors.wheel }).setDepth(52);
-    const name = T(this, -150, 0, t.short || t.name, { size: 15, bold: true, oy: 0.5, stroke: '#14111e', strokeW: 4 });
+    const tb = button(this, 788, 25, 324, 36, '', () => this.toggleTerrainInfo(), { color: t.colors.wheel }).setDepth(52);
+    const name = T(this, -148, -2, t.short || t.name, { size: 15, bold: true, oy: 0.5, stroke: '#14111e', strokeW: 4 });
     tb.add(name);
     // le scritte si mettono una dopo l'altra, in base alla loro larghezza
-    let x = -150 + Math.max(70, name.width + 16);
-    const add = (str, o) => { const tx = T(this, x, 0, str, { oy: 0.5, stroke: '#14111e', strokeW: 3, ...o }); tb.add(tx); x += tx.width; return tx; };
+    let x = -148 + Math.max(70, name.width + 16);
+    const add = (str, o) => { const tx = T(this, x, -2, str, { oy: 0.5, stroke: '#14111e', strokeW: 3, ...o }); tb.add(tx); x += tx.width; return tx; };
     const g = this.add.graphics(); tb.add(g);
     const chip = (label, c) => {
       add(label, { size: 12 }); x += 12;
-      arrow(g, x, -1, true, c.up > 0); x += 8;
+      arrow(g, x, -3, true, c.up > 0); x += 8;
       add(`${c.up}`, { size: 13, bold: true, color: c.up ? '#9cf07a' : '#8a809e' }); x += 12;
-      arrow(g, x, -1, false, c.down > 0); x += 8;
+      arrow(g, x, -3, false, c.down > 0); x += 8;
       add(`${c.down}`, { size: 13, bold: true, color: c.down ? '#ff8a7a' : '#8a809e' }); x += 18;
     };
     chip('Tu', me);
@@ -249,9 +249,9 @@ export class Battle extends Phaser.Scene {
     if (side === 'e') spr.setFlipX(true);
     const idler = new Idler(this, spr, ch.animal, ch.cls);
     const ui = this.add.container(s.x, s.y - 128).setDepth(300).setAlpha(0);
-    const name = T(this, 0, -18, ch.title === 'Boss' ? 'BOSS · Tasso guerriero' : side === 'p' ? `${chShort(ch)} · Liv. ${ch.level || 1}` : chShort(ch), { size: 13, bold: true, ox: 0.5, stroke: '#14111e', strokeW: 4 });
-    const bar = hpBar(this, 92, 9);
-    const hpT = T(this, 50, -3, '', { size: 12, bold: true, stroke: '#14111e', strokeW: 3 });
+    const name = T(this, 0, -23, ch.title === 'Boss' ? 'BOSS · Tasso guerriero' : side === 'p' ? `${chShort(ch)} · Liv. ${ch.level || 1}` : chShort(ch), { size: 13, bold: true, ox: 0.5, stroke: '#14111e', strokeW: 4 });
+    const bar = hpBar(this, 92, 8, side === 'p' ? 0x5a9ae8 : 0xe0564a);
+    const hpT = T(this, 54, -4, '', { size: 12, bold: true, stroke: '#14111e', strokeW: 3 });
     const charge = this.add.graphics();
     const stT = T(this, 0, 22, '', { size: 11, bold: true, ox: 0.5, stroke: '#14111e', strokeW: 3, align: 'center' });
     ui.add([name, bar, hpT, charge, stT]);
@@ -259,8 +259,8 @@ export class Battle extends Phaser.Scene {
     this.views[id] = v;
     v.drawCharge = (r, ready) => {
       charge.clear();
-      charge.fillStyle(0x14111e, 1); charge.fillRect(-47, 12, 94, 5);
-      charge.fillStyle(ready ? 0xf6d24a : 0x9a7ae0, 1); charge.fillRect(-46, 13, Math.round(92 * r), 3);
+      charge.fillStyle(0x140d16, 1); charge.fillRect(-46, 12, 92, 6); charge.fillStyle(0x2c2030, 1); charge.fillRect(-44, 12, 88, 4);
+      charge.fillStyle(ready ? 0xf6d24a : 0x9a7ae0, 1); charge.fillRect(-44, 12, Math.round(44 * r) * 2, 4);
     };
     const st = this.statsPreview(ch);
     bar.set(ch.hp / st); hpT.setText(`${ch.hp}`);
@@ -339,16 +339,16 @@ export class Battle extends Phaser.Scene {
   drawOrder(order, current) {
     this.orderLayer.removeAll(true);
     const list = order.map(id => B.byId(this.battle, id));
-    const x0 = 120;
-    this.orderLayer.add(T(this, x0, 13, 'Turni:', { size: 14, color: C.dim }));
+    const x0 = 122;
+    // la tavola di legno e' lunga quanto la fila dei turni
+    this.orderLayer.add(panel(this, 8, 4, x0 + list.length * 40 - 8, 42, { corners: false }));
     list.forEach((f, i) => {
-      const x = x0 + 76 + i * 44;
-      const g = this.add.graphics();
-      const done = i < current, now = i === current;
-      g.fillStyle(f.side === 'p' ? 0x2f5aa8 : 0xa8322f, f.ko ? 0.25 : done ? 0.45 : 1); g.fillRoundedRect(x - 18, 4, 36, 38, 5);
-      if (now) { g.lineStyle(3, 0xf6d24a, 1); g.strokeRoundedRect(x - 18, 4, 36, 38, 5); }
-      const im = this.add.image(x, 42, fighterKey(f.animal, f.cls)).setOrigin(0.5, 1).setScale(0.8).setFlipX(f.side === 'e').setAlpha(f.ko || done ? 0.45 : 1);
-      this.orderLayer.add([g, im]);
+      const x = x0 + i * 40 + 14;
+      const done = i < current, now = i === current, off = f.ko || done;
+      const s = slot(this, x - 18, now ? 5 : 7, 36, now ? 40 : 36, { fill: f.side === 'p' ? 0x3564b0 : 0xa8382f, line: f.side === 'p' ? 0x7fb0f0 : 0xf08a78, sel: now });
+      const im = this.add.image(x, 41, fighterKey(f.animal, f.cls)).setOrigin(0.5, 1).setScale(0.75).setFlipX(f.side === 'e');
+      if (off) { s.setTint(0x6a6070); im.setTint(0x6a6070); }
+      this.orderLayer.add([s, im]);
     });
   }
 
@@ -401,28 +401,45 @@ export class Battle extends Phaser.Scene {
   playerChoose(f) {
     return new Promise(resolve => {
       const p = this.actPanel; p.removeAll(true);
-      const g = this.add.graphics();
-      g.fillStyle(0x14111e, 0.9); g.fillRoundedRect(8, 458, 944, 76, 10);
-      g.lineStyle(2, 0xf6d24a, 0.9); g.strokeRoundedRect(8, 458, 944, 76, 10);
-      p.add(g);
-      p.add(T(this, 22, 466, `Tocca a: ${f.name}`, { size: 14, bold: true, color: C.yellow }));
-      const cls = CLASSES[f.cls];
-      const refs = [0, 1, 2, 'ult'];
-      refs.forEach((ref, i) => {
-        const mv = B.getMove(f, ref);
-        const ready = B.moveReady(f, ref);
-        let label = mv.name;
-        if (ref === 'ult') label = f.ultUsed ? `${mv.name} (usata)` : ready ? `★ ${mv.name}` : `${mv.name} ${Math.floor(f.charge)}%`;
-        else if (!ready) label = `${mv.name} (tra ${f.cooldowns[ref]})`;
-        const lvl = ref === 'ult' ? '' : `\nLivello ${f.moveLevels[ref]}. Ricarica: ${moveCooldown(mv, f.moveLevels[ref]) || 'nessuna'}.`;
-        const once = f.tal.flags.ultTwice ? '\nDue volte per battaglia (la seconda al 60%), quando la barra viola è piena.' : '\nUna volta per battaglia, quando la barra viola è piena.';
-        const tip = `${mv.desc}${lvl}${ref === 'ult' ? once : ''}`;
-        const b = button(this, 128 + i * 236, 506, 224, 40, label, () => this.pickTarget(f, ref, resolve), {
-          disabled: !ready, tip, size: 15, color: ref === 'ult' ? 0x8a5a1a : cls.color,
-        });
-        p.add(b);
-      });
+      p.add(panel(this, 8, 450, 944, 86));
+      p.add(titlePlate(this, 480, 450, `Tocca a: ${f.name}`, { size: 15, h: 28 }));
+      [0, 1, 2, 'ult'].forEach((ref, i) => p.add(this.moveTile(f, ref, 131 + i * 233, 498, () => this.pickTarget(f, ref, resolve))));
     });
+  }
+
+  // Tessera di una mossa: icona, nome, tipo e bersaglio, livello; se e' in ricarica, i turni che mancano.
+  moveTile(f, ref, x, y, onClick) {
+    const mv = B.getMove(f, ref), ready = B.moveReady(f, ref), ult = ref === 'ult', w = 228, h = 58;
+    const lvl = ult ? '' : `\nLivello ${f.moveLevels[ref]}. Ricarica: ${moveCooldown(mv, f.moveLevels[ref]) || 'nessuna'}.`;
+    const once = f.tal.flags.ultTwice ? '\nDue volte per battaglia (la seconda al 60%), quando la barra viola è piena.' : '\nUna volta per battaglia, quando la barra viola è piena.';
+    const part = Math.floor(f.charge);
+    const b = button(this, x, y, w, h, '', onClick, { disabled: !ready, tip: `${mv.desc}${ult ? once : lvl}`, color: ult ? 0xb8801c : CLASSES[f.cls].color, fillTo: ult && !f.ultUsed ? part / 100 : undefined });
+    const L = -w / 2, face = this.add.container(0, 0);
+    const box = slot(this, L + 8, -26, 44, 44, { fill: ready ? 0x2a2032 : 0x35303e, line: ready ? 0x7a5a48 : 0x5a5266 });
+    const icon = this.add.image(L + 30, -4, `m_${mv.id}`).setScale(3);
+    const name = T(this, L + 60, -25, mv.name, { size: 16, bold: true, color: ready ? C.ink : '#cfc8d8' });
+    if (name.width > w - 72) name.setScale((w - 72) / name.width, 1);
+    let sub = moveKind(mv);
+    if (ult && f.ultUsed) sub = 'Già usata'; else if (ult && !ready) sub = `Carica ${part}%`; else if (!ready) sub = f.cooldowns[ref] === 1 ? 'Pronta al prossimo turno' : `Pronta tra ${f.cooldowns[ref]} turni`;
+    const info = T(this, L + 60, -2, sub, { size: 12, color: ready ? '#ffeccc' : '#bdb4c8' });
+    face.add([box, icon, name, info]);
+    if (!ready) {
+      icon.setTint(0x77707f);
+      if (!ult) face.add(T(this, L + 30, -5, `${f.cooldowns[ref]}`, { size: 28, bold: true, ox: 0.5, oy: 0.5, color: C.yellow, stroke: '#1a1018', strokeW: 6 }));
+    } else if (!ult) {
+      // livello: tre tacche
+      const g = this.add.graphics();
+      for (let k = 0; k < 3; k++) { g.fillStyle(0x1a1018, 1); g.fillRect(w / 2 - 40 + k * 10, 8, 8, 8); g.fillStyle(k < f.moveLevels[ref] ? 0xf3cc58 : 0x5a4650, 1); g.fillRect(w / 2 - 38 + k * 10, 10, 4, 4); }
+      face.add(g);
+    } else {
+      // ultimate pronta: brilla
+      const glow = this.add.graphics(); glow.lineStyle(4, 0xfff2b0, 1); glow.strokeRect(L + 2, -h / 2 + 2, w - 4, h - 10);
+      face.add(glow); this.tweens.add({ targets: glow, alpha: { from: 0.95, to: 0.1 }, duration: 520, yoyo: true, repeat: -1 });
+    }
+    b.addAt(face, b.list.length - 1); // sotto alla zona cliccabile
+    // il contenuto scende insieme alla tavoletta
+    b.zone.on('pointerdown', () => { if (b.isEnabled()) { face.y = 4; this.time.delayedCall(80, () => { if (face.active) face.y = 0; }); } });
+    return b;
   }
 
   pickTarget(f, ref, resolve) {
@@ -445,17 +462,16 @@ export class Battle extends Phaser.Scene {
     if (move.target === 'self' || move.target === 'allAllies' || move.target === 'allEnemies' || move.target === 'randomEnemies' || valid.length === 1) return done(valid[0] && valid[0].id);
     // modalita' bersaglio
     this.actPanel.removeAll(true);
-    const g = this.add.graphics();
-    g.fillStyle(0x14111e, 0.9); g.fillRoundedRect(8, 458, 944, 76, 10);
-    this.actPanel.add(g);
-    this.actPanel.add(T(this, 480, 482, move.target === 'ally' ? `${move.name}: scegli un alleato` : `${move.name}: scegli il bersaglio`, { size: 18, bold: true, ox: 0.5, color: C.yellow }));
-    this.actPanel.add(button(this, 860, 496, 140, 36, 'Indietro', () => { this.clearTargeting(); this.actPanel.removeAll(true); this.playerChoose(f).then(resolve); }, { size: 14 }));
+    this.actPanel.add(panel(this, 180, 470, 600, 62));
+    this.actPanel.add(this.add.image(214, 501, `m_${move.id}`).setScale(2.5));
+    this.actPanel.add(T(this, 244, 487, move.target === 'ally' ? `${move.name}: scegli un alleato` : `${move.name}: scegli il bersaglio`, { size: 18, bold: true, color: C.yellow }));
+    this.actPanel.add(button(this, 702, 501, 128, 36, 'Indietro', () => { this.clearTargeting(); this.actPanel.removeAll(true); this.playerChoose(f).then(resolve); }, { size: 14, icon: 'u_back', iconScale: 1.5 }));
     const ids = valid.map(x => x.id);
     this.targeting = { ids, resolve: done };
     this.markers = ids.map(id => {
       const v = this.views[id];
-      const mk = this.add.triangle(v.x, v.y - 150, 0, 0, 20, 0, 10, 14, 0xf6d24a).setStrokeStyle(2, 0x14111e).setDepth(320);
-      this.tweens.add({ targets: mk, y: v.y - 140, duration: 350, yoyo: true, repeat: -1 });
+      const mk = this.add.triangle(v.x, v.y - 170, 0, 0, 20, 0, 10, 14, 0xf6d24a).setStrokeStyle(2, 0x14111e).setDepth(320);
+      this.tweens.add({ targets: mk, y: v.y - 160, duration: 350, yoyo: true, repeat: -1 });
       return mk;
     });
   }
@@ -607,6 +623,13 @@ export class Battle extends Phaser.Scene {
     }
     m.ct.add(button(this, 480, m.y + m.h - 28, 140, 34, 'Chiudi', () => { m.close(); this.tInfo = null; }));
   }
+}
+
+// tipo e bersaglio di una mossa, in due parole
+function moveKind(m) {
+  const kind = m.kind === 'phys' ? 'Fisico' : m.kind === 'mag' ? 'Magia' : m.shield || m.guard || m.harden || m.taunt ? 'Difesa' : m.heal || m.healPct || m.revive ? 'Cura' : 'Aiuto';
+  const to = { enemy: m.melee ? 'prima linea' : 'un nemico', allEnemies: 'tutti i nemici', randomEnemies: 'nemici a caso', ally: 'un alleato', allAllies: 'la squadra', self: 'su di sé' }[m.target];
+  return `${kind} · ${to}`;
 }
 
 // freccetta pixel: su (verde) per un bonus, giu' (rossa) per un malus

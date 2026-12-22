@@ -1,4 +1,7 @@
-import { T, C, button, panel } from '../ui/widgets.js';
+import { T, C, button, tooltip } from '../ui/widgets.js';
+import { frame } from '../ui/skin.js';
+import { ANIMALS, RECRUITABLE } from '../data/animals.js';
+import { CLASSES, CLASS_IDS } from '../data/classes.js';
 import { Idler } from '../ui/idle.js';
 import { buildTextures, fighterKey } from '../ui/textures.js';
 import { G, go } from '../state.js';
@@ -20,30 +23,48 @@ export class Title extends Phaser.Scene {
     this.cameras.main.fadeIn(300, 20, 17, 30);
     backdrop(this, 'prateria');
 
-    const heroes = [['gatto', 'guerriero', 330], ['cane', 'mago', 480], ['lucertola', 'arciere', 630]];
-    heroes.forEach(([a, c, x], i) => {
-      this.add.ellipse(x, 416, 96, 18, 0x000000, 0.22);
-      const s = this.add.image(x, 420, fighterKey(a, c)).setOrigin(0.5, 1).setScale(3);
-      if (i === 1) s.setScale(3.4);
-      new Idler(this, s, a, c);
-    });
+    this.crowd();
 
-    T(this, 480, 54, 'ZAMPE', { size: 96, bold: true, ox: 0.5, color: '#fff6e8', stroke: '#2a1d2e', strokeW: 12 });
-    T(this, 480, 158, 'Roguelite a turni con animali', { size: 22, ox: 0.5, color: '#2a1d2e', bold: true });
+    // insegna del titolo, appesa in alto
+    for (const x of [300, 660]) { this.add.rectangle(x, 14, 8, 34, 0x1a1018); this.add.rectangle(x, 14, 4, 34, 0xc8a878); }
+    frame(this, 230, 28, 500, 146, { fill: 0x5a3a26 });
+    T(this, 480, 16, 'ZAMPE', { size: 92, bold: true, ox: 0.5, color: '#fff0c8', stroke: '#2a140c', strokeW: 14 });
+    T(this, 480, 131, 'Roguelite a turni con animali', { size: 20, ox: 0.5, color: '#ffe08a', bold: true });
+    for (const [x, a] of [[268, -18], [692, 18]]) this.add.image(x, 98, 'i_paw').setScale(4).setAngle(a).setTint(0xdca868);
 
     const hotRun = window.zampeHotRun && !window.zampeHotRun.over ? window.zampeHotRun : null;
     const saved = loadRun() || hotRun;
-    const y0 = saved ? 466 : 482;
-    button(this, 480, y0, 240, 46, 'Nuova run', () => {
-      if (saved) clearRun();
-      G.run = null;
-      go(this, 'Starter');
-    }, { color: 0xc0463a, size: 20 });
-    if (saved) {
-      button(this, 480, y0 + 50, 240, 40, 'Continua la run', () => { G.run = saved; go(this, 'Map'); }, { color: 0x3d3460 });
-    }
-    button(this, 860, 40, 140, 40, 'Guida', () => go(this, 'Guide', { from: 'Title' }), { color: 0x3d3460, size: 18 });
-    button(this, 860, 90, 140, 40, `Talenti ★ ${getMeta().stars}`, () => go(this, 'Talents', { from: 'Title' }), { color: 0x3d3460, size: 18 });
+    // pulsanti in fila, centrati: quello principale e' rosso
+    const row = [
+      ['Guida', 150, 42, () => go(this, 'Guide', { from: 'Title' }), { size: 17, icon: 'u_book' }],
+      ...(saved ? [['Continua la run', 220, 50, () => { G.run = saved; go(this, 'Map'); }, { size: 20, color: 0xc0463a }]] : []),
+      ['Nuova run', saved ? 170 : 250, saved ? 42 : 52, () => { if (saved) clearRun(); G.run = null; go(this, 'Starter'); }, saved ? { size: 17 } : { size: 22, color: 0xc0463a }],
+      [`Talenti ★ ${getMeta().stars}`, 170, 42, () => go(this, 'Talents', { from: 'Title' }), { size: 17, icon: 'u_tree' }],
+    ];
+    let x = 480 - (row.reduce((t, b) => t + b[1], 0) + (row.length - 1) * 18) / 2;
+    for (const [label, w, h, fn, o] of row) { button(this, x + w / 2, 490, w, h, label, fn, o); x += w + 18; }
     T(this, 950, 532, 'Prototipo · atto 1 · titolo provvisorio', { size: 13, ox: 1, oy: 1, stroke: '#14111e', strokeW: 4 });
+  }
+  // Tutti gli animali sul prato, ogni volta con classi diverse. Se ne tocchi uno, salta.
+  crowd() {
+    const spots = [[208, 352], [392, 346], [568, 346], [752, 352], [76, 444], [238, 450], [400, 444], [560, 444], [722, 450], [884, 444]];
+    const animals = Phaser.Utils.Array.Shuffle(RECRUITABLE.slice()).slice(0, spots.length);
+    const classes = [...Phaser.Utils.Array.Shuffle(CLASS_IDS.slice()), ...Phaser.Utils.Array.Shuffle(CLASS_IDS.slice())];
+    animals.forEach((a, i) => {
+      const [x, y] = spots[i], c = classes[i], scale = y < 400 ? 2.5 : 3;
+      const shadow = this.add.ellipse(x, y - 3, 30 * scale, 6 * scale, 0x000000, 0.22).setDepth(y - 1);
+      const s = this.add.image(x, y, fighterKey(a, c)).setOrigin(0.5, 1).setScale(scale).setDepth(y).setFlipX(x > 480);
+      const idler = new Idler(this, s, a, c);
+      const hop = (h = 34) => {
+        if (s.hopping) return; s.hopping = true;
+        this.tweens.add({ targets: s, y: y - h, duration: 170, yoyo: true, ease: 'Quad.easeOut', onComplete: () => { s.hopping = false; } });
+        this.tweens.add({ targets: shadow, scale: 0.75, duration: 170, yoyo: true, ease: 'Quad.easeOut' });
+      };
+      this.time.delayedCall(350 + i * 70, () => hop(20)); // saluto all'apertura
+      const z = this.add.zone(x, y - 15 * scale, 34 * scale, 32 * scale).setInteractive({ useHandCursor: true }).setDepth(y);
+      z.on('pointerover', () => tooltip.show(this, `${ANIMALS[a].name} ${CLASSES[c].name.toLowerCase()}`, x, y - 34 * scale));
+      z.on('pointerout', () => tooltip.hide(this));
+      z.on('pointerdown', () => { hop(); idler.gesture(); });
+    });
   }
 }
