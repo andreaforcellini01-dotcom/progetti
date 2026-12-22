@@ -528,7 +528,7 @@ function mushroom(b, x, y, q) {
 // Serpente avvinghiato al tronco che ha centro x, base, mezza larghezza hw e lo stesso seme del tronco.
 // Le spire sono ferme; collo, testa, lingua e punta della coda si muovono (b.live).
 const SNAKE = [0x244e2c, 0x3f8a38, 0x74b43c, 0xa8d64c, 0xe8f0a0];
-const SNAKE_HEAD = ['....kkkkk...', '..kkLLLLLkk.', '.kLLLLGGGGGk', 'kLLeELGGDGGk', 'kLLeeLGGGGGk', 'kYYYYYGGGDk.', '.kkkkYYGGk..', '.....kkkk...'];
+const SNAKE_HEAD = ['..kkkk..', '.kLLLGk.', 'kLeLGGGk', 'kYYYGGDk', '.kkkkkk.'];
 function snake(b, x, base, hw, seed) {
   const cx = y => x + (noise((base - y) * 0.03, 1, seed) - 0.5) * 8;
   // un tratto di corpo: pts(t) = [x, y, raggio]; set(x, y, colore) scrive il pixel
@@ -540,7 +540,7 @@ function snake(b, x, base, hw, seed) {
       const q = s0 + (i / N) * len;
       for (let k = -R - 1; k <= R + 1; k += 0.4) {
         const K = `${round(X + nx * k)},${round(Y + ny * k)}`, u = k / R, edge = abs(k) > R;
-        const dia = abs(((q % 9) + 9) % 9 - 4.5) / 4.5 + abs(u + 0.2) * 1.05; // rombi sul dorso
+        const dia = abs(((q % 7) + 7) % 7 - 3.5) / 3.5 + abs(u + 0.2) * 0.9; // rombi sul dorso
         const v = edge ? -1 : dia < 0.5 ? 0.02 : dia < 0.78 ? 0.26 : u > 0.62 ? 0.95 : 0.78 - abs(u + 0.35) * 0.45;
         const old = px.get(K); if (old == null || old < v) px.set(K, v);
       }
@@ -548,25 +548,25 @@ function snake(b, x, base, hw, seed) {
     px.forEach((v, K) => { const [X, Y] = K.split(',').map(Number); set(X, Y, v < 0 ? 0x1c2a1c : tone(SNAKE, v, X, Y)); });
   };
   const put = (X, Y, c) => b.set(X, Y, c);
-  const wraps = [99, 87, 75, 63, 51];
+  const wraps = [90, 81, 72, 63];
   wraps.forEach((y, i) => { // ogni spira sale da sinistra a destra davanti al tronco
-    const R = 3 + min(i, 5 - i) * 0.35, L = cx(y) - hw, W = hw * 2;
-    for (let t = 0; t <= 1; t += 0.02) for (let k = 0; k < 3; k++) b.tint(L + t * W, y - t * 8 + sin(t * PI) * 3.4 + R + 1.5 + k, 0x14111e, 0.28);
-    body(put, t => [L + (1 - cos(t * PI)) / 2 * W, y - t * 8 + sin(t * PI) * 3.4, R * (0.86 + 0.14 * sin(t * PI))], 36, i * 5); // gira attorno al bordo
+    const R = 1.9 + min(i, 4 - i) * 0.15, L = cx(y) - hw, W = hw * 2;
+    for (let t = 0; t <= 1; t += 0.02) for (let k = 0; k < 2; k++) b.tint(L + t * W, y - t * 6 + sin(t * PI) * 2.6 + R + 1.5 + k, 0x14111e, 0.28);
+    body(put, t => [L + (1 - cos(t * PI)) / 2 * W, y - t * 6 + sin(t * PI) * 2.6, R * (0.86 + 0.14 * sin(t * PI))], 36, i * 5); // gira attorno al bordo
   });
   const N = FRAMES.foresta[0], draw = k => {
     const o = new Map(), set = (X, Y, c) => o.set(`${round(X)},${round(Y)}`, c), a = (k / N) * PI * 2;
     // coda che pende e si arriccia
-    const ty = 104, tx = cx(ty) - hw + 1; body(set, t => [tx - 1 - sin(t * 2.6) * 6 + sin(a + t * 3) * t * 1.6, ty - 5 + t * 17, 2.6 * (1 - t) + 0.5], 18, 3);
+    const ty = 94, tx = cx(ty) - hw + 1; body(set, t => [tx - 1 - sin(t * 2.6) * 4 + sin(a + t * 3) * t * 1.4, ty - 4 + t * 12, 1.7 * (1 - t) + 0.4], 13, 3);
     // collo a esse che esce dal tronco, poi la testa
-    const hx = cx(48) - hw - 21 + sin(a) * 2.4, hy = 57 + cos(a) * 1.6, sx = cx(42) - hw + 7, sy = 43;
-    const P = [[sx, sy], [sx - 13, sy - 9], [hx + 20, hy + 10], [hx + 9, hy + 1]];
+    const hx = cx(60) - hw - 14 + sin(a) * 1.8, hy = 66 + cos(a) * 1.2, sx = cx(54) - hw + 5, sy = 55;
+    const P = [[sx, sy], [sx - 9, sy - 6], [hx + 14, hy + 7], [hx + 6, hy + 1]];
     // il collo spunta da dietro il tronco
-    body((X, Y, c) => { if (X < cx(Y) - hw + 0.5) set(X, Y, c); }, t => { const u = 1 - t, f = q => u * u * u * P[0][q] + 3 * u * u * t * P[1][q] + 3 * u * t * t * P[2][q] + t * t * t * P[3][q]; return [f(0), f(1), 3.1 - t * 0.4]; }, 26, 2);
-    const HX = round(hx), HY = round(hy) - 4;
-    SNAKE_HEAD.forEach((row, y) => [...row].forEach((c, xx) => { if (c === '.') return; const blink = k === 6 && (c === 'e' || c === 'E'); set(HX + xx, HY + y, blink ? SNAKE[1] : { k: 0x1c2a1c, L: SNAKE[3], G: SNAKE[2], D: SNAKE[0], Y: SNAKE[4], e: 0x1c1424, E: 0xffe066 }[c]); }));
-    const tg = [0, 3, 5, 3, 5, 0, 0, 0, 0, 0][k] || 0;
-    for (let i = 1; i <= tg; i++) { if (i < 4) set(HX - i, HY + 5, 0xe2443a); else { set(HX - i, HY + 4, 0xff6a5a); set(HX - i, HY + 6, 0xff6a5a); } }
+    body((X, Y, c) => { if (X < cx(Y) - hw + 0.5) set(X, Y, c); }, t => { const u = 1 - t, f = q => u * u * u * P[0][q] + 3 * u * u * t * P[1][q] + 3 * u * t * t * P[2][q] + t * t * t * P[3][q]; return [f(0), f(1), 1.9 - t * 0.2]; }, 18, 2);
+    const HX = round(hx), HY = round(hy) - 2;
+    SNAKE_HEAD.forEach((row, y) => [...row].forEach((c, xx) => { if (c === '.') return; const blink = k === 6 && c === 'e'; set(HX + xx, HY + y, blink ? SNAKE[1] : { k: 0x1c2a1c, L: SNAKE[3], G: SNAKE[2], D: SNAKE[0], Y: SNAKE[4], e: 0x1c1424 }[c]); }));
+    const tg = [0, 2, 4, 2, 4, 0, 0, 0, 0, 0][k] || 0;
+    for (let i = 1; i <= tg; i++) { if (i < 4) set(HX - i, HY + 3, 0xe2443a); else { set(HX - i, HY + 2, 0xff6a5a); set(HX - i, HY + 4, 0xff6a5a); } }
     return o;
   };
   b.after = () => {
@@ -681,11 +681,18 @@ export function backdrop(scene, id, live = true) {
 
 const R = (a, b) => a + Math.random() * (b - a);
 const dust = (scene, o, d = -5) => scene.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: -10, advance: o.lifespan || 0, ...o }).setDepth(d);
-function clouds(scene, ramp, list, kind = 'puff') {
+// Con span le nuvole restano a gruppi: list = [y, larghezza, x di partenza], tutte alla stessa velocita' (px/s),
+// e il giro ricomincia dopo span pixel, cosi' gli spazi tra un gruppo e l'altro non cambiano mai.
+function clouds(scene, ramp, list, kind = 'puff', { span, speed } = {}) {
+  const shift = span ? -Math.random() * span : 0;
   list.forEach(([y, w, ms, a = 1], i) => {
     const [h, draw] = CLOUDS[kind];
     const key = reg(scene, `cl_${kind}_${ramp[0]}_${w}`, () => { const b = new Buf(w + 16, round(h(w))); draw(b, w, ramp, w + 5); return b.canvas(); });
     const im = scene.add.image(0, y, key).setScale(BG_SCALE).setAlpha(a).setDepth(-11), hw = im.displayWidth / 2;
+    if (span) {
+      const run = x0 => { im.x = x0; scene.tweens.add({ targets: im, x: -hw, duration: ((x0 + hw) / speed) * 1000, onComplete: () => run(span - hw) }); };
+      run(ms + shift < -hw ? ms + shift + span : ms + shift); return;
+    }
     // da destra verso sinistra, poi ricomincia da destra
     const go = x0 => { im.x = x0; scene.tweens.add({ targets: im, x: -hw, duration: ms * 0.6 * (x0 + hw) / 1000, onComplete: () => go(960 + hw) }); };
     go(((i + 0.3) / list.length) * 1000 + R(-60, 60));
@@ -726,7 +733,10 @@ const LIVE = {
     scene.time.delayedCall(2500, go); scene.time.addEvent({ delay: 14000, loop: true, callback: go });
   },
   neve(scene) {
-    clouds(scene, [0x7c98bc, 0x9db6d2, 0xc2d4e6, 0xe4eef6, 0xffffff], [[104, 190, 130000], [98, 130, 110000], [112, 160, 120000]], 'snow');
+    clouds(scene, [0x7c98bc, 0x9db6d2, 0xc2d4e6, 0xe4eef6, 0xffffff], [
+      [104, 62, 80], [118, 50, 205], [100, 70, 335], // gruppo da 3
+      [112, 56, 800], [98, 74, 935], [120, 48, 1070], [104, 60, 1185], // gruppo da 4
+    ], 'snow', { span: 1560, speed: 13 });
     smoke(scene, 520, 208, [0xf4f8fc, 0xd8e4f0]);
     dust(scene, { lifespan: 9000, speedY: { min: 40, max: 60 }, speedX: { min: -24, max: 6 }, scale: 1, alpha: 0.75, frequency: 70 }, -8);
     dust(scene, { x: { min: 0, max: 1040 }, lifespan: 6000, speedY: { min: 80, max: 120 }, speedX: { min: -44, max: -8 }, scale: { min: 1.6, max: 2.4 }, frequency: 130 });
