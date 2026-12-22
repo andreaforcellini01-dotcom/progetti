@@ -84,15 +84,16 @@ function sky(s, ramp, h = HZ + 6, o = {}) {
   for (let y = 0; y < HZ + 12; y++) for (let x = 0; x < BW; x++) s.set(x, y, tone(ramp, y / h + (o.wave ? (fbm(x * 0.012, y * 0.05, 5) - 0.5) * o.wave : 0), x, y, 0.6));
 }
 // nuvola a batuffoli: dietro i ciuffi alti e chiari, davanti quelli bassi; il fondo e' tondeggiante e in ombra
-function cloud(b, cx, base, w, ramp, seed) {
+// sq < 1 = nuvola bassa e allungata
+function cloud(b, cx, base, w, ramp, seed, sq = 1) {
   const r = rng(seed * 7 + 3), l = [], peak = 0.36 + r() * 0.28, n = 3 + round(w / 16);
   for (let i = 0; i < n; i++) { // fila bassa, piu' piccola verso le punte
     const t = (i + 0.5) / n, k = sin(t * PI), rx = w * (0.075 + 0.07 * k) + r() * 2;
-    l.push([cx + (t - 0.5) * w * 0.86, base - rx * 0.62 - r() * 2, rx * 1.12, rx * 0.72]);
+    l.push([cx + (t - 0.5) * w * 0.86, base - (rx * 0.62 + r() * 2) * sq, rx * 1.12, rx * 0.72 * sq]);
   }
   for (let i = 0, m = 2 + round(w / 22); i < m; i++) { // cima
     const t = peak + ((i + 0.5) / m - 0.5) * 0.56, k = 1 - abs(t - peak) * 2, rx = w * (0.08 + 0.085 * k) + r() * 2;
-    l.push([cx + (t - 0.5) * w, base - w * (0.1 + 0.13 * k) - r() * 2, rx, rx * 0.92]);
+    l.push([cx + (t - 0.5) * w, base - (w * (0.1 + 0.13 * k) + r() * 2) * sq, rx, rx * 0.92 * sq]);
   }
   const top = min(...l.map(c => c[1] - c[3])), h = base - top;
   l.sort((p, q) => p[1] - q[1]);
@@ -592,8 +593,8 @@ export function backdrop(scene, id, live = true) {
 const R = (a, b) => a + Math.random() * (b - a);
 const dust = (scene, o, d = -5) => scene.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: -10, advance: o.lifespan || 0, ...o }).setDepth(d);
 function clouds(scene, ramp, list) {
-  list.forEach(([y, w, ms, a = 1], i) => {
-    const key = reg(scene, `cl_${ramp[0]}_${w}`, () => { const b = new Buf(w + 16, round(w * 0.5) + 6); cloud(b, w / 2 + 8, b.h - 3, w, ramp, w + 5); return b.canvas(); });
+  list.forEach(([y, w, ms, a = 1, sq = 1], i) => {
+    const key = reg(scene, `cl_${ramp[0]}_${w}_${sq}`, () => { const b = new Buf(w + 16, round(w * 0.5) + 6); cloud(b, w / 2 + 8, b.h - 3, w, ramp, w + 5, sq); return b.canvas(); });
     const im = scene.add.image(0, y, key).setScale(BG_SCALE).setAlpha(a).setDepth(-11), hw = im.displayWidth / 2;
     // da destra verso sinistra, poi ricomincia da destra
     const go = x0 => { im.x = x0; scene.tweens.add({ targets: im, x: -hw, duration: ms * 0.6 * (x0 + hw) / 1000, onComplete: () => go(960 + hw) }); };
@@ -627,6 +628,7 @@ const LIVE = {
     dust(scene, { y: { min: 150, max: 430 }, lifespan: 4200, speedY: { min: -9, max: 5 }, speedX: { min: -9, max: 9 }, tint: 0xfff6b0, scale: 1, alpha: { values: [0, 0.9, 0] }, frequency: 240 });
   },
   deserto(scene) {
+    clouds(scene, [0xe89a6c, 0xf6bc88, 0xfddcae, 0xfff4d8], [[100, 92, 90000, 1, 0.5], [138, 60, 120000, 1, 0.45], [84, 72, 104000, 1, 0.5]]);
     dust(scene, { x: 970, y: { min: 310, max: 540 }, lifespan: 6000, speedX: { min: -260, max: -150 }, tint: [0xfadb9a, 0xfff0c0], scale: { min: 0.8, max: 1.5 }, alpha: 0.65, frequency: 110 });
     birds(scene, 0x5a3438, 120, 26000, 2);
     // ogni tanto passa un cespuglio che rotola
@@ -635,12 +637,13 @@ const LIVE = {
     scene.time.delayedCall(2500, go); scene.time.addEvent({ delay: 14000, loop: true, callback: go });
   },
   neve(scene) {
-    clouds(scene, [0xa8c4de, 0xc8dcec, 0xe6f0f8, 0xffffff], [[100, 70, 90000, 0.8], [76, 46, 120000, 0.7]]);
+    clouds(scene, [0x8fb2d8, 0xb4cfe8, 0xdceaf6, 0xffffff], [[104, 84, 76000], [92, 58, 96000, 1, 0.8], [130, 46, 118000, 0.9, 0.7], [96, 70, 84000, 1, 0.8]]);
     smoke(scene, 520, 208, [0xf4f8fc, 0xd8e4f0]);
     dust(scene, { lifespan: 9000, speedY: { min: 40, max: 60 }, speedX: { min: -24, max: 6 }, scale: 1, alpha: 0.75, frequency: 70 }, -8);
     dust(scene, { x: { min: 0, max: 1040 }, lifespan: 6000, speedY: { min: 80, max: 120 }, speedX: { min: -44, max: -8 }, scale: { min: 1.6, max: 2.4 }, frequency: 130 });
   },
   vulcano(scene) {
+    clouds(scene, [0x24142a, 0x40202e, 0x6c2c30, 0xb04a30], [[92, 110, 76000, 1, 0.55], [128, 76, 100000, 1, 0.5], [84, 84, 88000, 1, 0.55], [150, 58, 118000, 1, 0.5]]); // nuvole di cenere
     smoke(scene, 490, 88, [0x3a2430, 0x54303a, 0x2a1a28], { x: { min: 456, max: 524 }, lifespan: 7000, scale: { start: 9, end: 30 }, alpha: { start: 0.55, end: 0 }, frequency: 190, advance: 7000 });
     dust(scene, { x: { min: 460, max: 520 }, y: 92, lifespan: 1700, speedY: { min: -190, max: -90 }, speedX: { min: -70, max: 70 }, gravityY: 190, tint: [0xffc04a, 0xff8a2e, 0xe2502a], scale: { min: 1, max: 2.2 }, alpha: { start: 1, end: 0.2 }, frequency: 120 }, -9.4);
     dust(scene, { y: 550, lifespan: 4600, speedY: { min: -100, max: -45 }, speedX: { min: -18, max: 18 }, tint: [0xff8a2e, 0xffc04a, 0xe2502a], scale: { min: 1, max: 1.8 }, alpha: { start: 1, end: 0 }, frequency: 90 });
@@ -657,13 +660,13 @@ const LIVE = {
     dust(scene, { lifespan: 9500, speedY: { min: 30, max: 48 }, speedX: { min: -34, max: 10 }, tint: [0xfcc4d2, 0xf09ab8, 0xffeaee], scale: { min: 1.2, max: 2 }, alpha: 0.95, frequency: 210 });
   },
   montagna(scene) {
-    clouds(scene, WHITE, [[92, 84, 60000], [140, 56, 80000, 0.9]]);
+    clouds(scene, WHITE, [[106, 88, 60000], [150, 60, 84000, 1, 0.8], [96, 66, 72000], [168, 44, 100000, 0.9, 0.7]]);
     birds(scene, 0x2c2a40, 150, 22000, 1);
     dust(scene, { x: 970, y: { min: 60, max: 480 }, lifespan: 5000, speedX: { min: -300, max: -190 }, speedY: { min: -6, max: 10 }, tint: 0xffffff, scale: { min: 0.8, max: 1.4 }, alpha: 0.55, frequency: 170 });
     dust(scene, { x: { min: 66, max: 108 }, y: { min: 318, max: 330 }, lifespan: 1300, speedY: { min: -26, max: -10 }, speedX: { min: -12, max: 12 }, tint: 0xffffff, scale: { start: 2, end: 5 }, alpha: { start: 0.5, end: 0 }, frequency: 120 }, -8);
   },
   citta(scene) {
-    clouds(scene, [0x5a3a78, 0x7a4a84, 0xa86488, 0xd88a8a], [[118, 80, 110000, 0.8], [96, 50, 150000, 0.7]]);
+    clouds(scene, [0x54387a, 0x7c4a8a, 0xb46c90, 0xf0a89a], [[88, 104, 90000, 1, 0.55], [78, 66, 110000, 1, 0.55], [92, 88, 100000, 1, 0.5]]);
     // finestre che si accendono e insegna che sfarfalla
     for (let i = 0; i < 9; i++) { const g = scene.add.rectangle(round(R(10, 374)) * 2.5, round(R(66, 86)) * 2.5, 5, 7.5, 0xffeab0).setOrigin(0).setDepth(-8).setAlpha(0); scene.time.addEvent({ delay: R(1800, 5200), loop: true, callback: () => g.active && g.setAlpha(g.alpha ? 0 : 0.9) }); }
     [[128, 0], [256, 1]].forEach(([x, i]) => { const h = scene.add.ellipse(x * 2.5 + 3, 190, 74, 60, 0xffe08a, 0.13).setDepth(-8); scene.time.addEvent({ delay: 130 + i * 40, loop: true, callback: () => h.active && h.setAlpha(Math.random() < 0.06 ? 0.2 : 1) }); });
