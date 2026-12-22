@@ -184,6 +184,14 @@ function flower(b, x, y, s, col, mid = 0xf6d24a) {
   const t = y - s - 1; b.set(x - 1, t, col); b.set(x + 1, t, mix(col, 0x14111e, 0.18)); b.set(x, t - 1, col); b.set(x, t + 1, mix(col, 0x14111e, 0.18)); b.set(x, t, mid);
 }
 
+// margherita: petali tutti attorno, un'ombra leggera solo in basso
+function bloom(b, x, y, s, col, mid) {
+  for (let k = 0; k < s; k++) b.set(x, y - k, 0x3a7a3a);
+  const t = y - s - 1, lo = mix(col, 0x9a5a9a, 0.22), q = s > 4 ? 2 : 1;
+  for (let j = -q; j <= q; j++) for (let i = -q; i <= q; i++) if (abs(i) + abs(j) <= (q === 2 ? 2 : 1) || (q === 2 && abs(i) === 1 && abs(j) === 1)) b.set(x + i, t + j, j === q ? lo : col);
+  b.set(x, t, mid);
+}
+
 const GRASS = [0x3b6e35, 0x4b8540, 0x5f9d49, 0x78b554, 0x95cb63];
 const BARK = [0x2c1d1a, 0x46302a, 0x664636, 0x8a6546];
 const ROCK = [0x3a3642, 0x575260, 0x7a7480, 0xa09a9e, 0xc6c0ba];
@@ -354,18 +362,30 @@ const PAINT = {
     for (const x of [166, 169, 214, 217]) b.rect(x, 100, 1, 24, 0xf4f0e4); for (let y = 103; y < 124; y += 4) { b.rect(166, y, 4, 1, 0xd4d0c8); b.rect(214, y, 4, 1, 0xd4d0c8); }
     for (let a = 0; a < 46; a++) { const t = a / 45 * 2.2 - 0.6, on = t < 0 || t > 1, x = on ? (t < 0 ? 167 : 216) : 192 - cos(t * PI) * 25, y = on ? 100 + (t < 0 ? -t : t - 1) * 36 : 100 - sin(t * PI) * 25; blob(b, [[x + r() * 3 - 1.5, y + r() * 3 - 1.5, 3 + r() * 1.5]], hed, { rough: 0.6, seed: a }); if (a % 2 === 0) { const c = a % 4 ? 0xf28aac : 0xe8486e; b.rect(x - 1, y - 1, 3, 2, c); b.set(x, y - 2, mix(c, 0xffffff, 0.4)); b.set(x, y - 1, 0xa82a50); } }
     for (let x = 171; x < 214; x++) for (let y = 104; y < 122; y++) if (b.get(x, y) == null) b.set(x, y, tone([0x62ad58, 0x8cc868, 0xb4dc80], 0.4 + (y - 104) * 0.03, x, y));
-    floorTex(b, [0x3f8a44, 0x52a04c, 0x68b656, 0x84cc62, 0xa8e078], { y0: 121, lit: 0.6, amp: 0.5, dark: 0.24, seed: 4 });
+    floorTex(b, [0x35803f, 0x459448, 0x58a850, 0x70bc5a, 0x92d26c], { y0: 121, lit: 0.55, amp: 0.5, dark: 0.24, seed: 4 });
     // strisce del prato appena tagliato
     for (let y = 122; y < BH; y++) { const p = (y - 121) / 95; for (let x = 0; x < BW; x++) if (floor((x - 192) / (10 + p * 34) + 100) % 2) b.tint(x, y, 0xd8f490, 0.1); }
     // viale di lastre in prospettiva
     const slab = [0x948c94, 0xb4aaa8, 0xd0c6ba, 0xe8e0d0];
     for (let y = 120; y < BH; y++) { const p = (y - 120) / 96, z = 1 / (p + 0.16), row = z * 5.2, w = 12 + p * 50; for (let x = floor(192 - w); x <= 192 + w; x++) { const u = (x - 192) / w * 2 + (floor(row) % 2) * 0.5 + 10, gap = min(u - floor(u), 1 - u + floor(u)) * w / 2 < 0.8 || row - floor(row) < 0.05 * z; b.set(x, y, gap ? 0x7aa85a : tone(slab, 0.35 + hash(floor(u), floor(row), 5) * 0.5 + (noise(x * 0.4, y * 0.5, 2) - 0.5) * 0.25, x, y)); } b.set(192 - w - 1, y, 0x6a6470); b.set(192 + w + 1, y, 0x6a6470); }
-    fountain(b, 192, 143);
-    // aiuole basse ai bordi, lontano dalle zampe
-    for (const [x0, y0, w, pal] of [[4, 137, 22, [0xf28aac, 0xffffff]], [358, 137, 22, [0xf6d24a, 0xf2924a]], [0, 208, 78, [0xe8486e, 0xf28aac, 0xffffff]], [306, 208, 78, [0x8a7af0, 0xc8b8ff, 0xf6d24a]]]) {
-      const big = w > 40; for (let x = x0; x < x0 + w; x++) for (let y = 0; y < (big ? 9 : 4); y++) b.set(x, y0 + y, y < 1 ? 0xd8c8b0 : tone([0x4a2e24, 0x6a4430, 0x8a5c3c], hash(x, y, 1), x, y));
-      for (let i = 0; i < w * (big ? 1.1 : 0.8); i++) { const x = x0 + 1 + r() * (w - 2), h = big ? 7 + r() * 10 : 3 + r() * 4; tuft(b, x, y0 + 1, h * 0.6, hed.slice(1, 4), r); flower(b, round(x), y0 + 1, round(h * 0.8), pal[floor(r() * pal.length)], big ? 0xf6d24a : 0xffffff); }
+    // prato tutto fiorito: file in prospettiva, a macchie di colore (c'e' sempre qualche fiore di un altro colore)
+    const petal = [0xffffff, 0xffe066, 0xffa8c8, 0xd0b8ff, 0xffc89a, 0xfff2b0, 0xb4dcff, 0xffd0e0];
+    const spots = [[148, 163], [94, 132], [46, 174], [236, 163], [290, 132], [338, 174]];
+    for (let y = 124; y < BH + 6;) {
+      const p = (y - 121) / 95, step = 3.4 + p * 5.6;
+      for (let x = r() * step; x < BW; x += step * (0.75 + r() * 0.5)) {
+        const fy = round(y + (r() - 0.5) * step * 0.8); if (abs(x - 192) < 15 + max(0, (fy - 120) / 96) * 50) continue;
+        if (spots.some(([sx, sy]) => ((x - sx) / 21) ** 2 + ((fy - sy + 7) / 11) ** 2 < 1) && r() < 0.72) continue; // piu' radi dietro agli animali, che si devono vedere bene
+        const z = 1 / (p + 0.16), patch = floor(noise((x - 192) * z * 0.03 + 30, z * 1.6, 21) * 13), c = petal[(r() < 0.68 ? patch : floor(r() * 8)) % 8];
+        const h = round(1 + p * 4.5 + r() * 1.5);
+        if (h >= 3) b.tint(x + 1, fy + 1, 0x14402a, 0.4);
+        if (r() < 0.5) tuft(b, x + 2, fy, 2 + p * 4, [0x2f7a3e, 0x4f9e4a, 0x8ccc62], r);
+        if (h < 3) { b.set(x, fy, 0x3f8a44); b.set(x, fy - 1, c); if (p > 0.08) b.set(x + 1, fy - 1, mix(c, 0x6a3a70, 0.2)); }
+        else { bloom(b, round(x), fy, h, c, c === 0xffe066 || c === 0xfff2b0 ? 0xf2a24a : 0xffd84a); if (p > 0.55 && r() < 0.6) { b.set(x + 1, fy - 1, 0x5aa84a); b.set(x - 1, fy - 2, 0x5aa84a); } }
+      }
+      y += step * 0.72;
     }
+    fountain(b, 192, 143);
     // ciliegi in fiore ai lati
     const pink = [0xa84a7a, 0xd0709a, 0xf09ab8, 0xfcc4d2, 0xffeaee];
     tree(b, 10, 130, 30, pink, BARK, 31); tree(b, 374, 130, 30, pink, BARK, 32); shadow(b, 10, 131, 20, 3); shadow(b, 374, 131, 20, 3);
