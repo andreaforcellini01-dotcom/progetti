@@ -14,4 +14,9 @@ export const FX_SPRITES = {
   bubble: { palette: { g: '#9be05a', G: '#5a9a2a', w: '#eaffd0' }, rows: ['.GGG.', 'GgwgG', 'GwggG', 'GgggG', '.GGG.'] },
   orb: { palette: W, rows: ['..gggg..', '.gwwwwg.', 'gwwwwwwg', 'gwwwwwwg', 'gwwwwwwg', 'gwwwwwwg', '.gwwwwg.', '..gggg..'] },
   dust: { palette: { w: '#efe6d8', g: '#c4b8a8' }, rows: ['..ww..', '.wwww.', 'wwwwwg', 'wwwwgg', '.gggg.'] },
+  glint: { palette: { w: '#ffffff' }, rows: ['....w....', '....w....', '....w....', '...www...', 'wwwwwwwww', '...www...', '....w....', '....w....', '....w....'] },
+  shield: { palette: { k: K, b: '#5a9ae8', w: '#cfe6ff' }, rows: ['kkkkkkk', 'kbwbbbk', 'kwbbbbk', 'kbbbbbk', '.kbbbk.', '..kbk..', '...k...'] },
+  shout: { palette: { k: K, w: '#ffffff', r: '#e2342a' }, rows: ['.kkkkkkkkk.', 'kwwwwwwwwwk', 'kwwwrrrwwwk', 'kwwwrrrwwwk', 'kwwwrrrwwwk', 'kwwwwrwwwwk', 'kwwwwwwwwwk', 'kwwwwrwwwwk', 'kwwwwwwwwwk', '.kkkwwkkkk.', '...kwk.....', '...kk......'] },
+  target: { palette: { k: K, r: '#e2342a', w: '#fff6e8' }, rows: ['...kkkkk...', '..krrrrrk..', '.krrwwwrrk.', 'krrwwwwwrrk', 'krwwrrrwwrk', 'krwwrrrwwrk', 'krwwrrrwwrk', 'krrwwwwwrrk', '.krrwwwrrk.', '..krrrrrk..', '...kkkkk...'] },
+  crack: { palette: { k: '#2a1d2e', g: '#5a4638' }, rows: ['..............g.........kk..............', '....gk.......kk....g...kk......kg.......', '.....kkk...kkk....kk..kk....kkkk........', '.gkkk..kkkkkkkkkkkkkkkkkkkkkk...kkkkkg..', '...gkkkk..kkkkkkkkkkkkkkkkkkkkkkk...gkkg', '........kkkk...kk...kkk...kkkg..........', '....gkkk......kk......kk....gkkg........', '.............kg........kkg..............'] },
 };

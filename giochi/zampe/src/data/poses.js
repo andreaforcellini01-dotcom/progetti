@@ -169,4 +169,11 @@ export const BATTLE_POSES = {
   strike: { lean: 4, weapon: { guerriero: [2, 1, 90], guardiano: [5, -1, 0], arciere: [4, -2, 0], mago: [3, -2, 45], guaritore: [3, -2, 45], bardo: [2, -1, 20] } },
   cast: { lean: -1, weapon: { guerriero: [0, -7, 0], guardiano: [0, -7, 0], arciere: [1, -5, 0], mago: [0, -7, 0], guaritore: [0, -7, 0], bardo: [0, -4, -15] } },
   hurt: { lean: -4, eyes: true, weapon: { guerriero: [-1, 0, -20], guardiano: [-1, 1, 0], arciere: [-1, 1, 0], mago: [-1, 0, -20], guaritore: [-1, 0, -20], bardo: [-1, 1, 0] } },
+  // front = l'arma sta almeno tot pixel davanti alla testa, cosi' non copre il muso
+  // solo guerriero: spada alzata dietro la testa, a meta' colpo, a colpo finito, piantata a terra, urlo
+  raise: { lean: -2, front: 3, weapon: { guerriero: [4, -8, 12] } },
+  cut1: { lean: 3, front: 3, weapon: { guerriero: [2, -5, 40] } },
+  cut2: { lean: 5, weapon: { guerriero: [3, 1, 125] } },
+  plant: { lean: 3, weapon: { guerriero: [4, -4, 180] } },
+  roar: { lean: 5, eyes: true, weapon: { guerriero: [3, -4, 180] } },
 };

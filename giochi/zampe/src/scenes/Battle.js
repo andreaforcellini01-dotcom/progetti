@@ -270,7 +270,10 @@ export class Battle extends Phaser.Scene {
 
   // l'ombra segue l'animale a terra (nei salti resta giu')
   update() {
-    for (const v of Object.values(this.views || {})) if (v.spr.active) v.shadow.setPosition(v.spr.x, (v.away ? v.spr.y : v.y) - 2);
+    for (const v of Object.values(this.views || {})) if (v.spr.active) {
+      v.shadow.setPosition(v.spr.x, (v.gy ?? (v.away ? v.spr.y : v.y)) - 2);
+      if (v.mark?.visible) v.mark.setPosition(v.spr.x - (v.side === 'p' ? 1 : -1) * 42, v.spr.y - 74 + Math.round(Math.sin(this.time.now / 160)) * 2).setDepth(v.spr.depth + 1);
+    }
   }
 
   statsPreview(ch) {
@@ -369,6 +372,9 @@ export class Battle extends Phaser.Scene {
       if (f.st.weak > 0) tags.push('Indebolito');
       if (f.st.harden > 0) tags.push('Pietra');
       if (f.st.guard > 0) tags.push('Protetto');
+      // chi provoca porta un bersaglio finche' dura
+      if (f.st.taunt > 0 && !v.mark) v.mark = this.add.image(v.x, v.y, 'fx_target').setScale(2);
+      v.mark?.setVisible(f.st.taunt > 0 && !v.dead);
       if (!this.midCombo) v.stT.setText(tags.join(' · '));
       // la caduta la disegna l'evento 'ko': qui lo sprite non si tocca
       v.ui.setAlpha(v.dead ? 0.35 : 1);
@@ -493,7 +499,7 @@ export class Battle extends Phaser.Scene {
       if (done.has(i)) continue;
       try {
         if (events[i].t === 'wave') await this.playWave(events, i, done);
-        else await this.playOne(events, i);
+        else await this.playOne(events, i, -1, done);
       } catch (err) { console.error(err); window.zampeError?.(err.stack || err); }
       this.refreshAll();
     }
@@ -514,7 +520,16 @@ export class Battle extends Phaser.Scene {
     await Promise.all(hits.map(j => this.playOne(events, j, e.i)));
   }
 
-  async playOne(events, i, wave = -1) {
+  // Fendente: la mezzaluna attraversa la fila e colpisce i nemici uno dopo l'altro, senza aspettare i numeri.
+  async sweepHits(events, i, done) {
+    const next = events.findIndex((x, j) => j > i && x.t === 'move'), x0 = this.views[events[i].actor].x, hits = [];
+    for (let j = i + 1; j < (next < 0 ? events.length : next); j++) if (events[j].t === 'miss' || (events[j].t === 'dmg' && !events[j].burn && !events[j].poison)) hits.push(j);
+    const dist = j => Math.abs(this.views[events[j].target].x - x0), near = Math.min(...hits.map(dist));
+    hits.forEach(j => done?.add(j));
+    await Promise.all(hits.map(async j => { await wait(this, ((dist(j) - near) * 0.75) / this.speed); await this.playOne(events, j); }));
+  }
+
+  async playOne(events, i, wave = -1, done = null) {
     {
       const e = events[i];
       const sp = this.speed;
@@ -524,6 +539,7 @@ export class Battle extends Phaser.Scene {
         const targets = [];
         for (let j = i + 1; j < events.length && events[j].t !== 'move'; j++) if (events[j].target && !targets.includes(events[j].target) && ['dmg', 'miss', 'shield', 'status', 'heal'].includes(events[j].t)) targets.push(events[j].target);
         await this.animMove(e, targets);
+        if (e.cls === 'guerriero' && e.target === 'allEnemies') await this.sweepHits(events, i, done);
       } else if (e.t === 'dmg') {
         const v = this.views[e.target];
         const f = B.byId(this.battle, e.target);

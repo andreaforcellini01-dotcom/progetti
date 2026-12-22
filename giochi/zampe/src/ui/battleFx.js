@@ -4,13 +4,14 @@ import { T, C } from './widgets.js';
 import { poseKey, hatKey } from './textures.js';
 import { CLASSES } from '../data/classes.js';
 import { wait, tweenP } from '../state.js';
+import * as Guerriero from './fx/guerriero.js';
 
 export const SCALE = 2.5;
-const MID = 55; // altezza del centro del corpo rispetto ai piedi
+export const MID = 55; // altezza del centro del corpo rispetto ai piedi
 const CLASS_TINT = { guerriero: [0xffffff, 0xffe27a], mago: [0xb08aff, 0x7fe3f0], arciere: [0xffffff, 0xb6f09a], guaritore: [0xffe08a, 0xffffff], bardo: [0xff8ad0, 0xf6d24a], guardiano: [0x9cc4ff, 0xffffff] };
-const facing = v => (v.side === 'p' ? 1 : -1);
+export const facing = v => (v.side === 'p' ? 1 : -1);
 const pick = a => a[Math.floor(Math.random() * a.length)];
-const rnd = (a, b) => a + Math.random() * (b - a);
+export const rnd = (a, b) => a + Math.random() * (b - a);
 
 // ---------- mattoncini ----------
 export function burst(scene, x, y, { tex = 'px', n = 12, tint, speed = 160, gravity = 0, life = 480, scale = 3.5, angle = { min: 0, max: 360 }, depth = 380 } = {}) {
@@ -22,7 +23,7 @@ export function burst(scene, x, y, { tex = 'px', n = 12, tint, speed = 160, grav
   scene.time.delayedCall(life + 80, () => em.destroy());
 }
 
-function flash(scene, x, y, tex, { scale = 4, tint, angle = 0, life = 180, depth = 385, grow = 1.35, flip = false } = {}) {
+export function flash(scene, x, y, tex, { scale = 4, tint, angle = 0, life = 180, depth = 385, grow = 1.35, flip = false } = {}) {
   const im = scene.add.image(x, y, tex).setScale(scale).setAngle(angle).setDepth(depth).setFlipX(flip);
   if (tint) im.setTint(tint);
   scene.tweens.add({ targets: im, scale: scale * grow, alpha: 0, duration: life, ease: 'Quad.easeIn', onComplete: () => im.destroy() });
@@ -39,7 +40,7 @@ export function rise(scene, v, tex, { n = 7, tint, scale = 2, life = 700, down =
   }
 }
 
-function dust(scene, x, y, n = 5) {
+export function dust(scene, x, y, n = 5) {
   for (let i = 0; i < n; i++) {
     const im = scene.add.image(x + rnd(-14, 14), y - 4, 'fx_dust').setScale(rnd(1.5, 2.6)).setDepth(y + 1).setAlpha(0.9);
     scene.tweens.add({ targets: im, x: im.x + rnd(-34, 34), y: y - rnd(8, 26), alpha: 0, scale: 0.6, duration: 380, ease: 'Quad.easeOut', onComplete: () => im.destroy() });
@@ -53,7 +54,7 @@ function ghost(scene, v, tint, alpha = 0.45) {
   scene.tweens.add({ targets: im, alpha: 0, duration: 260, onComplete: () => im.destroy() });
 }
 
-function trail(scene, v, tint, ms, every = 32) {
+export function trail(scene, v, tint, ms, every = 32) {
   const ev = scene.time.addEvent({ delay: every, loop: true, callback: () => ghost(scene, v, tint) });
   scene.time.delayedCall(ms, () => ev.remove());
 }
@@ -61,7 +62,7 @@ function trail(scene, v, tint, ms, every = 32) {
 // rimette l'animale al suo posto, fermando i movimenti in corso
 export function settle(scene, v) {
   scene.tweens.killTweensOf(v.spr);
-  v.away = false;
+  v.away = false; v.gy = null;
   v.spr.setOrigin(0.5, 1).setPosition(v.x, v.y).setScale(SCALE).setAngle(0).setDepth(v.y);
   if (!v.dead) v.spr.setAlpha(1).setFlipX(v.side === 'e');
 }
@@ -175,7 +176,7 @@ export function statusFx(scene, v, e) {
   else if (s === 'weak') { rise(scene, v, 'fx_dust', { tint: 0x9a86e0, n: 6, down: true }); }
   else if (s === 'cleanse') rise(scene, v, 'fx_star', { tint: 0xc8ffb0, n: 6 });
   else if (s === 'harden' || s === 'guard') flash(scene, v.x, v.y - MID, 'fx_orb', { scale: 13, tint: 0x9cc4ff, life: 420, grow: 1.1 }).setAlpha(0.5);
-  else if (s === 'taunt') flash(scene, v.x + facing(v) * 24, v.y - 105, 'fx_hit', { scale: 3, tint: 0xff6a4a, life: 420 });
+  else if (s === 'taunt') rise(scene, v, 'fx_shield', { n: 6 }); // + Difesa
 }
 
 // stelline che girano sopra la testa
@@ -195,7 +196,7 @@ function pillar(scene, v, color, sp = 1) {
   rise(scene, v, 'fx_plus', { tint: [0x9cf07a, 0xffe9a0], n: 9, life: 800 });
 }
 
-function ring(scene, x, y, color, sp = 1, r = 26) {
+export function ring(scene, x, y, color, sp = 1, r = 26) {
   const c = scene.add.circle(x, y, r).setStrokeStyle(4, color).setDepth(375);
   scene.tweens.add({ targets: c, scale: 3.4, alpha: 0, duration: 420 / sp, ease: 'Quad.easeOut', onComplete: () => c.destroy() });
 }
@@ -211,10 +212,6 @@ function bolt(scene, v, sp = 1) {
   }
   scene.tweens.add({ targets: g, alpha: 0, duration: 260 / sp, onComplete: () => g.destroy() });
   burst(scene, v.x, yEnd, { n: 16, tint: [0xb08aff, 0xffffff], speed: 240 });
-}
-
-function slash(scene, v, d, { angle = 0, scale = 4, tint } = {}) {
-  flash(scene, v.x, v.y - MID, 'fx_slash', { scale, angle: d * angle, flip: d < 0, tint, life: 210, grow: 1.2 });
 }
 
 // proiettile dall'arma al bersaglio
@@ -279,29 +276,27 @@ async function cutIn(scene, av, name, sp) {
   ct.destroy();
 }
 
-function darken(scene, sp, ms) {
+export function darken(scene, sp, ms) {
   const r = scene.add.rectangle(480, 270, 960, 540, 0x0c0a14, 0.55).setDepth(-3).setAlpha(0);
   scene.tweens.add({ targets: r, alpha: 1, duration: 120 / sp, hold: ms / sp, yoyo: true, onComplete: () => r.destroy() });
 }
 
 // ---------- attacchi ----------
 // corsa fino al bersaglio e posa di attacco; il ritorno parte da solo dopo l'impatto
-async function charge(scene, av, t, sp, ult) {
+async function charge(scene, av, t, sp) {
   const d = Math.sign(t.x - av.x) || facing(av), tint = CLASS_TINT[av.ch.cls][1];
   av.idler.hold('wind');
-  await tweenP(scene, { targets: av.spr, x: av.x - d * (ult ? 34 : 16), duration: (ult ? 260 : 130) / sp, ease: 'Quad.easeOut' });
-  if (ult) { for (let i = 0; i < 3; i++) { dust(scene, av.spr.x - d * 20, av.y, 4); await wait(scene, 70 / sp); } }
+  await tweenP(scene, { targets: av.spr, x: av.x - d * 16, duration: 130 / sp, ease: 'Quad.easeOut' });
   av.away = true;
   dust(scene, av.spr.x, av.y, 4);
-  const ms = (ult ? 150 : 170) / sp;
-  trail(scene, av, tint, ms, ult ? 16 : 30);
+  const ms = 170 / sp;
+  trail(scene, av, tint, ms, 30);
   av.spr.setDepth(t.y + 1);
   await tweenP(scene, { targets: av.spr, x: t.x - d * 74, y: t.y, duration: ms, ease: 'Cubic.easeIn' });
   av.idler.hold('strike');
-  if (av.ch.cls === 'guardiano') flash(scene, t.x - d * 24, t.y - MID, 'fx_hit', { scale: 5, tint: 0x9cc4ff });
-  else if (!ult) slash(scene, t, d);
+  flash(scene, t.x - d * 24, t.y - MID, 'fx_hit', { scale: 5, tint: 0x9cc4ff });
   scene.tweens.add({ targets: av.spr, x: t.x - d * 82, duration: 90 / sp });
-  if (!ult) goHome(scene, av, sp); // nell'ultimate i colpi (e il ritorno) li gestisce playWave
+  goHome(scene, av, sp);
 }
 
 function goHome(scene, av, sp) {
@@ -323,15 +318,7 @@ export async function playWave(scene, av, tv, { cls, i, last }, sp = 1) {
   const d = facing(av);
   av.freeT?.remove();
   if (cls === 'guerriero') {
-    const t = tv[0]; if (!t) return;
-    if (i) { // si ritrae un attimo e riparte
-      av.idler.hold('wind');
-      await tweenP(scene, { targets: av.spr, x: t.x - d * (last ? 112 : 98), duration: (last ? 150 : 80) / sp, ease: 'Quad.easeOut' });
-      await tweenP(scene, { targets: av.spr, x: t.x - d * 74, duration: 60 / sp, ease: 'Quad.easeIn' });
-    }
-    av.idler.hold('strike');
-    slash(scene, t, d, { angle: [0, 70, -40][i % 3], scale: last ? 6 : 4.5, tint: last ? 0xffe27a : undefined });
-    if (last) { scene.cameras.main.shake(260, 0.014); scene.cameras.main.flash(120, 255, 240, 200); ring(scene, t.x, t.y - MID, 0xffe27a, sp); dust(scene, t.x, t.y, 10); }
+    if (tv[0]) await Guerriero.caricaColpo(scene, av, tv[0], i, last, sp);
   } else if (cls === 'mago') {
     darken(scene, sp, last ? 260 : 420);
     av.idler.hold('cast'); gather(scene, av, CLASS_TINT.mago, sp, 6);
@@ -362,7 +349,7 @@ function tweenArrows(scene, t, d, sp) {
 // Fine dell'ultimate: chi ha attaccato torna a posto.
 export function endWaves(scene, av, sp = 1) {
   if (av.dead) return;
-  if (av.away) goHome(scene, av, sp);
+  if (av.away) Guerriero.caricaFine(scene, av, sp);
   else av.freeT = scene.time.delayedCall(260 / sp, () => { if (!av.dead) av.idler.free(); });
 }
 
@@ -374,6 +361,12 @@ export async function playMove(scene, av, tv, e, sp = 1) {
     await cutIn(scene, av, e.move, sp);
     ring(scene, av.x, av.y - MID, 0xf6d24a, sp);
     rise(scene, av, 'px', { tint: [0xf6d24a, 0xffffff], n: 12, scale: 3 });
+  }
+
+  if (cls === 'guerriero') {
+    if (e.kind === 'support') return Guerriero.provocazione(scene, av, Object.values(scene.views).filter(v => v.side !== av.side && !v.dead), sp);
+    if (e.target === 'allEnemies') return Guerriero.fendente(scene, av, tv, sp);
+    if (tv[0]) return e.ult ? Guerriero.carica(scene, av, tv[0], sp) : Guerriero.colpo(scene, av, tv[0], sp);
   }
 
   if (e.kind === 'support') {
@@ -404,22 +397,7 @@ export async function playMove(scene, av, tv, e, sp = 1) {
 
   const free = () => scene.time.delayedCall(260 / sp, () => { if (!av.dead && !av.away) av.idler.free(); });
 
-  if ((cls === 'guerriero' || cls === 'guardiano') && e.target !== 'allEnemies' && tv[0]) return charge(scene, av, tv[0], sp, e.ult);
-
-  if (cls === 'guerriero' || cls === 'guardiano') { // Fendente: salto e onda verso tutti
-    av.idler.hold('wind');
-    await tweenP(scene, { targets: av.spr, x: av.x + d * 40, y: av.y - 50, duration: 190 / sp, ease: 'Quad.easeOut' });
-    av.idler.hold('strike');
-    await tweenP(scene, { targets: av.spr, x: av.x + d * 60, y: av.y, duration: 90 / sp, ease: 'Quad.easeIn' });
-    dust(scene, av.spr.x, av.y, 7); scene.cameras.main.shake(100, 0.005);
-    const wave = scene.add.image(av.x + d * 90, av.y - 60, 'fx_slash').setScale(6).setFlipX(d < 0).setDepth(380);
-    const far = tv.length ? Math.max(...tv.map(t => Math.abs(t.x - av.x))) : 300;
-    scene.tweens.add({ targets: wave, x: av.x + d * (far + 40), alpha: 0.2, duration: 230 / sp, onComplete: () => wave.destroy() });
-    await wait(scene, 170 / sp);
-    for (const t of tv) slash(scene, t, d, { angle: rnd(-30, 30) });
-    scene.tweens.add({ targets: av.spr, x: av.x, duration: 240 / sp, delay: 120 / sp });
-    free(); return;
-  }
+  if (cls === 'guardiano' && tv[0]) return charge(scene, av, tv[0], sp);
 
   if (cls === 'arciere') {
     av.idler.hold('wind');

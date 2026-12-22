@@ -94,6 +94,14 @@ function resolvePose(animal, name) {
   return P.acts[act].seq[i] || {};
 }
 
+const reach = (a, pose) => (pose.front ? Math.max(0, Math.round(a.head.x + pose.front - a.hand.x)) : 0);
+
+// punta della spada alzata (posa 'raise'), in pixel del disegno, rispetto alle zampe
+export function raisedTip(animal) {
+  const a = ANIMAL_SPRITES[animal], pose = BATTLE_POSES.raise, w = pose.weapon.guerriero;
+  return [6 + a.hand.x + w[0] + pose.lean + reach(a, pose) + 2 - COMP_W / 2, a.rows.length - a.hand.y - w[1] + 10];
+}
+
 function posedCanvas(animal, cls, name) {
   const a = ANIMAL_SPRITES[animal], pose = resolvePose(animal, name), h = a.rows.length;
   let g = Array.from({ length: h + GP * 2 }, (_, y) => Array.from({ length: 32 + GP * 2 }, (_, x) => a.rows[y - GP]?.[x - GP] || '.'));
@@ -114,7 +122,7 @@ function posedCanvas(animal, cls, name) {
   if (gear) {
     const [hx, hy] = pose.hat || [0, 0], [wx, wy] = pose.hand || [0, 0], w = pose.weapon?.[cls] || [0, 0, 0];
     if (!pose.noHat) drawGrid(ctx, gear.hat, Math.round(ax + a.head.x - gear.hat.anchor.x) + hx + leanAt(a.head.y), Math.round(ay + a.head.y - gear.hat.anchor.y) + hy);
-    drawRotated(ctx, gear.weapon, Math.round(ax + a.hand.x) + wx + w[0] + leanAt(a.hand.y), Math.round(ay + a.hand.y) + wy + w[1], w[2]);
+    drawRotated(ctx, gear.weapon, Math.round(ax + a.hand.x) + wx + w[0] + leanAt(a.hand.y) + reach(a, pose), Math.round(ay + a.hand.y) + wy + w[1], w[2]);
   }
   return c;
 }
@@ -150,7 +158,6 @@ export function buildTextures(scene) {
     drawGrid(c.getContext('2d'), fx, 0, 0);
     register(scene, `fx_${k}`, c);
   }
-  register(scene, 'fx_slash', slashCanvas());
   // pixel bianco per le particelle
   const px = canvas(2, 2); const pc = px.getContext('2d'); pc.fillStyle = '#fff'; pc.fillRect(0, 0, 2, 2);
   register(scene, 'px', px);
@@ -159,16 +166,6 @@ export function buildTextures(scene) {
   for (const [type, rows] of Object.entries(NODE_GLYPHS)) register(scene, `g_${type}`, glyphCanvas(rows));
   for (const [id, rows] of Object.entries(MOVE_ICONS)) register(scene, `m_${id}`, glyphCanvas(rows, ICON_PALETTE));
   for (const [id, rows] of Object.entries(UI_ICONS)) register(scene, `u_${id}`, glyphCanvas(rows, ICON_PALETTE));
-}
-
-// mezzaluna del fendente
-function slashCanvas() {
-  const c = canvas(26, 26), ctx = c.getContext('2d');
-  for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) {
-    const d = Math.hypot(x - 12.5, y - 12.5), e = Math.hypot(x - 8, y - 15.5);
-    if (d < 12.6 && e > 12.2) { ctx.fillStyle = e > 14 ? '#ffffff' : '#ffe9a8'; ctx.fillRect(x, y, 1, 1); }
-  }
-  return c;
 }
 
 // ---------- icone delle tappe ----------
