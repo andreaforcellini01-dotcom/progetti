@@ -78,7 +78,7 @@ export function turnHop(scene, v) {
 }
 
 // ---------- colpo subito ----------
-export function hurt(scene, v, { sp = 1, crit = false, cls = null, absorbed = false } = {}) {
+export function hurt(scene, v, { sp = 1, crit = false, cls = null, absorbed = false, above = false } = {}) {
   const d = facing(v);
   const tint = CLASS_TINT[cls] || [0xffffff, 0xffe27a];
   const x = v.spr.x, y = v.spr.y - MID;
@@ -97,6 +97,10 @@ export function hurt(scene, v, { sp = 1, crit = false, cls = null, absorbed = fa
   v.hurtT = scene.time.delayedCall(330 / sp, () => { if (!v.dead && !v.away) v.idler.free(); });
   if (v.away) return; // sta tornando da un attacco (spine del nemico): niente rinculo
   settle(scene, v);
+  if (above) { // colpo dall'alto: si schiaccia invece di arretrare
+    scene.tweens.add({ targets: v.spr, scaleY: SCALE * 0.76, scaleX: SCALE * 1.16, duration: 70 / sp, yoyo: true, hold: 30 / sp, ease: 'Quad.easeOut' });
+    return;
+  }
   scene.tweens.add({ targets: v.spr, x: v.x - d * (crit ? 26 : 15), duration: 70 / sp, ease: 'Quad.easeOut', yoyo: true, hold: 60 / sp });
 }
 
@@ -311,7 +315,7 @@ export async function playWave(scene, av, tv, { cls, i, last, evs }, sp = 1) {
   } else if (cls === 'mago') {
     await Mago.scarica(scene, av, tv, i, last, sp);
   } else if (cls === 'arciere') {
-    await Arciere.raffica(scene, av, tv, last, evs, sp);
+    await Arciere.raffica(scene, av, tv, i, last, evs, sp);
   }
 }
 

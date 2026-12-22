@@ -26,7 +26,7 @@ export class Battle extends Phaser.Scene {
     // la scena viene riusata a ogni battaglia: azzera lo stato della precedente
     this.started = false; this.battle = null; this.order = [];
     this.playing = false; this.midCombo = false;
-    this.targeting = null; this.tInfo = null; this.markers = null;
+    this.targeting = null; this.tInfo = null; this.markers = null; this.tweens.timeScale = 1;
   }
 
   create() {
@@ -561,7 +561,7 @@ export class Battle extends Phaser.Scene {
         const spikes = e.burn && /Aculei|Spine/.test(events[i - 1]?.text || '');
         if (e.poison || e.burn) FX.shiver(this, v, spikes ? 'fx_hit' : e.poison && !v.onFire ? 'fx_bubble' : 'fx_flame', sp);
         if (e.absorbed > 0) { FX.domeHit(this, v, sp); this.syncDome(v); }
-        if (!e.poison && !e.burn) FX.hurt(this, v, { sp, crit: e.crit, cls: this.lastCls, absorbed: !e.amount && e.absorbed > 0 });
+        if (!e.poison && !e.burn) FX.hurt(this, v, { sp, crit: e.crit, cls: this.lastCls, above: wave >= 0 && this.lastCls === 'arciere', absorbed: !e.amount && e.absorbed > 0 });
         const col = e.poison ? '#9be05a' : e.burn ? '#ff9a4a' : e.crit ? C.yellow : C.ink;
         // nelle ultimate a piu' colpi i numeri si mettono uno accanto all'altro invece che sovrapposti
         const dx = wave < 0 ? (Math.random() - 0.5) * 20 : ((wave % 3) - 1) * 40;
