@@ -1,9 +1,9 @@
 // Le mosse del guerriero: Colpo, Fendente, Provocazione e l'ultimate Carica furiosa.
 // Le chiama ui/battleFx.js; ogni funzione finisce nel momento dell'impatto, il ritorno a posto va avanti da solo.
-import { reg, hash } from '../scenery.js';
-import { raisedTip } from '../textures.js';
+import { hash } from '../scenery.js';
 import { wait, tweenP } from '../../state.js';
 import { MID, SCALE, burst, darken, dust, facing, ring, rise, rnd, settle, trail } from '../battleFx.js';
+import { art, playFrames, pop, shock, weaponTip } from './comune.js';
 
 const STEEL = [0xffffff, 0xffffff, 0xfff0b8, 0xb9cfe6, 0x7f9cc4];
 const FURY = [0xffffff, 0xffe27a, 0xffb04a, 0xe2603a, 0x9a2f3a];
@@ -16,32 +16,16 @@ function arcKeys(scene, name, R, thick, ramp) {
   return Array.from({ length: FRAMES }, (_, k) => {
     const key = `arc_${name}_${k}`, u = (k + 1) / FRAMES;
     const head = A0 + (A1 - A0) * Math.min(1, u * 1.7), tail = A0 + (A1 - A0) * Math.max(0, u * 1.35 - 0.5);
-    if (!scene.textures.exists(key)) reg(scene, key, () => cutout(S, S, (x, y) => {
+    art(scene, key, S, S, (x, y) => {
       const r = Math.hypot(x - c, y - c), a = Math.atan2(y - c, x - c);
       if (a < tail || a > head || r > R) return null;
       const t = (a - tail) / (head - tail), w = thick * t ** 0.7 * Math.min(1, (1 - t) * 7 + 0.35), dIn = (R - r) / w;
       if (dIn > 1) return null;
       if (t < 0.4 && hash(x, y) > t * 2.2) return null; // la coda si sfilaccia
       return ramp[Math.min(ramp.length - 1, Math.floor(dIn * 2.6 + (1 - t) * 2.6))];
-    }));
+    });
     return key;
   });
-}
-
-// tela trasparente riempita un pixel alla volta
-function cutout(w, h, fn) {
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  const ctx = cv.getContext('2d');
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const c = fn(x, y); if (c == null) continue;
-    ctx.fillStyle = `#${c.toString(16).padStart(6, '0')}`; ctx.fillRect(x, y, 1, 1);
-  }
-  return cv;
-}
-
-function playFrames(scene, im, keys, ms) {
-  keys.forEach((k, i) => scene.time.delayedCall(i * ms, () => { if (im.active) im.setTexture(k); }));
-  scene.time.delayedCall(keys.length * ms, () => im.destroy());
 }
 
 // un colpo di spada davanti all'animale; up = dal basso verso l'alto
@@ -52,9 +36,9 @@ function swing(scene, av, d, sp, { up = false, big = false, fury = false } = {})
 }
 
 // luccichio sulla punta della lama
-function glint(scene, av, d, sp, tint = 0xffffff) {
-  const [tx, ty] = raisedTip(av.ch.animal);
-  const im = scene.add.image(av.spr.x + d * tx * SCALE, av.spr.y - ty * SCALE, 'fx_glint').setScale(SCALE).setTint(tint).setDepth(386);
+function glint(scene, av, sp, tint = 0xffffff) {
+  const [tx, ty] = weaponTip(av, 'raise');
+  const im = scene.add.image(tx, ty - 6, 'fx_glint').setScale(SCALE).setTint(tint).setDepth(386);
   scene.tweens.add({ targets: im, alpha: { from: 1, to: 0 }, angle: 90, duration: 230 / sp, onComplete: () => im.destroy() });
 }
 
@@ -92,7 +76,7 @@ export async function colpo(scene, av, t, sp) {
   const d = Math.sign(t.x - av.x) || facing(av);
   av.idler.hold('raise');
   await tweenP(scene, { targets: av.spr, x: av.x - d * 16, duration: 120 / sp, ease: 'Quad.easeOut' });
-  glint(scene, av, d, sp);
+  glint(scene, av, sp);
   await wait(scene, 90 / sp);
   dust(scene, av.spr.x, av.y, 5);
   trail(scene, av, 0xfff0b8, 190 / sp, 36);
@@ -145,12 +129,12 @@ export async function fendente(scene, av, tv, sp) {
 function whirl(scene, av, ms, sp) {
   const keys = [0, 1, 2, 3].map(k => {
     const key = `fx_whirl_${k}`, rx = 34, ry = 11, a0 = (k * Math.PI) / 2;
-    if (!scene.textures.exists(key)) reg(scene, key, () => cutout(rx * 2 + 2, ry * 2 + 2, (x, y) => {
+    art(scene, key, rx * 2 + 2, ry * 2 + 2, (x, y) => {
       const u = (x - rx) / rx, v = (y - ry) / ry, r = Math.hypot(u, v);
       let t = (Math.atan2(v, u) - a0) / (Math.PI * 2); t -= Math.floor(t); // 0 = coda, 1 = lama
       if (r > 1 || t < 0.28 || r < 1 - 0.34 * t || (t < 0.5 && hash(x, y) > t * 1.6)) return null;
       return STEEL[Math.min(4, Math.floor((1 - t) * 7))];
-    }));
+    });
     return key;
   });
   const im = scene.add.image(av.spr.x, av.spr.y - 42, keys[0]).setScale(SCALE).setFlipX(facing(av) < 0).setDepth(av.y + 2);
@@ -162,12 +146,12 @@ function whirl(scene, av, ms, sp) {
 
 function moonKey(scene) {
   const key = 'fx_moon', R = 40, W = 34, H = R * 2 + 2;
-  if (!scene.textures.exists(key)) reg(scene, key, () => cutout(W, H, (x, y) => {
+  art(scene, key, W, H, (x, y) => {
     const v = (y - R) / R, edge = W - 2 - (1 - Math.sqrt(Math.max(0, 1 - v * v))) * 22, w = 15 * Math.sqrt(Math.max(0, 1 - v * v));
     const back = edge - x; if (Math.abs(v) >= 1 || back < 0) return null;
     if (back <= w) return STEEL[Math.min(4, Math.floor((back / w) * 4.4))];
     return back < w + 9 && hash(x, y) > 0.62 + (back - w) * 0.035 ? STEEL[4] : null; // scintille dietro
-  }));
+  });
   return key;
 }
 
@@ -201,26 +185,13 @@ export async function provocazione(scene, av, foes, sp) {
   home(scene, av, sp, 60);
 }
 
-// un simbolo che salta fuori, resta un attimo e sparisce
-function pop(scene, x, y, tex, sp, ms, flip = false) {
-  const im = scene.add.image(x, y, tex).setFlipX(!flip).setScale(0).setDepth(392);
-  scene.tweens.add({ targets: im, scale: SCALE, duration: 130 / sp, ease: 'Back.easeOut' });
-  scene.tweens.add({ targets: im, alpha: 0, y: y - 12, delay: ms / sp, duration: 160 / sp, onComplete: () => im.destroy() });
-}
-
 function shoutKey(scene) {
   const key = 'fx_roar', R = 18;
-  if (!scene.textures.exists(key)) reg(scene, key, () => cutout(R + 1, R * 2 + 1, (x, y) => {
+  art(scene, key, R + 1, R * 2 + 1, (x, y) => {
     const r = Math.hypot(x, y - R), a = Math.atan2(y - R, x);
     return r <= R && r > R - 4 * Math.cos(a) && Math.abs(a) < 1 ? 0xffffff : null;
-  }));
+  });
   return key;
-}
-
-// onda bassa che corre sul terreno
-function shock(scene, x, y, color, sp, r = 16) {
-  const e = scene.add.ellipse(x, y - 2, r * 2, r * 0.7).setStrokeStyle(5, color).setDepth(y - 1);
-  scene.tweens.add({ targets: e, scale: 4, alpha: 0, duration: 380 / sp, ease: 'Quad.easeOut', onComplete: () => e.destroy() });
 }
 
 // ---------- Carica furiosa ----------
@@ -264,7 +235,7 @@ export async function caricaColpo(scene, av, t, i, last, sp) {
   dust(scene, s.x, t.y, 6);
   av.gy = t.y;
   await tweenP(scene, { targets: s, x: x - d * 8, y: t.y - 128, duration: 210 / sp, ease: 'Cubic.easeOut' });
-  glint(scene, av, d, sp, 0xffe27a);
+  glint(scene, av, sp, 0xffe27a);
   await wait(scene, 120 / sp);
   trail(scene, av, 0xff8a3a, 90 / sp, 14);
   await tweenP(scene, { targets: s, x: x + d * 12, y: t.y, duration: 90 / sp, ease: 'Quad.easeIn' });

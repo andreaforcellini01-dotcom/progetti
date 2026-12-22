@@ -118,18 +118,29 @@ export const tooltip = {
 export function hpBar(scene, w = 80, h = 8, rim = 0x6a5a70) {
   const g = scene.add.graphics();
   const x0 = -w / 2;
-  g.set = (ratio, shield = 0, color) => {
+  // 'lag' e' la vita appena persa: resta bianca un attimo e poi si consuma, cosi' ogni colpo si vede
+  let cur = null, lag = 0, sh = 0, tint, tw = null;
+  const px = r => (r > 0 ? Math.max(2, Math.round((w * r) / 2) * 2) : 0);
+  const draw = () => {
     g.clear();
     g.fillStyle(0x140d16, 1); g.fillRect(x0 - 4, -2, w + 8, h + 4); g.fillRect(x0 - 2, -4, w + 4, h + 8);
     g.fillStyle(rim, 1); g.fillRect(x0 - 2, -2, w + 4, h + 4);
     g.fillStyle(0x2c2030, 1); g.fillRect(x0, 0, w, h);
-    const r = Phaser.Math.Clamp(ratio, 0, 1);
-    const col = color ?? (r > 0.5 ? 0x5fbf45 : r > 0.25 ? 0xf0b93a : 0xe2443a);
-    const f = r > 0 ? Math.max(2, Math.round((w * r) / 2) * 2) : 0;
-    g.fillStyle(col, 1); g.fillRect(x0, 0, f, h);
+    const f = px(cur), l = px(lag);
+    if (l > f) { g.fillStyle(0xfff0d8, 1); g.fillRect(x0 + f, 0, l - f, h); }
+    g.fillStyle(tint ?? (cur > 0.5 ? 0x5fbf45 : cur > 0.25 ? 0xf0b93a : 0xe2443a), 1); g.fillRect(x0, 0, f, h);
     g.fillStyle(0xffffff, 0.38); g.fillRect(x0, 0, f, 2);
     g.fillStyle(0x140d16, 0.28); g.fillRect(x0, h - 2, f, 2);
-    if (shield > 0) { g.fillStyle(0x8fe9ff, 1); g.fillRect(x0, h - 4, Math.round(w * Math.min(1, shield)), 4); }
+    if (sh > 0) { g.fillStyle(0x8fe9ff, 1); g.fillRect(x0, h - 4, Math.round(w * Math.min(1, sh)), 4); }
+  };
+  g.set = (ratio, shield = 0, color) => {
+    const r = Phaser.Math.Clamp(ratio, 0, 1), before = cur;
+    cur = r; sh = shield; tint = color;
+    if (before != null && r < before) {
+      tw?.remove();
+      tw = scene.tweens.addCounter({ from: lag, to: r, delay: 130, duration: 180, ease: 'Quad.easeIn', onUpdate: t => { if (g.active) { lag = Math.max(cur, t.getValue()); draw(); } } });
+    } else if (before == null || r > lag) lag = r;
+    draw();
   };
   return g;
 }

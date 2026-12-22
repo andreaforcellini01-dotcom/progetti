@@ -19,4 +19,5 @@ export const FX_SPRITES = {
   shout: { palette: { k: K, w: '#ffffff', r: '#e2342a' }, rows: ['.kkkkkkkkk.', 'kwwwwwwwwwk', 'kwwwrrrwwwk', 'kwwwrrrwwwk', 'kwwwrrrwwwk', 'kwwwwrwwwwk', 'kwwwwwwwwwk', 'kwwwwrwwwwk', 'kwwwwwwwwwk', '.kkkwwkkkk.', '...kwk.....', '...kk......'] },
   target: { palette: { k: K, r: '#e2342a', w: '#fff6e8' }, rows: ['...kkkkk...', '..krrrrrk..', '.krrwwwrrk.', 'krrwwwwwrrk', 'krwwrrrwwrk', 'krwwrrrwwrk', 'krwwrrrwwrk', 'krrwwwwwrrk', '.krrwwwrrk.', '..krrrrrk..', '...kkkkk...'] },
   crack: { palette: { k: '#2a1d2e', g: '#5a4638' }, rows: ['..............g.........kk..............', '....gk.......kk....g...kk......kg.......', '.....kkk...kkk....kk..kk....kkkk........', '.gkkk..kkkkkkkkkkkkkkkkkkkkkk...kkkkkg..', '...gkkkk..kkkkkkkkkkkkkkkkkkkkkkk...gkkg', '........kkkk...kk...kkk...kkkg..........', '....gkkk......kk......kk....gkkg........', '.............kg........kkg..............'] },
+  shard: { palette: W, rows: ['...w', '..ww', '.wwg', 'wwg.', 'wg..'] },
 };

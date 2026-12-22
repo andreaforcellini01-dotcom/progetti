@@ -176,4 +176,8 @@ export const BATTLE_POSES = {
   cut2: { lean: 5, weapon: { guerriero: [3, 1, 125] } },
   plant: { lean: 3, weapon: { guerriero: [4, -4, 180] } },
   roar: { lean: 5, eyes: true, weapon: { guerriero: [3, -4, 180] } },
+  // mago: bastone alzato, puntato in avanti, battuto a terra
+  aloft: { lean: -1, front: 5, weapon: { mago: [3, -8, 10] } },
+  point: { lean: 3, front: 3, weapon: { mago: [2, -5, 70] } },
+  tap: { lean: 2, eyes: true, front: 2, weapon: { mago: [2, 2, 0] } },
 };

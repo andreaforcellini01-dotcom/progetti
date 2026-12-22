@@ -5,6 +5,8 @@ import { poseKey, hatKey } from './textures.js';
 import { CLASSES } from '../data/classes.js';
 import { wait, tweenP } from '../state.js';
 import * as Guerriero from './fx/guerriero.js';
+import * as Mago from './fx/mago.js';
+export { domeUp, domeDown, domeHit } from './fx/mago.js';
 
 export const SCALE = 2.5;
 export const MID = 55; // altezza del centro del corpo rispetto ai piedi
@@ -201,19 +203,6 @@ export function ring(scene, x, y, color, sp = 1, r = 26) {
   scene.tweens.add({ targets: c, scale: 3.4, alpha: 0, duration: 420 / sp, ease: 'Quad.easeOut', onComplete: () => c.destroy() });
 }
 
-function bolt(scene, v, sp = 1) {
-  const g = scene.add.graphics().setDepth(390);
-  const pts = []; let x = v.x + rnd(-50, 50);
-  const yEnd = v.y - 30;
-  for (let y = 0; y < yEnd; y += 34) { pts.push([x, y]); x += rnd(-26, 26) + (v.x - x) * 0.3; }
-  pts.push([v.x, yEnd]);
-  for (const [w, col] of [[12, 0x7a5ae0], [6, 0xc8b0ff], [2, 0xffffff]]) {
-    g.lineStyle(w, col, 1); g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.strokePath();
-  }
-  scene.tweens.add({ targets: g, alpha: 0, duration: 260 / sp, onComplete: () => g.destroy() });
-  burst(scene, v.x, yEnd, { n: 16, tint: [0xb08aff, 0xffffff], speed: 240 });
-}
-
 // proiettile dall'arma al bersaglio
 function shoot(scene, av, t, { tex, tint, scale = 3, delay = 0, sp = 1, arc = 0, spin = 0, dur = 260, colors }) {
   const x0 = av.x + facing(av) * 44, y0 = av.y - 62, x1 = t.x, y1 = t.y - MID;
@@ -320,14 +309,7 @@ export async function playWave(scene, av, tv, { cls, i, last }, sp = 1) {
   if (cls === 'guerriero') {
     if (tv[0]) await Guerriero.caricaColpo(scene, av, tv[0], i, last, sp);
   } else if (cls === 'mago') {
-    darken(scene, sp, last ? 260 : 420);
-    av.idler.hold('cast'); gather(scene, av, CLASS_TINT.mago, sp, 6);
-    await wait(scene, 150 / sp);
-    av.idler.hold('strike');
-    for (const t of tv) bolt(scene, t, sp);
-    scene.cameras.main.shake(last ? 220 : 110, last ? 0.013 : 0.007);
-    if (last) { scene.cameras.main.flash(120, 200, 180, 255); for (const t of tv) ring(scene, t.x, t.y - MID, 0xb08aff, sp); }
-    await wait(scene, 50 / sp);
+    await Mago.scarica(scene, av, tv, i, last, sp);
   } else if (cls === 'arciere') { // un ventaglio di frecce sul bersaglio: quella al centro fa il danno
     await Promise.all(tv.map(t => tweenArrows(scene, t, d, sp)));
   }
@@ -348,6 +330,7 @@ function tweenArrows(scene, t, d, sp) {
 
 // Fine dell'ultimate: chi ha attaccato torna a posto.
 export function endWaves(scene, av, sp = 1) {
+  if (scene.storm) { Mago.tempestaFine(scene, av, sp); return; }
   if (av.dead) return;
   if (av.away) Guerriero.caricaFine(scene, av, sp);
   else av.freeT = scene.time.delayedCall(260 / sp, () => { if (!av.dead) av.idler.free(); });
@@ -367,6 +350,12 @@ export async function playMove(scene, av, tv, e, sp = 1) {
     if (e.kind === 'support') return Guerriero.provocazione(scene, av, Object.values(scene.views).filter(v => v.side !== av.side && !v.dead), sp);
     if (e.target === 'allEnemies') return Guerriero.fendente(scene, av, tv, sp);
     if (tv[0]) return e.ult ? Guerriero.carica(scene, av, tv[0], sp) : Guerriero.colpo(scene, av, tv[0], sp);
+  }
+
+  if (cls === 'mago') {
+    if (e.kind === 'support') return Mago.barriera(scene, av, tv.length ? tv : [av], sp);
+    if (e.ult) return Mago.tempesta(scene, av, tv, sp);
+    return e.target === 'allEnemies' ? Mago.esplosione(scene, av, tv, sp) : Mago.dardo(scene, av, tv, sp);
   }
 
   if (e.kind === 'support') {
@@ -389,7 +378,6 @@ export async function playMove(scene, av, tv, e, sp = 1) {
         for (const t of on) { const dome = scene.add.circle(t.x, t.y - MID, 66, 0x9cc4ff, 0.35).setStrokeStyle(4, 0xffffff).setDepth(t.y + 1).setScale(0.2); scene.tweens.add({ targets: dome, scale: 1.1, duration: 200 / sp, ease: 'Back.easeOut' }); scene.tweens.add({ targets: dome, alpha: 0, delay: 460 / sp, duration: 300 / sp, onComplete: () => dome.destroy() }); }
       }
     }
-    if (cls === 'mago') for (const t of on) burst(scene, t.x, t.y - MID, { n: 12, tint: colors, speed: 120 });
     await wait(scene, (e.ult ? 260 : 60) / sp);
     scene.time.delayedCall(220 / sp, () => { if (!av.dead && !av.away) av.idler.free(); });
     return;
@@ -418,12 +406,11 @@ export async function playMove(scene, av, tv, e, sp = 1) {
     return; // le frecce che ricadono arrivano una per volta con playWave
   }
 
-  // mago, guaritore, bardo: raccolgono energia e lanciano
+  // guaritore, bardo: raccolgono energia e lanciano
   av.idler.hold('cast');
   gather(scene, av, colors, sp, e.ult ? 24 : 10);
   await wait(scene, (e.ult ? 320 : 210) / sp);
   av.idler.hold('strike');
-  if (e.ult && cls === 'mago') return; // Tempesta arcana: i fulmini arrivano con playWave
   if (cls === 'bardo') {
     if (e.target === 'allEnemies') for (let i = 0; i < 2; i++) { ring(scene, av.x + d * 40, av.y - 60, colors[i], sp, 30); }
     await Promise.all(tv.flatMap((t, k) => ['fx_note', 'fx_note2'].map((tex, j) => shoot(scene, av, t, { tex, tint: colors[j], scale: 3.4, delay: k * 70 + j * 80, sp, arc: j ? 34 : -20, spin: 0.01, dur: 290 }))));

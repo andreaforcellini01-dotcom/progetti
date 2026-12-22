@@ -272,6 +272,7 @@ export class Battle extends Phaser.Scene {
   update() {
     for (const v of Object.values(this.views || {})) if (v.spr.active) {
       v.shadow.setPosition(v.spr.x, (v.gy ?? (v.away ? v.spr.y : v.y)) - 2);
+      v.dome?.setPosition(v.spr.x, v.spr.y + 6).setDepth(v.spr.depth + 1);
       if (v.mark?.visible) v.mark.setPosition(v.spr.x - (v.side === 'p' ? 1 : -1) * 42, v.spr.y - 74 + Math.round(Math.sin(this.time.now / 160)) * 2).setDepth(v.spr.depth + 1);
     }
   }
@@ -361,6 +362,7 @@ export class Battle extends Phaser.Scene {
       if (!this.playing) { v.hp = f.hp; v.sh = f.st.shield; }
       v.bar.set(v.hp / f.stats.hp, v.sh / f.stats.hp);
       v.hpT.setText(`${v.hp}`);
+      this.syncDome(v);
       v.drawCharge(f.ultUsed ? 0 : f.charge / 100, B.moveReady(f, 'ult'));
       const tags = [];
       if (v.sh > 0) tags.push(`Scudo ${v.sh}`);
@@ -380,6 +382,13 @@ export class Battle extends Phaser.Scene {
       v.ui.setAlpha(v.dead ? 0.35 : 1);
       if (!this.midCombo) v.idler.sleepy = f.st.stun > 0;
     }
+  }
+
+  // la cupola di Barriera si vede finche' lo scudo tiene
+  syncDome(v) {
+    const on = v.sh > 0 && !v.dead;
+    if (on && !v.dome) FX.domeUp(this, v, this.speed);
+    if (!on && v.dome) FX.domeDown(this, v, this.speed);
   }
 
   attachTargetZone(v) {
@@ -520,13 +529,13 @@ export class Battle extends Phaser.Scene {
     await Promise.all(hits.map(j => this.playOne(events, j, e.i)));
   }
 
-  // Fendente: la mezzaluna attraversa la fila e colpisce i nemici uno dopo l'altro, senza aspettare i numeri.
+  // Mosse su tutti i nemici: Fendente li colpisce uno dopo l'altro mentre passa la mezzaluna, Esplosione tutti insieme.
   async sweepHits(events, i, done) {
     const next = events.findIndex((x, j) => j > i && x.t === 'move'), x0 = this.views[events[i].actor].x, hits = [];
     for (let j = i + 1; j < (next < 0 ? events.length : next); j++) if (events[j].t === 'miss' || (events[j].t === 'dmg' && !events[j].burn && !events[j].poison)) hits.push(j);
     const dist = j => Math.abs(this.views[events[j].target].x - x0), near = Math.min(...hits.map(dist));
     hits.forEach(j => done?.add(j));
-    await Promise.all(hits.map(async j => { await wait(this, ((dist(j) - near) * 0.75) / this.speed); await this.playOne(events, j); }));
+    await Promise.all(hits.map(async j => { await wait(this, ((dist(j) - near) * (events[i].cls === 'mago' ? 0 : 0.75)) / this.speed); await this.playOne(events, j); }));
   }
 
   async playOne(events, i, wave = -1, done = null) {
@@ -539,13 +548,14 @@ export class Battle extends Phaser.Scene {
         const targets = [];
         for (let j = i + 1; j < events.length && events[j].t !== 'move'; j++) if (events[j].target && !targets.includes(events[j].target) && ['dmg', 'miss', 'shield', 'status', 'heal'].includes(events[j].t)) targets.push(events[j].target);
         await this.animMove(e, targets);
-        if (e.cls === 'guerriero' && e.target === 'allEnemies') await this.sweepHits(events, i, done);
+        if (e.target === 'allEnemies' && !e.ult && (e.cls === 'guerriero' || e.cls === 'mago')) await this.sweepHits(events, i, done);
       } else if (e.t === 'dmg') {
         const v = this.views[e.target];
         const f = B.byId(this.battle, e.target);
         const spikes = e.burn && /Aculei|Spine/.test(events[i - 1]?.text || '');
         if (e.poison || e.burn) FX.shiver(this, v, spikes ? 'fx_hit' : e.poison && !v.onFire ? 'fx_bubble' : 'fx_flame', sp);
-        else FX.hurt(this, v, { sp, crit: e.crit, cls: this.lastCls, absorbed: !e.amount && e.absorbed > 0 });
+        if (e.absorbed > 0) { FX.domeHit(this, v, sp); this.syncDome(v); }
+        if (!e.poison && !e.burn) FX.hurt(this, v, { sp, crit: e.crit, cls: this.lastCls, absorbed: !e.amount && e.absorbed > 0 });
         const col = e.poison ? '#9be05a' : e.burn ? '#ff9a4a' : e.crit ? C.yellow : C.ink;
         // nelle ultimate a piu' colpi i numeri si mettono uno accanto all'altro invece che sovrapposti
         const dx = wave < 0 ? (Math.random() - 0.5) * 20 : ((wave % 3) - 1) * 40;
@@ -564,8 +574,7 @@ export class Battle extends Phaser.Scene {
         await wait(this, 260 / sp);
       } else if (e.t === 'shield') {
         const v = this.views[e.target];
-        const ring = this.add.circle(v.x, v.y - 55, 60, 0x7fe3f0, 0.25).setStrokeStyle(3, 0x7fe3f0).setDepth(v.y + 1);
-        this.tweens.add({ targets: ring, alpha: 0, scale: 1.3, duration: 600 / sp, onComplete: () => ring.destroy() });
+        this.syncDome(v);
         floatText(this, v.x, v.y - 120, `Scudo +${e.amount}`, '#7fe3f0');
         await wait(this, 300 / sp);
       } else if (e.t === 'status') {

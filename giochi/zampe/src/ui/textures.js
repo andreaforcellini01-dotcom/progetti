@@ -96,10 +96,12 @@ function resolvePose(animal, name) {
 
 const reach = (a, pose) => (pose.front ? Math.max(0, Math.round(a.head.x + pose.front - a.hand.x)) : 0);
 
-// punta della spada alzata (posa 'raise'), in pixel del disegno, rispetto alle zampe
-export function raisedTip(animal) {
-  const a = ANIMAL_SPRITES[animal], pose = BATTLE_POSES.raise, w = pose.weapon.guerriero;
-  return [6 + a.hand.x + w[0] + pose.lean + reach(a, pose) + 2 - COMP_W / 2, a.rows.length - a.hand.y - w[1] + 10];
+// punta dell'arma in una posa di battaglia, in pixel del disegno: [avanti rispetto al centro, altezza da terra]
+export function tipOf(animal, cls, name) {
+  const a = ANIMAL_SPRITES[animal], pose = resolvePose(animal, name), w = pose.weapon?.[cls] || [0, 0, 0], h = a.rows.length;
+  const r = (w[2] * Math.PI) / 180, len = CLASS_GEAR[cls].weapon.anchor.y - 1;
+  const lean = (pose.lean || 0) * Math.max(0, Math.min(1, (h - 5 - a.hand.y) / (h - 11)));
+  return [6 + a.hand.x + w[0] + lean + reach(a, pose) + Math.sin(r) * len - COMP_W / 2, h - a.hand.y - w[1] + Math.cos(r) * len];
 }
 
 function posedCanvas(animal, cls, name) {
