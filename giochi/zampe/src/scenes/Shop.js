@@ -7,6 +7,7 @@ import { WEAPONS, WEAPON_PRICE, ECONOMY, MAX_TEAM, MAX_MOVE_LEVEL } from '../dat
 import { computeStats, charName, recruitLevel } from '../core/stats.js';
 import { wheelTerrains, randomRecruit, pick, saveRun } from '../core/run.js';
 import { G, goMap } from '../state.js';
+import { backdrop } from '../ui/scenery.js';
 
 export class Shop extends Phaser.Scene {
   constructor() { super('Shop'); }
@@ -15,7 +16,7 @@ export class Shop extends Phaser.Scene {
   create() {
     const run = G.run;
     this.cameras.main.fadeIn(250, 20, 17, 30);
-    this.add.image(0, 0, 'bg_foresta').setOrigin(0).setScale(3);
+    backdrop(this, 'foresta');
     this.add.rectangle(480, 270, 960, 540, 0x14111e, 0.45);
 
     if (!run.shop || run.shop.node !== this.nodeId) {

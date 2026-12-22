@@ -7,6 +7,7 @@ import { RECRUITABLE } from '../data/animals.js';
 import { pick, randomRecruit, wheelTerrains, clearRun, nodeById, depthOf, saveRun, bossFloorOf } from '../core/run.js';
 import { starsForRun, awardStars, getMeta } from '../core/meta.js';
 import { G, go, goMap } from '../state.js';
+import { backdrop } from '../ui/scenery.js';
 
 const healAll = (run, ratio) => run.team.forEach(c => { const m = computeStats(c).hp; c.hp = Math.max(1, Math.min(m, c.hp + Math.round(m * ratio))); });
 
@@ -251,7 +252,7 @@ export class EventScene extends Phaser.Scene {
     }
 
     this.cameras.main.fadeIn(250, 20, 17, 30);
-    this.add.image(0, 0, 'bg_foresta').setOrigin(0).setScale(3);
+    backdrop(this, 'foresta');
     this.add.rectangle(480, 270, 960, 540, 0x14111e, 0.5);
     panel(this, 150, 60, 660, 420, { color: 0x1e1a2b, alpha: 0.96 });
     T(this, 480, 78, ev.title, { size: 30, bold: true, ox: 0.5, color: C.yellow });
@@ -340,16 +341,16 @@ export class Rest extends Phaser.Scene {
   create() {
     const run = G.run;
     this.cameras.main.fadeIn(250, 20, 17, 30);
-    this.add.image(0, 0, 'bg_foresta').setOrigin(0).setScale(3);
+    backdrop(this, 'foresta');
     this.add.rectangle(480, 270, 960, 540, 0x0d0a20, 0.55);
     T(this, 480, 30, 'Riposo al falò', { size: 34, bold: true, ox: 0.5, color: C.yellow, stroke: '#14111e', strokeW: 6 });
     // falò
     const g = this.add.graphics();
-    g.fillStyle(0x6a4a30, 1); g.fillRect(440, 330, 80, 10); g.fillRect(452, 322, 56, 8);
-    const flame = this.add.particles(480, 320, 'px', { lifespan: 700, speedY: { min: -90, max: -40 }, speedX: { min: -20, max: 20 }, scale: { start: 5, end: 0 }, tint: [0xff7a2a, 0xf6d24a, 0xe2443a], frequency: 25 });
-    this.add.circle(480, 310, 120, 0xff9a4a, 0.08);
+    g.fillStyle(0x6a4a30, 1); g.fillRect(440, 396, 80, 10); g.fillRect(452, 388, 56, 8);
+    const flame = this.add.particles(480, 386, 'px', { lifespan: 700, speedY: { min: -90, max: -40 }, speedX: { min: -20, max: 20 }, scale: { start: 5, end: 0 }, tint: [0xff7a2a, 0xf6d24a, 0xe2443a], frequency: 25 });
+    this.add.circle(480, 372, 120, 0xff9a4a, 0.1);
     run.team.forEach((c, i) => {
-      const x = [330, 630, 250][i] ?? 300, y = [360, 360, 420][i] ?? 400;
+      const x = [330, 630, 250][i] ?? 300, y = [402, 402, 424][i] ?? 410;
       this.add.image(x, y, `f_${c.animal}_${c.cls}`).setOrigin(0.5, 1).setScale(2.4).setFlipX(x > 480);
     });
     const avg = Math.round(100 * run.team.reduce((s, c) => s + c.hp / computeStats(c).hp, 0) / run.team.length);
@@ -380,7 +381,7 @@ export class End extends Phaser.Scene {
     const win = this.result === 'win';
     clearRun();
     this.cameras.main.fadeIn(400, 20, 17, 30);
-    this.add.image(0, 0, win ? 'bg_prateria' : 'bg_vulcano').setOrigin(0).setScale(3);
+    backdrop(this, win ? 'prateria' : 'vulcano');
     this.add.rectangle(480, 270, 960, 540, 0x14111e, 0.55);
     T(this, 480, 50, win ? 'Atto 1 completato!' : 'La squadra è KO', { size: 46, bold: true, ox: 0.5, color: win ? C.yellow : C.red, stroke: '#14111e', strokeW: 8 });
     T(this, 480, 116, win ? 'Hai battuto il Tasso guerriero. Gli atti 2 e 3 arriveranno nelle prossime fasi.' : 'La run finisce qui. La prossima andrà meglio!', { size: 17, ox: 0.5, align: 'center', wrap: 760 });

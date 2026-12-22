@@ -4,6 +4,7 @@ import { buildTextures, fighterKey } from '../ui/textures.js';
 import { G, go } from '../state.js';
 import { loadRun, clearRun } from '../core/run.js';
 import { getMeta } from '../core/meta.js';
+import { backdrop } from '../ui/scenery.js';
 
 export class Boot extends Phaser.Scene {
   constructor() { super('Boot'); }
@@ -17,7 +18,7 @@ export class Title extends Phaser.Scene {
   constructor() { super('Title'); }
   create() {
     this.cameras.main.fadeIn(300, 20, 17, 30);
-    this.add.image(0, 0, 'bg_title').setOrigin(0).setScale(3);
+    backdrop(this, 'prateria');
 
     const heroes = [['gatto', 'guerriero', 330], ['cane', 'mago', 480], ['lucertola', 'arciere', 630]];
     heroes.forEach(([a, c, x], i) => {
@@ -43,6 +44,6 @@ export class Title extends Phaser.Scene {
     }
     button(this, 860, 40, 140, 40, 'Guida', () => go(this, 'Guide', { from: 'Title' }), { color: 0x3d3460, size: 18 });
     button(this, 860, 90, 140, 40, `Talenti ★ ${getMeta().stars}`, () => go(this, 'Talents', { from: 'Title' }), { color: 0x3d3460, size: 18 });
-    T(this, 950, 532, 'Prototipo · atto 1 · titolo provvisorio', { size: 13, ox: 1, oy: 1, color: '#2a1d2e' });
+    T(this, 950, 532, 'Prototipo · atto 1 · titolo provvisorio', { size: 13, ox: 1, oy: 1, stroke: '#14111e', strokeW: 4 });
   }
 }

@@ -9,6 +9,7 @@ import * as B from '../core/battle.js';
 import { moveCooldown, computeStats } from '../core/stats.js';
 import { nodeById, enemiesFor, wheelTerrains, bossTerrain, pick, depthOf, xpScaleOf } from '../core/run.js';
 import { G, go, wait, tweenP } from '../state.js';
+import { backdrop } from '../ui/scenery.js';
 
 const { SCALE } = FX;
 const SLOTS_P = [{ x: 370, y: 408 }, { x: 236, y: 330 }, { x: 116, y: 434 }];
@@ -119,8 +120,7 @@ export class Battle extends Phaser.Scene {
   // ================= ARENA =================
   startArena() {
     this.children.list.filter(c => c.depth === -1).forEach(c => c.destroy());
-    this.add.image(0, 0, `bg_${this.terrain}`).setOrigin(0).setScale(3).setDepth(-10);
-    this.weather();
+    backdrop(this, this.terrain);
     // barra superiore
     const top = this.add.graphics().setDepth(50);
     top.fillStyle(0x14111e, 0.82); top.fillRect(0, 0, 960, 46);
@@ -149,7 +149,7 @@ export class Battle extends Phaser.Scene {
     };
     const me = count('p'), foe = count('e');
     const tb = button(this, 790, 23, 320, 34, '', () => this.toggleTerrainInfo(), { color: t.colors.wheel }).setDepth(52);
-    const name = T(this, -150, 0, t.name, { size: 15, bold: true, oy: 0.5, stroke: '#14111e', strokeW: 4 });
+    const name = T(this, -150, 0, t.short || t.name, { size: 15, bold: true, oy: 0.5, stroke: '#14111e', strokeW: 4 });
     tb.add(name);
     // le scritte si mettono una dopo l'altra, in base alla loro larghezza
     let x = -150 + Math.max(70, name.width + 16);
@@ -164,16 +164,6 @@ export class Battle extends Phaser.Scene {
     };
     chip('Tu', me);
     chip('Nemici', foe);
-  }
-
-  weather() {
-    const id = this.terrain;
-    if (id === 'neve') this.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: -10, lifespan: 7000, speedY: { min: 30, max: 70 }, speedX: { min: -20, max: 10 }, scale: { min: 1, max: 2 }, alpha: 0.9, frequency: 60 }).setDepth(-5);
-    if (id === 'vulcano') this.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: 560, lifespan: 4000, speedY: { min: -80, max: -40 }, speedX: { min: -15, max: 15 }, tint: [0xff7a2a, 0xffb84a, 0xe2443a], scale: { min: 1, max: 2 }, alpha: { start: 1, end: 0 }, frequency: 90 }).setDepth(-5);
-    if (id === 'foresta') this.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: -10, lifespan: 9000, speedY: { min: 20, max: 40 }, speedX: { min: -30, max: 30 }, tint: [0x6cc04a, 0xd8b04a], scale: 2, alpha: 0.8, frequency: 400 }).setDepth(-5);
-    if (id === 'deserto') this.add.particles(0, 0, 'px', { x: -10, y: { min: 300, max: 540 }, lifespan: 5000, speedX: { min: 120, max: 220 }, tint: 0xf2cf8a, scale: 1, alpha: 0.6, frequency: 120 }).setDepth(-5);
-    if (id === 'giardino') this.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: -10, lifespan: 9000, speedY: { min: 20, max: 40 }, speedX: { min: -30, max: 30 }, tint: [0xf09aa8, 0xffffff, 0xf6d24a], scale: 2, alpha: 0.85, frequency: 300 }).setDepth(-5);
-    if (id === 'montagna') this.add.particles(0, 0, 'px', { x: -10, y: { min: 60, max: 400 }, lifespan: 6000, speedX: { min: 140, max: 240 }, speedY: { min: -6, max: 6 }, tint: 0xffffff, scale: { min: 1, max: 2 }, alpha: 0.5, frequency: 160 }).setDepth(-5);
   }
 
   slotOf(side, pos) { return (side === 'p' ? SLOTS_P : SLOTS_E)[pos]; }

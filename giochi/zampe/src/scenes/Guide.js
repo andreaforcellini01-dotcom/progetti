@@ -10,6 +10,7 @@ import { STAT_NAMES } from '../core/stats.js';
 import { NODE_TYPES } from '../core/run.js';
 import { go } from '../state.js';
 import { STARS, SPECIAL_MIN } from '../data/talents.js';
+import { terrainKey } from '../ui/scenery.js';
 
 const pct = v => `${Math.round(v * 100)}%`;
 const names = (ids, table) => ids.filter(id => table[id]).map(id => table[id].name);
@@ -193,7 +194,7 @@ export class Guide extends Phaser.Scene {
   drawTerrain(id) {
     const t = TERRAINS[id];
     const x0 = BODY_X + 20;
-    const img = this.add.image(x0, TOP + 16, `bg_${id}`).setOrigin(0).setDisplaySize(272, 153);
+    const img = this.add.image(x0, TOP + 16, terrainKey(this, id)).setOrigin(0).setDisplaySize(272, 153);
     const fr = this.add.graphics(); fr.lineStyle(2, 0xfff6e8, 0.8); fr.strokeRect(x0, TOP + 16, 272, 153);
     this.body.add([img, fr]);
     const tx = x0 + 292, tw = BODY_W - 332;
