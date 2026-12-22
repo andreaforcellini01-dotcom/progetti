@@ -374,9 +374,12 @@ export class Battle extends Phaser.Scene {
       if (f.st.weak > 0) tags.push('Indebolito');
       if (f.st.harden > 0) tags.push('Pietra');
       if (f.st.guard > 0) tags.push('Protetto');
-      // chi provoca porta un bersaglio finche' dura
-      if (f.st.taunt > 0 && !v.mark) v.mark = this.add.image(v.x, v.y, 'fx_target').setScale(2);
-      v.mark?.setVisible(f.st.taunt > 0 && !v.dead);
+      // chi provoca porta un bersaglio finche' dura, chi ha preso la mira un mirino d'oro
+      if (!this.playing) v.aimed = f.st.critNext;
+      const mark = f.st.taunt > 0 ? 'fx_target' : v.aimed ? 'fx_aim' : null;
+      if (mark && !v.mark) v.mark = this.add.image(v.x, v.y, mark).setScale(2);
+      if (mark) v.mark.setTexture(mark);
+      v.mark?.setVisible(!!mark && !v.dead);
       if (!this.midCombo) v.stT.setText(tags.join(' · '));
       // la caduta la disegna l'evento 'ko': qui lo sprite non si tocca
       v.ui.setAlpha(v.dead ? 0.35 : 1);
@@ -522,7 +525,7 @@ export class Battle extends Phaser.Scene {
     const hits = [];
     for (let j = i + 1; j < (next < 0 ? events.length : next); j++) if (events[j].t === 'miss' || (events[j].t === 'dmg' && !events[j].burn && !events[j].poison)) hits.push(j);
     const av = this.views[e.actor], last = next < 0;
-    await FX.playWave(this, av, hits.map(j => this.views[events[j].target]).filter(Boolean), { cls: this.lastCls, i: e.i, last }, this.speed);
+    await FX.playWave(this, av, hits.map(j => this.views[events[j].target]).filter(Boolean), { cls: this.lastCls, i: e.i, last, evs: hits.map(j => events[j]) }, this.speed);
     this.midCombo = !last; // gli stati (es. Stordito) si mostrano solo dopo l'ultimo colpo
     if (last) FX.endWaves(this, av, this.speed);
     hits.forEach(j => done.add(j));
@@ -547,7 +550,10 @@ export class Battle extends Phaser.Scene {
       if (e.t === 'move') {
         const targets = [];
         for (let j = i + 1; j < events.length && events[j].t !== 'move'; j++) if (events[j].target && !targets.includes(events[j].target) && ['dmg', 'miss', 'shield', 'status', 'heal'].includes(events[j].t)) targets.push(events[j].target);
-        await this.animMove(e, targets);
+        // com'e' andata per ognuno (preso, schivato, parato): le frecce si comportano di conseguenza
+        const out = {};
+        for (let j = i + 1; j < events.length && events[j].t !== 'move'; j++) if (events[j].t === 'miss' || events[j].t === 'dmg') out[events[j].target] ??= events[j];
+        await this.animMove({ ...e, out }, targets);
         if (e.target === 'allEnemies' && !e.ult && (e.cls === 'guerriero' || e.cls === 'mago')) await this.sweepHits(events, i, done);
       } else if (e.t === 'dmg') {
         const v = this.views[e.target];
@@ -580,6 +586,7 @@ export class Battle extends Phaser.Scene {
       } else if (e.t === 'status') {
         const v = this.views[e.target];
         FX.statusFx(this, v, e);
+        if (e.status === 'crit') v.aimed = true;
         if (e.status === 'poison') v.onFire = /Bruci/.test(e.text);
         floatText(this, v.x, v.y - 140, e.text, STATUS_COL[e.status] || C.ink, 17);
         await wait(this, 240 / sp);

@@ -19,7 +19,7 @@ Non serve nessun passaggio di build.
 | Sprite in pixel art | `src/data/sprites.js` |
 | Pose e gesti degli animali (respiro, occhi, coda, attacco, KO) | `src/data/poses.js` |
 | Animazioni di battaglia ed effetti | `src/ui/battleFx.js`, `src/ui/idle.js`, `src/data/fx.js` |
-| Animazioni delle mosse, un file per classe (per ora guerriero e mago) | `src/ui/fx/` |
+| Animazioni delle mosse, un file per classe (per ora guerriero, mago e arciere) | `src/ui/fx/` |
 | Sfondi dei terreni (pittura pixel per pixel, acqua, lava e mulino animati, nuvole, particelle) | `src/ui/scenery.js` |
 | Aspetto dell'interfaccia (cornici di legno, pulsanti, carte) e icone delle mosse | `src/ui/skin.js`, `src/ui/widgets.js`, `src/data/icons.js` |
 | Eventi della mappa | `src/scenes/Event.js` |

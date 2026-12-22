@@ -1,6 +1,6 @@
 // Attrezzi in comune tra le mosse delle classi: disegni generati al volo, simboli, onde a terra.
 import { reg } from '../scenery.js';
-import { tipOf } from '../textures.js';
+import { chestOf, tipOf } from '../textures.js';
 import { SCALE, facing } from '../battleFx.js';
 
 // Disegno creato una volta sola: fn(x, y) = colore del pixel, null = trasparente.
@@ -21,6 +21,12 @@ export function art(scene, key, w, h, fn) {
 export function weaponTip(av, pose) {
   const [x, y] = tipOf(av.ch.animal, av.ch.cls, pose);
   return [av.spr.x + facing(av) * x * SCALE, av.spr.y - y * SCALE];
+}
+
+// punto del petto dove arrivano i colpi da davanti
+export function chest(v) {
+  const [x, y] = chestOf(v.ch.animal);
+  return [v.spr.x + facing(v) * x * SCALE, v.spr.y - y * SCALE];
 }
 
 // mostra i fotogrammi uno dopo l'altro, poi sparisce

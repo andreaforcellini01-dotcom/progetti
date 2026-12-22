@@ -99,9 +99,15 @@ const reach = (a, pose) => (pose.front ? Math.max(0, Math.round(a.head.x + pose.
 // punta dell'arma in una posa di battaglia, in pixel del disegno: [avanti rispetto al centro, altezza da terra]
 export function tipOf(animal, cls, name) {
   const a = ANIMAL_SPRITES[animal], pose = resolvePose(animal, name), w = pose.weapon?.[cls] || [0, 0, 0], h = a.rows.length;
-  const r = (w[2] * Math.PI) / 180, len = CLASS_GEAR[cls].weapon.anchor.y - 1;
-  const lean = (pose.lean || 0) * Math.max(0, Math.min(1, (h - 5 - a.hand.y) / (h - 11)));
-  return [6 + a.hand.x + w[0] + lean + reach(a, pose) + Math.sin(r) * len - COMP_W / 2, h - a.hand.y - w[1] + Math.cos(r) * len];
+  const r = (w[2] * Math.PI) / 180, W = CLASS_GEAR[cls].weapon, [tx, ty] = W.tip || [0, 1 - W.anchor.y];
+  const lean = Math.round((pose.lean || 0) * Math.max(0, Math.min(1, (h - 5 - a.hand.y) / (h - 11))));
+  return [6 + a.hand.x + w[0] + lean + reach(a, pose) + tx * Math.cos(r) - ty * Math.sin(r) - COMP_W / 2, h - a.hand.y - w[1] - tx * Math.sin(r) - ty * Math.cos(r)];
+}
+
+// petto dell'animale: il primo pixel davanti, a circa 14 pixel da terra (dove si piantano le frecce)
+export function chestOf(animal) {
+  const { rows } = ANIMAL_SPRITES[animal], row = rows[rows.length - 14];
+  return [6 + row.length - 1 - [...row].reverse().findIndex(c => c !== '.') - 3 - COMP_W / 2, 13.5];
 }
 
 function posedCanvas(animal, cls, name) {
@@ -124,7 +130,7 @@ function posedCanvas(animal, cls, name) {
   if (gear) {
     const [hx, hy] = pose.hat || [0, 0], [wx, wy] = pose.hand || [0, 0], w = pose.weapon?.[cls] || [0, 0, 0];
     if (!pose.noHat) drawGrid(ctx, gear.hat, Math.round(ax + a.head.x - gear.hat.anchor.x) + hx + leanAt(a.head.y), Math.round(ay + a.head.y - gear.hat.anchor.y) + hy);
-    drawRotated(ctx, gear.weapon, Math.round(ax + a.hand.x) + wx + w[0] + leanAt(a.hand.y) + reach(a, pose), Math.round(ay + a.hand.y) + wy + w[1], w[2]);
+    drawRotated(ctx, (pose.drawn && gear.drawn) || gear.weapon, Math.round(ax + a.hand.x) + wx + w[0] + leanAt(a.hand.y) + reach(a, pose), Math.round(ay + a.hand.y) + wy + w[1], w[2]);
   }
   return c;
 }

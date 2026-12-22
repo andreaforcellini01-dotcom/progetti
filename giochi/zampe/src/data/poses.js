@@ -180,4 +180,9 @@ export const BATTLE_POSES = {
   aloft: { lean: -1, front: 5, weapon: { mago: [3, -8, 10] } },
   point: { lean: 3, front: 3, weapon: { mago: [2, -5, 70] } },
   tap: { lean: 2, eyes: true, front: 2, weapon: { mago: [2, 2, 0] } },
+  // arciere: arco teso, rilascio, e gli stessi verso il cielo. drawn = si usa il disegno dell'arco teso
+  draw: { lean: -2, front: 6, drawn: true, weapon: { arciere: [1, -4, 0] } },
+  loose: { lean: 2, front: 6, weapon: { arciere: [1, -4, 0] } },
+  drawUp: { lean: -4, front: 6, drawn: true, weapon: { arciere: [1, -5, -45] } },
+  looseUp: { lean: -2, front: 6, weapon: { arciere: [1, -5, -45] } },
 };

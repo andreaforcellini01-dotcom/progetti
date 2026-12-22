@@ -1,10 +1,14 @@
 // Piccoli disegni per gli effetti di battaglia. Quelli bianchi si colorano con setTint.
 const K = '#2a1d2e';
 const W = { w: '#ffffff', g: '#c8c8d8', k: K };
+const ARROW = ['rr...........k..', '.rrbbbbbbbbbkssk', 'rr...........k..'];
 export const FX_SPRITES = {
   hit: { palette: { w: '#ffffff', y: '#ffe27a', o: '#ff9a4a' }, rows: ['.....y.....', '.y...y...y.', '..y.ywy.y..', '...ywwwy...', '..ywwwwwy..', 'yywwwwwwwyy', '..ywwwwwy..', '...ywwwy...', '..y.ywy.y..', '.y...y...y.', '.....y.....'] },
   star: { palette: W, rows: ['...w...', '..www..', 'wwwwwww', '.wwwww.', '.ww.ww.', '.w...w.'] },
-  arrow: { palette: { k: K, b: '#b47a43', s: '#e4e9ef', r: '#e2443a' }, rows: ['rr...........k..', '.rrbbbbbbbbbkssk', 'rr...........k..'] },
+  arrow: { palette: { k: K, b: '#d9a66a', s: '#e4e9ef', r: '#e2443a' }, rows: ARROW },
+  arrowG: { palette: { k: '#1f4a1a', b: '#c4f53a', s: '#f4ffc0', r: '#3a751f' }, rows: ARROW },
+  arrowY: { palette: { k: '#a8641a', b: '#ffd84a', s: '#ffffff', r: '#ff9a2a' }, rows: ARROW },
+  aim: { palette: { k: K, y: '#f6d24a', w: '#fff6c8' }, rows: ['....kyk....', '..kkyyykk..', '.kyyyyyyyk.', '.kyykkkyyk.', 'kyykkykkyyk', 'yyyykwkyyyy', 'kyykkykkyyk', '.kyykkkyyk.', '.kyyyyyyyk.', '..kkyyykk..', '....kyk....'] },
   note: { palette: W, rows: ['...www', '...w.w', '...w.w', '...w..', '.www..', 'wwww..', '.ww...'] },
   note2: { palette: W, rows: ['..wwwwww', '..w....w', '..w....w', '..w....w', 'www..www', 'www..www'] },
   plus: { palette: W, rows: ['..ww..', '..ww..', 'wwwwww', 'wwwwww', '..ww..', '..ww..'] },

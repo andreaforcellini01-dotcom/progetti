@@ -6,6 +6,7 @@ import { CLASSES } from '../data/classes.js';
 import { wait, tweenP } from '../state.js';
 import * as Guerriero from './fx/guerriero.js';
 import * as Mago from './fx/mago.js';
+import * as Arciere from './fx/arciere.js';
 export { domeUp, domeDown, domeHit } from './fx/mago.js';
 
 export const SCALE = 2.5;
@@ -237,7 +238,7 @@ function gather(scene, av, colors, sp = 1, n = 10) {
 
 // ---------- ultimate: la fascia che attraversa lo schermo ----------
 async function cutIn(scene, av, name, sp) {
-  const d = facing(av), col = CLASSES[av.ch.cls].color, midX = 480;
+  const d = facing(av), col = CLASSES[av.ch.cls].color, midX = 480, bow = av.ch.cls === 'arciere';
   const ct = scene.add.container(0, 0).setDepth(600);
   const dark = scene.add.rectangle(480, 270, 960, 540, 0x0c0a14, 0.62).setAlpha(0);
   const band = scene.add.graphics();
@@ -249,7 +250,7 @@ async function cutIn(scene, av, name, sp) {
     ct.add(ln);
     scene.tweens.add({ targets: ln, x: ln.x - d * 700, duration: 900 / sp });
   }
-  const hero = scene.add.image(midX - d * 760, 366, poseKey(scene, av.ch.animal, av.ch.cls, 'cast')).setOrigin(0.5, 1).setScale(5.5).setFlipX(d < 0);
+  const hero = scene.add.image(midX - d * 760, 366, poseKey(scene, av.ch.animal, av.ch.cls, bow ? 'draw' : 'cast')).setOrigin(0.5, 1).setScale(5.5).setFlipX(d < 0);
   const txt = T(scene, midX + d * 700, 262, `${name}!`, { size: 50, bold: true, ox: 0.5, oy: 0.5, color: C.yellow, stroke: '#14111e', strokeW: 10 });
   if (txt.width > 520) txt.setScale(520 / txt.width);
   ct.add([hero, txt]);
@@ -258,7 +259,7 @@ async function cutIn(scene, av, name, sp) {
   scene.tweens.add({ targets: band, scaleY: 1, y: 0, duration: 140 / sp, ease: 'Quad.easeOut' });
   scene.tweens.add({ targets: hero, x: midX - d * 235, duration: 240 / sp, ease: 'Cubic.easeOut' });
   await tweenP(scene, { targets: txt, x: midX + d * 150, duration: 260 / sp, ease: 'Cubic.easeOut' });
-  hero.setTexture(poseKey(scene, av.ch.animal, av.ch.cls, 'strike'));
+  hero.setTexture(poseKey(scene, av.ch.animal, av.ch.cls, bow ? 'loose' : 'strike'));
   scene.tweens.add({ targets: [hero, txt], x: `+=${d * 22}`, duration: 460 / sp });
   await wait(scene, 460 / sp);
   await tweenP(scene, { targets: ct, alpha: 0, duration: 140 / sp });
@@ -303,34 +304,21 @@ async function shootAll(scene, av, tv, sp, opt) {
 }
 
 // Un colpo di un'ultimate a piu' colpi: si risolve quando colpisce, subito prima dei numeri del danno.
-export async function playWave(scene, av, tv, { cls, i, last }, sp = 1) {
-  const d = facing(av);
+export async function playWave(scene, av, tv, { cls, i, last, evs }, sp = 1) {
   av.freeT?.remove();
   if (cls === 'guerriero') {
     if (tv[0]) await Guerriero.caricaColpo(scene, av, tv[0], i, last, sp);
   } else if (cls === 'mago') {
     await Mago.scarica(scene, av, tv, i, last, sp);
-  } else if (cls === 'arciere') { // un ventaglio di frecce sul bersaglio: quella al centro fa il danno
-    await Promise.all(tv.map(t => tweenArrows(scene, t, d, sp)));
+  } else if (cls === 'arciere') {
+    await Arciere.raffica(scene, av, tv, last, evs, sp);
   }
-}
-
-function tweenArrows(scene, t, d, sp) {
-  return new Promise(res => {
-    for (let k = 0; k < 4; k++) {
-      const x = t.x + (k ? rnd(-52, 52) : 0), y = k ? t.y - rnd(0, 20) : t.y - MID + 8;
-      const a = scene.add.image(x - d * 120, -40, 'fx_arrow').setScale(k ? 2.5 : 3.2).setAngle(d > 0 ? 72 : 108).setDepth(372);
-      scene.tweens.add({ targets: a, x, y, duration: 170 / sp, delay: (k * 25) / sp, ease: 'Quad.easeIn', onComplete: () => {
-        if (!k) res(); else dust(scene, x, y, 1);
-        scene.tweens.add({ targets: a, alpha: 0, delay: k ? 250 : 0, duration: k ? 200 : 60, onComplete: () => a.destroy() });
-      } });
-    }
-  });
 }
 
 // Fine dell'ultimate: chi ha attaccato torna a posto.
 export function endWaves(scene, av, sp = 1) {
   if (scene.storm) { Mago.tempestaFine(scene, av, sp); return; }
+  if (scene.rain) { Arciere.pioggiaFine(scene, av, sp); return; }
   if (av.dead) return;
   if (av.away) Guerriero.caricaFine(scene, av, sp);
   else av.freeT = scene.time.delayedCall(260 / sp, () => { if (!av.dead) av.idler.free(); });
@@ -340,6 +328,7 @@ export function endWaves(scene, av, sp = 1) {
 export async function playMove(scene, av, tv, e, sp = 1) {
   const cls = e.cls, d = facing(av), colors = CLASS_TINT[cls];
   settle(scene, av);
+  if (e.kind !== 'support') tv = tv.filter(t => t.side !== av.side); // spine e cure su chi attacca non sono bersagli
   if (e.ult) {
     await cutIn(scene, av, e.move, sp);
     ring(scene, av.x, av.y - MID, 0xf6d24a, sp);
@@ -356,6 +345,14 @@ export async function playMove(scene, av, tv, e, sp = 1) {
     if (e.kind === 'support') return Mago.barriera(scene, av, tv.length ? tv : [av], sp);
     if (e.ult) return Mago.tempesta(scene, av, tv, sp);
     return e.target === 'allEnemies' ? Mago.esplosione(scene, av, tv, sp) : Mago.dardo(scene, av, tv, sp);
+  }
+
+  if (cls === 'arciere') {
+    e = { ...e, aimed: !!av.aimed };
+    if (e.kind === 'support') return Arciere.mira(scene, av, Object.values(scene.views).filter(v => v.side !== av.side && !v.dead), sp);
+    av.aimed = false; av.mark?.setVisible(false); // il colpo mirato si consuma adesso
+    if (e.ult) return Arciere.pioggia(scene, av, tv, e, sp);
+    return /velen/i.test(e.move) ? Arciere.velenosa(scene, av, tv, e, sp) : Arciere.tiro(scene, av, tv, e, sp);
   }
 
   if (e.kind === 'support') {
@@ -386,25 +383,6 @@ export async function playMove(scene, av, tv, e, sp = 1) {
   const free = () => scene.time.delayedCall(260 / sp, () => { if (!av.dead && !av.away) av.idler.free(); });
 
   if (cls === 'guardiano' && tv[0]) return charge(scene, av, tv[0], sp);
-
-  if (cls === 'arciere') {
-    av.idler.hold('wind');
-    await tweenP(scene, { targets: av.spr, x: av.x - d * 9, duration: 190 / sp, ease: 'Quad.easeOut' });
-    av.idler.hold('strike');
-    scene.tweens.add({ targets: av.spr, x: av.x, duration: 90 / sp });
-    if (!e.ult) {
-      const poison = /velen/i.test(e.move);
-      await shootAll(scene, av, tv, sp, { tex: 'fx_arrow', scale: 2.5, arc: 16, dur: 210, tint: poison ? 0xb6f07a : undefined, colors: poison ? [0x9be05a, 0x5a9a2a] : [0xffffff] });
-      free(); return;
-    }
-    // Pioggia di frecce: partono verso l'alto e ricadono sul campo nemico
-    for (let i = 0; i < 6; i++) {
-      const a = scene.add.image(av.x + d * 30, av.y - 70, 'fx_arrow').setScale(2.5).setAngle(d > 0 ? -70 : -110).setDepth(370);
-      scene.tweens.add({ targets: a, x: av.x + d * 200, y: -40, duration: 230 / sp, delay: (i * 45) / sp, onComplete: () => a.destroy() });
-    }
-    await wait(scene, 480 / sp);
-    return; // le frecce che ricadono arrivano una per volta con playWave
-  }
 
   // guaritore, bardo: raccolgono energia e lanciano
   av.idler.hold('cast');

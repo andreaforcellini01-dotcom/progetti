@@ -478,9 +478,33 @@ export const CLASS_GEAR = {
     weapon: {
       palette: { k: K, b: '#9a6232', s: '#f2f2ee' },
       anchor: { x: 4, y: 8 },
+      tip: [7, -0.5], // punta della freccia rispetto all'ancora
       rows: [
         'kk....', 'sbk...', 's.bk..', 's..bk.', 's..bk.', 's...bk', 's...bk', 's...bk',
         's...bk', 's...bk', 's...bk', 's..bk.', 's..bk.', 's.bk..', 'sbk...', 'kk....',
+      ],
+    },
+    // arco teso con la freccia incoccata
+    drawn: {
+      palette: { k: K, b: '#9a6232', s: '#f2f2ee', r: '#e2443a', B: '#d9a66a', W: '#e4e9ef' },
+      anchor: { x: 10, y: 8 },
+      rows: [
+        '......kk.........',
+        '......sbk........',
+        '.....s..bk.......',
+        '....s....bk......',
+        '...s.....bk......',
+        '..s.......bk.....',
+        '.rs.......bk..k..',
+        '.rrBBBBBBBBBBBkWW',
+        '.rs.......bk..k..',
+        '..s.......bk.....',
+        '...s......bk.....',
+        '....s....bk......',
+        '.....s...bk......',
+        '.....s..bk.......',
+        '......sbk........',
+        '......kk.........',
       ],
     },
   },
