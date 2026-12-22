@@ -217,7 +217,7 @@ export async function mira(scene, av, foes, sp) {
 }
 
 // ---------- Pioggia di frecce ----------
-// Tre frecce verso il cielo; poi ogni colpo e' una raffica: una freccia prende il bersaglio, le altre si piantano a terra.
+// Tre frecce verso il cielo; poi ogni colpo e' una raffica che cade tutta su un solo nemico, uno alla volta.
 function skyShot(scene, av, kind, sp) {
   const d = facing(av), n = scene.add.image(0, 0, 'px').setVisible(false);
   const [x, y] = loose(scene, av, n, sp, 'looseUp');
@@ -228,7 +228,7 @@ export async function pioggia(scene, av, tv, e, sp) {
   const d = facing(av), kind = e.aimed ? 'oro' : 'base';
   const sky = scene.add.rectangle(480, 270, 960, 540, 0x101828, 0.5).setDepth(-3).setAlpha(0);
   scene.tweens.add({ targets: sky, alpha: 1, duration: 260 / sp });
-  scene.rain = { sky, kind, stuck: [] };
+  scene.rain = { sky, kind, stuck: [], ground: [] };
   for (let i = 0; i < 3; i++) {
     const nocked = draw(scene, av, kind, sp, 'drawUp');
     await tweenP(scene, { targets: av.spr, x: av.x - d * 4, duration: (i ? 90 : 190) / sp, ease: 'Quad.easeOut' });
@@ -240,39 +240,42 @@ export async function pioggia(scene, av, tv, e, sp) {
   await wait(scene, 130 / sp);
 }
 
-// punto a terra in mezzo ai nemici, lontano dagli animali
-function freeSpot(scene, side) {
-  const foes = Object.values(scene.views).filter(v => v.side === side), xs = foes.map(v => v.x);
-  const a = Math.min(...xs) - 70, b = Math.max(...xs) + 70;
-  for (let i = 0; i < 20; i++) {
-    const x = rnd(Math.max(24, a), Math.min(936, b)), y = rnd(326, 442);
-    if (foes.every(v => Math.abs(v.x - x) > 50 || y < v.y - 95 || y > v.y + 16)) return [x, y];
-  }
-  return null;
+// Area a terra sotto il nemico che sta per essere colpito: si stringe e resta finche' la raffica non e' finita.
+function zone(scene, t, color, sp) {
+  const fill = scene.add.ellipse(t.x, t.y - 2, 138, 40, color, 0.28).setDepth(t.y - 3);
+  const edge = scene.add.ellipse(t.x, t.y - 2, 138, 40).setStrokeStyle(4, color).setDepth(t.y - 2);
+  scene.tweens.add({ targets: [fill, edge], scale: { from: 1.7, to: 1 }, alpha: { from: 0, to: 1 }, duration: 130 / sp, ease: 'Quad.easeOut' });
+  return () => [fill, edge].forEach(im => fade(scene, im, 200 / sp));
 }
 
+// Una raffica = un bersaglio: tutte le frecce cadono sulla sua area, quella al centro fa il danno.
 export async function raffica(scene, av, tv, last, evs, sp) {
-  const R = scene.rain, d = facing(av), kind = R?.kind || 'base', add = im => (R ? R.stuck.push(im) : im.destroy());
-  if (last) await wait(scene, 110 / sp); else if (!av.dead) skyShot(scene, av, kind, sp);
+  const R = scene.rain, d = facing(av), kind = R?.kind || 'base', add = im => (scene.rain && scene.rain === R ? R.stuck.push(im) : fade(scene, im));
+  if (last) await wait(scene, 90 / sp); else if (!av.dead) skyShot(scene, av, kind, sp);
   scene.time.delayedCall(130 / sp, () => { if (scene.rain && !av.dead && !last) av.idler.hold('drawUp'); });
-  const up = 430, side = 150; // le frecce scendono in diagonale
-  for (let k = 0; k < (last ? 9 : 5); k++) scene.time.delayedCall((k * 22) / sp, () => {
-    const p = freeSpot(scene, av.side === 'p' ? 'e' : 'p');
-    if (!p) return;
-    fly(scene, p[0] - d * side, p[1] - up, p[0], p[1], kind, 170 / sp, { keep: im => {
-      const r = im.rotation;
-      im.setCrop(0, 0, 14, 3).setDepth(p[1]);
-      scene.tweens.add({ targets: im, rotation: { from: r - 0.14, to: r + 0.1 }, duration: 45, yoyo: true, repeat: 1 });
-      dust(scene, p[0], p[1], 1);
-      if (scene.rain === R) add(im); else fade(scene, im);
-    } });
-  });
+  // le frecce a terra della raffica prima spariscono: si guarda un'area alla volta
+  R?.ground?.forEach(im => fade(scene, im, 160 / sp));
+  if (R) R.ground = [];
+  const up = 430, side = 70, n = last ? 8 : 5; // scendono quasi dritte, senza passare sopra agli altri nemici
   await Promise.all(tv.map(async t => {
+    const clear = zone(scene, t, last ? 0xffc84a : 0xff6a5a, sp);
+    await wait(scene, 150 / sp);
+    for (let k = 0; k < n; k++) scene.time.delayedCall((k * 20) / sp, () => {
+      const m = k % 2 ? 1 : -1, x = t.x + m * rnd(30, 62), y = t.y + rnd(-14, 12);
+      fly(scene, x - d * side, y - up, x, y, kind, 160 / sp, { keep: im => {
+        const r = im.rotation;
+        im.setCrop(0, 0, 14, 3).setDepth(y);
+        scene.tweens.add({ targets: im, rotation: { from: r - 0.14, to: r + 0.1 }, duration: 45, yoyo: true, repeat: 1 });
+        dust(scene, x, y, 1);
+        if (scene.rain && scene.rain === R) { R.ground.push(im); R.stuck.push(im); } else fade(scene, im);
+      } });
+    });
     const [hx, hy0] = chest(t), hy = hy0 - 8, x = t.x + (hx - t.x) * 0.45, out = evs?.find(o => o.target === t.id);
-    if (out?.t === 'miss') { fly(scene, x - d * side, hy - up, t.x + d * 14, t.y, kind, 185 / sp, { keep: im => { im.setCrop(0, 0, 14, 3).setDepth(t.y - 3); add(im); } }); await wait(scene, 130 / sp); return; }
+    scene.time.delayedCall(420 / sp, clear);
+    if (out?.t === 'miss') { fly(scene, x - d * side, hy - up, t.x + d * 14, t.y, kind, 185 / sp, { keep: im => { im.setCrop(0, 0, 14, 3).setDepth(t.y - 1); add(im); } }); await wait(scene, 130 / sp); return; }
     const rot = await fly(scene, x - d * side, hy - up, x, hy, kind, 180 / sp);
     if (out && !out.amount && out.absorbed) return;
-    const s = stick(scene, t, x + rnd(-6, 6), hy, rot, kind); add(s);
+    add(stick(scene, t, x + rnd(-6, 6), hy, rot, kind));
     burst(scene, x, hy, { n: last ? 18 : 8, tint: ARROWS[kind].trail, speed: last ? 280 : 160, life: 360 });
     if (last) { shock(scene, t.x, t.y, 0xffe27a, sp, 18); ring(scene, x, hy, 0xffe27a, sp, 16); scene.cameras.main.shake(190 / sp, 0.01); }
     else scene.cameras.main.shake(60 / sp, 0.003);
