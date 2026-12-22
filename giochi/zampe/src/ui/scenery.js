@@ -65,14 +65,14 @@ class Buf {
 
 // gruppo di palle illuminate da in alto a sinistra: nuvole, chiome, cespugli, sassi. list = [x, y, rx, ry]
 function blob(b, list, ramp, o = {}) {
-  const { rough = 0, grain = 0, seed = 1, flat = 1e9, gain = 1, bias = 0 } = o;
+  const { rough = 0, grain = 0, seed = 1, flat = 1e9, gain = 1, bias = 0, lx = -0.42, ly = -0.72 } = o;
   const x0 = floor(min(...list.map(c => c[0] - c[2])) - 2), x1 = max(...list.map(c => c[0] + c[2])) + 2;
   const y0 = floor(min(...list.map(c => c[1] - (c[3] || c[2]))) - 2), y1 = min(flat, max(...list.map(c => c[1] + (c[3] || c[2]))) + 2);
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     let best = -1, L = 0; const e = rough ? (noise(x * 0.55, y * 0.55, seed) - 0.5) * rough : 0;
     for (const [cx, cy, rx, ry = rx] of list) {
       const nx = (x - cx) / rx, ny = (y - cy) / ry, q = nx * nx + ny * ny + e; if (q >= 1) continue;
-      const z = sqrt(1 - max(0, q)) * min(rx, ry); if (z > best) { best = z; L = -nx * 0.42 - ny * 0.72 + sqrt(1 - max(0, q)) * 0.45; }
+      const z = sqrt(1 - max(0, q)) * min(rx, ry); if (z > best) { best = z; L = nx * lx + ny * ly + sqrt(1 - max(0, q)) * 0.45; }
     }
     if (best < 0) continue;
     b.set(x, y, tone(ramp, 0.42 + bias + L * 0.55 * gain + (grain ? (hash(x, y, seed) - 0.5) * grain : 0), x, y));
@@ -84,21 +84,60 @@ function sky(s, ramp, h = HZ + 6, o = {}) {
   for (let y = 0; y < HZ + 12; y++) for (let x = 0; x < BW; x++) s.set(x, y, tone(ramp, y / h + (o.wave ? (fbm(x * 0.012, y * 0.05, 5) - 0.5) * o.wave : 0), x, y, 0.6));
 }
 // nuvola a batuffoli: dietro i ciuffi alti e chiari, davanti quelli bassi; il fondo e' tondeggiante e in ombra
-// sq < 1 = nuvola bassa e allungata
-function cloud(b, cx, base, w, ramp, seed, sq = 1) {
+function cloud(b, cx, base, w, ramp, seed) {
   const r = rng(seed * 7 + 3), l = [], peak = 0.36 + r() * 0.28, n = 3 + round(w / 16);
   for (let i = 0; i < n; i++) { // fila bassa, piu' piccola verso le punte
     const t = (i + 0.5) / n, k = sin(t * PI), rx = w * (0.075 + 0.07 * k) + r() * 2;
-    l.push([cx + (t - 0.5) * w * 0.86, base - (rx * 0.62 + r() * 2) * sq, rx * 1.12, rx * 0.72 * sq]);
+    l.push([cx + (t - 0.5) * w * 0.86, base - rx * 0.62 - r() * 2, rx * 1.12, rx * 0.72]);
   }
   for (let i = 0, m = 2 + round(w / 22); i < m; i++) { // cima
     const t = peak + ((i + 0.5) / m - 0.5) * 0.56, k = 1 - abs(t - peak) * 2, rx = w * (0.08 + 0.085 * k) + r() * 2;
-    l.push([cx + (t - 0.5) * w, base - (w * (0.1 + 0.13 * k) + r() * 2) * sq, rx, rx * 0.92 * sq]);
+    l.push([cx + (t - 0.5) * w, base - w * (0.1 + 0.13 * k) - r() * 2, rx, rx * 0.92]);
   }
   const top = min(...l.map(c => c[1] - c[3])), h = base - top;
   l.sort((p, q) => p[1] - q[1]);
   l.forEach((c, i) => blob(b, [c], ramp, { rough: 0.16, seed: seed + i, gain: 0.95, bias: 0.3 - ((c[1] - top) / h) * 0.34 }));
 }
+// Ogni ecosistema ha le sue nuvole: [altezza della texture, disegno]
+const CLOUDS = {
+  puff: [w => w * 0.5 + 6, (b, w, ramp, seed) => cloud(b, b.w / 2, b.h - 3, w, ramp, seed)],
+  // vulcano: cenere densa e contorta, illuminata dal basso dalla lava
+  ash: [w => w * 0.42 + 10, (b, w, ramp, seed) => {
+    const r = rng(seed * 11 + 5), l = [], cy = b.h * 0.56;
+    for (let i = 0, n = 10 + round(w / 7); i < n; i++) { const t = r(), k = sin(t * PI) ** 0.7; l.push([8 + t * w, cy + (r() - 0.5) * b.h * 0.6 * k, 4 + w * 0.075 * k + r() * 3]); }
+    l.sort((p, q) => p[1] - q[1]);
+    l.forEach((c, i) => blob(b, [c], ramp, { rough: 0.7, grain: 0.12, seed: seed + i, lx: -0.15, ly: 0.85, gain: 0.9, bias: -0.3 + (c[1] / b.h) * 0.3 }));
+  }],
+  // neve: coltre bassa e pesante, grigia sotto, da cui scende la neve
+  snow: [w => w * 0.2 + 34, (b, w, ramp, seed) => {
+    const r = rng(seed * 5 + 1), base = b.h - 26, l = [];
+    for (let x = 8; x < w + 8; x++) for (let y = base - 3; y < b.h; y++) { const u = (x - 8) / w, e = min(1, u * 5, (1 - u) * 5), d = (y - base + 3) / 26; if (noise((x + (y - base) * 0.5) * 0.42, y * 0.05, seed) * e > 0.5 + d * 0.32 && bay(x, y) > d) b.set(x, y, ramp[2]); }
+    for (let L = 0; L < 2; L++) for (let i = 0, n = round(w / 9); i < n; i++) { const t = (i + 0.5) / n, k = min(1, sin(t * PI) * 1.7), rx = 7 + r() * 6 + k * 4; l.push([8 + t * w, base - 4 - (L ? 0 : w * 0.075 * k) - r() * 3, rx, (4 + r() * 3) * (0.6 + k * 0.7)]); }
+    l.sort((p, q) => p[1] - q[1]);
+    const top = min(...l.map(c => c[1] - c[3]));
+    l.forEach((c, i) => blob(b, [c], ramp, { rough: 0.2, seed: seed + i, gain: 0.7, bias: 0.3 - ((c[1] - top) / (base - top)) * 0.62 }));
+  }],
+  // montagna: nuvole a lente, lisce e impilate come quelle che si formano sopra le cime
+  lens: [w => w * 0.3 + 8, (b, w, ramp, seed) => {
+    const r = rng(seed * 3 + 2), n = w > 60 ? 3 : 2;
+    for (let i = 0; i < n; i++) {
+      const rx = (w / 2) * (1 - i * 0.24), ry = (3 + w * 0.05) * (1 - i * 0.1), cx = 8 + w / 2 + (r() - 0.3) * w * 0.07 * i, cy = b.h - 5 - ry * 0.6 - i * ry * 1.25;
+      for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) {
+        const e = (x / rx) ** 2, half = ry * (1 - e) ** 0.8 * (y > 0 ? 0.6 : 1); if (abs(y) > half) continue;
+        const v = 0.74 - (y / ry) * 0.5 - (x / rx) * 0.12 + (noise(3, (y + e * 4) * 0.8, seed + i) - 0.5) * 0.3;
+        b.set(cx + x, cy + y, tone(ramp, v, round(cx + x), round(cy + y)));
+      }
+    }
+  }],
+  // citta': strisce sottili di foschia al tramonto, accese sul bordo di sotto
+  streak: [w => 24, (b, w, ramp, seed) => {
+    const r = rng(seed * 13 + 7);
+    for (let i = 0; i < 6; i++) {
+      const len = w * (0.35 + r() * 0.6), x0 = 8 + r() * (w - len), y = 4 + i * 3 + r() * 1.5, th = 1 + r() * 2.2;
+      for (let x = 0; x < len; x++) { const u = x / len, h = th * sin(u * PI) ** 0.6 * (0.55 + noise(x * 0.09, i, seed)); for (let k = -h; k <= h; k++) b.set(x0 + x, y + k + sin(u * 3 + i) * 1.2, tone(ramp, 0.3 + (k + h) / (2 * h + 0.1) * 0.6 + (1 - abs(u - 0.5) * 2) * 0.1, round(x0 + x), round(y + k))); }
+    }
+  }],
+};
 // profilo di colline riempito con tono: top(x) = altezza
 function land(b, top, ramp, o = {}) {
   const { seed = 1, lit = 0.6, freq = 0.06, amp = 0.5, bottom = BH } = o;
@@ -231,10 +270,11 @@ const PAINT = {
     for (let i = 0; i < 44; i++) { const x = (i / 43) * BW, e = abs(x - 200) / 200; blob(b, [[x + r() * 8, 10 + r() * 7 + e * 14, 13 + r() * 5, 8 + r() * 5 + e * 5]], leaf, { rough: 0.8, grain: 0.25, seed: i + 300, bias: -0.14 }); }
     // due alberi grandi ai lati
     trunk(b, 4, 150, 150, 26, [0x1d1a1c, 0x33292a, 0x4f3d36, 0x74594a], 71, { bend: 8 });
-    trunk(b, 382, 152, 152, 28, [0x1d1a1c, 0x33292a, 0x4f3d36, 0x74594a], 72, { bend: 8 });
+    trunk(b, 373, 152, 152, 28, [0x1d1a1c, 0x33292a, 0x4f3d36, 0x74594a], 72, { bend: 8 });
     [[10, 24], [30, 14], [366, 22], [348, 12]].forEach(([x, y], i) => blob(b, [[x, y, 24, 13], [x + 10, y + 7, 15, 9]], leaf, { rough: 0.8, grain: 0.25, seed: 400 + i }));
-    for (const [x, y0] of [[14, 60], [370, 74], [6, 96]]) for (let k = 0; k < 7; k++) { b.set(x + (k % 2), y0 + k * 3, 0x47874a); b.set(x + 1 + (k % 2), y0 + k * 3, 0x76b055); }
+    for (const [x, y0] of [[14, 60], [6, 96]]) for (let k = 0; k < 7; k++) { b.set(x + (k % 2), y0 + k * 3, 0x47874a); b.set(x + 1 + (k % 2), y0 + k * 3, 0x76b055); }
     scatter(r, 90, 126, 212, (x, y, p) => tuft(b, x, y, 2 + p * 6, [0x24472f, 0x3f743d, 0x74a94f], r));
+    snake(b, 373, 152, 14, 72);
     // tronco caduto, felci e funghi
     shadow(b, 194, 135, 27, 3); for (let i = -24; i <= 24; i++) for (let j = 0; j < 9; j++) b.set(194 + i, 126 + j + i * 0.04, tone(BARK, 0.95 - j * 0.11 + (noise(i * 0.15, j, 9) - 0.5) * 0.4, i + 50, j)); 
     for (let i = -20; i < 18; i++) if (noise(i * 0.2, 1, 4) > 0.4) { b.set(194 + i, 125 + i * 0.04, 0x74a94f); b.set(194 + i, 126 + i * 0.04, 0x538c45); }
@@ -485,6 +525,55 @@ function mushroom(b, x, y, q) {
   shadow(b, x, y, q + 2, 1.2); b.rect(x - (q > 1 ? 1 : 0), y - q - 1, q > 1 ? 2 : 1, q + 2, 0xf0e4cc);
   blob(b, [[x, y - q - 1, q + 1.6, q + 1]], [0x8a2430, 0xc83a34, 0xe8604a], { flat: y - q - 1 }); if (q > 1) { b.set(x - 1, y - q * 2, 0xffffff); b.set(x + 1, y - q - 2, 0xffffff); }
 }
+// Serpente avvinghiato al tronco che ha centro x, base, mezza larghezza hw e lo stesso seme del tronco.
+// Le spire sono ferme; collo, testa, lingua e punta della coda si muovono (b.live).
+const SNAKE = [0x244e2c, 0x3f8a38, 0x74b43c, 0xa8d64c, 0xe8f0a0];
+const SNAKE_HEAD = ['....kkkkk...', '..kkLLLLLkk.', '.kLLLLGGGGGk', 'kLLeELGGDGGk', 'kLLeeLGGGGGk', 'kYYYYYGGGDk.', '.kkkkYYGGk..', '.....kkkk...'];
+function snake(b, x, base, hw, seed) {
+  const cx = y => x + (noise((base - y) * 0.03, 1, seed) - 0.5) * 8;
+  // un tratto di corpo: pts(t) = [x, y, raggio]; set(x, y, colore) scrive il pixel
+  const body = (set, pts, len, s0 = 0) => {
+    const px = new Map(), N = len * 3;
+    for (let i = 0; i <= N; i++) {
+      const [X, Y, R] = pts(i / N), [X2, Y2] = pts(min(1, i / N + 0.01)), [X1, Y1] = pts(max(0, i / N - 0.01)), dx = X2 - X1, dy = Y2 - Y1, m = hypot(dx, dy) || 1;
+      let nx = -dy / m, ny = dx / m; if (ny < 0 || (ny === 0 && nx < 0)) { nx = -nx; ny = -ny; } // il lato positivo e' quello in ombra
+      const q = s0 + (i / N) * len;
+      for (let k = -R - 1; k <= R + 1; k += 0.4) {
+        const K = `${round(X + nx * k)},${round(Y + ny * k)}`, u = k / R, edge = abs(k) > R;
+        const dia = abs(((q % 9) + 9) % 9 - 4.5) / 4.5 + abs(u + 0.2) * 1.05; // rombi sul dorso
+        const v = edge ? -1 : dia < 0.5 ? 0.02 : dia < 0.78 ? 0.26 : u > 0.62 ? 0.95 : 0.78 - abs(u + 0.35) * 0.45;
+        const old = px.get(K); if (old == null || old < v) px.set(K, v);
+      }
+    }
+    px.forEach((v, K) => { const [X, Y] = K.split(',').map(Number); set(X, Y, v < 0 ? 0x1c2a1c : tone(SNAKE, v, X, Y)); });
+  };
+  const put = (X, Y, c) => b.set(X, Y, c);
+  const wraps = [99, 87, 75, 63, 51];
+  wraps.forEach((y, i) => { // ogni spira sale da sinistra a destra davanti al tronco
+    const R = 3 + min(i, 5 - i) * 0.35, L = cx(y) - hw, W = hw * 2;
+    for (let t = 0; t <= 1; t += 0.02) for (let k = 0; k < 3; k++) b.tint(L + t * W, y - t * 8 + sin(t * PI) * 3.4 + R + 1.5 + k, 0x14111e, 0.28);
+    body(put, t => [L + (1 - cos(t * PI)) / 2 * W, y - t * 8 + sin(t * PI) * 3.4, R * (0.86 + 0.14 * sin(t * PI))], 36, i * 5); // gira attorno al bordo
+  });
+  const N = FRAMES.foresta[0], draw = k => {
+    const o = new Map(), set = (X, Y, c) => o.set(`${round(X)},${round(Y)}`, c), a = (k / N) * PI * 2;
+    // coda che pende e si arriccia
+    const ty = 104, tx = cx(ty) - hw + 1; body(set, t => [tx - 1 - sin(t * 2.6) * 6 + sin(a + t * 3) * t * 1.6, ty - 5 + t * 17, 2.6 * (1 - t) + 0.5], 18, 3);
+    // collo a esse che esce dal tronco, poi la testa
+    const hx = cx(48) - hw - 21 + sin(a) * 2.4, hy = 57 + cos(a) * 1.6, sx = cx(42) - hw + 7, sy = 43;
+    const P = [[sx, sy], [sx - 13, sy - 9], [hx + 20, hy + 10], [hx + 9, hy + 1]];
+    // il collo spunta da dietro il tronco
+    body((X, Y, c) => { if (X < cx(Y) - hw + 0.5) set(X, Y, c); }, t => { const u = 1 - t, f = q => u * u * u * P[0][q] + 3 * u * u * t * P[1][q] + 3 * u * t * t * P[2][q] + t * t * t * P[3][q]; return [f(0), f(1), 3.1 - t * 0.4]; }, 26, 2);
+    const HX = round(hx), HY = round(hy) - 4;
+    SNAKE_HEAD.forEach((row, y) => [...row].forEach((c, xx) => { if (c === '.') return; const blink = k === 6 && (c === 'e' || c === 'E'); set(HX + xx, HY + y, blink ? SNAKE[1] : { k: 0x1c2a1c, L: SNAKE[3], G: SNAKE[2], D: SNAKE[0], Y: SNAKE[4], e: 0x1c1424, E: 0xffe066 }[c]); }));
+    const tg = [0, 3, 5, 3, 5, 0, 0, 0, 0, 0][k] || 0;
+    for (let i = 1; i <= tg; i++) { if (i < 4) set(HX - i, HY + 5, 0xe2443a); else { set(HX - i, HY + 4, 0xff6a5a); set(HX - i, HY + 6, 0xff6a5a); } }
+    return o;
+  };
+  b.after = () => {
+    const F = Array.from({ length: N }, (_, k) => draw(k)), all = new Set(F.flatMap(m => [...m.keys()]));
+    all.forEach(K => { const [X, Y] = K.split(',').map(Number); b.an(X, Y, k => F[k % N].get(K) ?? null); });
+  };
+}
 function fern(b, x, y, h, c) { for (let a = -4; a <= 4; a++) for (let k = 0; k < h; k++) { const t = k / h, X = x + a * k * 0.32, Y = y - k * (1 - abs(a) * 0.13) + t * t * abs(a) * 1.8; b.set(X, Y, c[1]); if (k % 2) { b.set(X - 1, Y + 1, c[0]); b.set(X + 1, Y - (a < 1 ? 1 : 0), c[2]); } } }
 function palm(b, x, y, h, r) {
   for (let k = 0; k < h; k++) { const X = x + sin(k / h * 1.4) * 3; b.set(X, y - k, k % 3 ? 0xa87a4a : 0x7a5234); b.set(X + 1, y - k, 0x7a5234); }
@@ -551,7 +640,7 @@ function fountain(b, x, y) {
 }
 
 // ---------- texture e scena viva ----------
-const FRAMES = { prateria: [6, 210] }; // quanti fotogrammi e ogni quanti ms; gli altri 4 da 190
+const FRAMES = { prateria: [6, 210], foresta: [10, 190] }; // quanti fotogrammi e ogni quanti ms; gli altri 4 da 190
 const made = {};
 function scene2(id) {
   if (!made[id]) { const s = new Buf(), b = new Buf(); PAINT[id](s, b, rng(17 + id.length * 97)); b.after?.(); made[id] = { s, b }; }
@@ -563,7 +652,7 @@ function reg(scene, key, draw) {
 }
 // sfondo fermo, tutto in un'immagine (per la guida)
 export function terrainKey(scene, id) {
-  return reg(scene, `bg_${id}`, () => { const { s, b } = scene2(id), c = s.canvas(); c.getContext('2d').drawImage(b.canvas(), 0, 0); return c; });
+  return reg(scene, `bg_${id}`, () => { const { s, b } = scene2(id), c = s.canvas(); for (const l of [b.canvas(), b.canvas(0)]) c.getContext('2d').drawImage(l, 0, 0); return c; });
 }
 
 const BUGS = {
@@ -592,9 +681,10 @@ export function backdrop(scene, id, live = true) {
 
 const R = (a, b) => a + Math.random() * (b - a);
 const dust = (scene, o, d = -5) => scene.add.particles(0, 0, 'px', { x: { min: 0, max: 960 }, y: -10, advance: o.lifespan || 0, ...o }).setDepth(d);
-function clouds(scene, ramp, list) {
-  list.forEach(([y, w, ms, a = 1, sq = 1], i) => {
-    const key = reg(scene, `cl_${ramp[0]}_${w}_${sq}`, () => { const b = new Buf(w + 16, round(w * 0.5) + 6); cloud(b, w / 2 + 8, b.h - 3, w, ramp, w + 5, sq); return b.canvas(); });
+function clouds(scene, ramp, list, kind = 'puff') {
+  list.forEach(([y, w, ms, a = 1], i) => {
+    const [h, draw] = CLOUDS[kind];
+    const key = reg(scene, `cl_${kind}_${ramp[0]}_${w}`, () => { const b = new Buf(w + 16, round(h(w))); draw(b, w, ramp, w + 5); return b.canvas(); });
     const im = scene.add.image(0, y, key).setScale(BG_SCALE).setAlpha(a).setDepth(-11), hw = im.displayWidth / 2;
     // da destra verso sinistra, poi ricomincia da destra
     const go = x0 => { im.x = x0; scene.tweens.add({ targets: im, x: -hw, duration: ms * 0.6 * (x0 + hw) / 1000, onComplete: () => go(960 + hw) }); };
@@ -628,7 +718,6 @@ const LIVE = {
     dust(scene, { y: { min: 150, max: 430 }, lifespan: 4200, speedY: { min: -9, max: 5 }, speedX: { min: -9, max: 9 }, tint: 0xfff6b0, scale: 1, alpha: { values: [0, 0.9, 0] }, frequency: 240 });
   },
   deserto(scene) {
-    clouds(scene, [0xe89a6c, 0xf6bc88, 0xfddcae, 0xfff4d8], [[100, 92, 90000, 1, 0.5], [138, 60, 120000, 1, 0.45], [84, 72, 104000, 1, 0.5]]);
     dust(scene, { x: 970, y: { min: 310, max: 540 }, lifespan: 6000, speedX: { min: -260, max: -150 }, tint: [0xfadb9a, 0xfff0c0], scale: { min: 0.8, max: 1.5 }, alpha: 0.65, frequency: 110 });
     birds(scene, 0x5a3438, 120, 26000, 2);
     // ogni tanto passa un cespuglio che rotola
@@ -637,13 +726,13 @@ const LIVE = {
     scene.time.delayedCall(2500, go); scene.time.addEvent({ delay: 14000, loop: true, callback: go });
   },
   neve(scene) {
-    clouds(scene, [0x8fb2d8, 0xb4cfe8, 0xdceaf6, 0xffffff], [[104, 84, 76000], [92, 58, 96000, 1, 0.8], [130, 46, 118000, 0.9, 0.7], [96, 70, 84000, 1, 0.8]]);
+    clouds(scene, [0x7c98bc, 0x9db6d2, 0xc2d4e6, 0xe4eef6, 0xffffff], [[104, 190, 130000], [98, 130, 110000], [112, 160, 120000]], 'snow');
     smoke(scene, 520, 208, [0xf4f8fc, 0xd8e4f0]);
     dust(scene, { lifespan: 9000, speedY: { min: 40, max: 60 }, speedX: { min: -24, max: 6 }, scale: 1, alpha: 0.75, frequency: 70 }, -8);
     dust(scene, { x: { min: 0, max: 1040 }, lifespan: 6000, speedY: { min: 80, max: 120 }, speedX: { min: -44, max: -8 }, scale: { min: 1.6, max: 2.4 }, frequency: 130 });
   },
   vulcano(scene) {
-    clouds(scene, [0x24142a, 0x40202e, 0x6c2c30, 0xb04a30], [[92, 110, 76000, 1, 0.55], [128, 76, 100000, 1, 0.5], [84, 84, 88000, 1, 0.55], [150, 58, 118000, 1, 0.5]]); // nuvole di cenere
+    clouds(scene, [0x1c1222, 0x34202c, 0x54282e, 0x8e3c2c, 0xe2702e], [[86, 104, 52000], [128, 70, 66000], [76, 84, 58000], [112, 120, 60000]], 'ash');
     smoke(scene, 490, 88, [0x3a2430, 0x54303a, 0x2a1a28], { x: { min: 456, max: 524 }, lifespan: 7000, scale: { start: 9, end: 30 }, alpha: { start: 0.55, end: 0 }, frequency: 190, advance: 7000 });
     dust(scene, { x: { min: 460, max: 520 }, y: 92, lifespan: 1700, speedY: { min: -190, max: -90 }, speedX: { min: -70, max: 70 }, gravityY: 190, tint: [0xffc04a, 0xff8a2e, 0xe2502a], scale: { min: 1, max: 2.2 }, alpha: { start: 1, end: 0.2 }, frequency: 120 }, -9.4);
     dust(scene, { y: 550, lifespan: 4600, speedY: { min: -100, max: -45 }, speedX: { min: -18, max: 18 }, tint: [0xff8a2e, 0xffc04a, 0xe2502a], scale: { min: 1, max: 1.8 }, alpha: { start: 1, end: 0 }, frequency: 90 });
@@ -660,13 +749,13 @@ const LIVE = {
     dust(scene, { lifespan: 9500, speedY: { min: 30, max: 48 }, speedX: { min: -34, max: 10 }, tint: [0xfcc4d2, 0xf09ab8, 0xffeaee], scale: { min: 1.2, max: 2 }, alpha: 0.95, frequency: 210 });
   },
   montagna(scene) {
-    clouds(scene, WHITE, [[106, 88, 60000], [150, 60, 84000, 1, 0.8], [96, 66, 72000], [168, 44, 100000, 0.9, 0.7]]);
+    clouds(scene, [0x86a8d2, 0xb0cce8, 0xdaeaf6, 0xffffff], [[92, 92, 66000], [150, 54, 90000], [80, 70, 76000], [128, 44, 100000]], 'lens');
     birds(scene, 0x2c2a40, 150, 22000, 1);
     dust(scene, { x: 970, y: { min: 60, max: 480 }, lifespan: 5000, speedX: { min: -300, max: -190 }, speedY: { min: -6, max: 10 }, tint: 0xffffff, scale: { min: 0.8, max: 1.4 }, alpha: 0.55, frequency: 170 });
     dust(scene, { x: { min: 66, max: 108 }, y: { min: 318, max: 330 }, lifespan: 1300, speedY: { min: -26, max: -10 }, speedX: { min: -12, max: 12 }, tint: 0xffffff, scale: { start: 2, end: 5 }, alpha: { start: 0.5, end: 0 }, frequency: 120 }, -8);
   },
   citta(scene) {
-    clouds(scene, [0x54387a, 0x7c4a8a, 0xb46c90, 0xf0a89a], [[88, 104, 90000, 1, 0.55], [78, 66, 110000, 1, 0.55], [92, 88, 100000, 1, 0.5]]);
+    clouds(scene, [0x5a3a7a, 0x8a4c88, 0xc86c88, 0xf6a884], [[70, 110, 80000], [120, 130, 100000], [84, 84, 90000]], 'streak');
     // finestre che si accendono e insegna che sfarfalla
     for (let i = 0; i < 9; i++) { const g = scene.add.rectangle(round(R(10, 374)) * 2.5, round(R(66, 86)) * 2.5, 5, 7.5, 0xffeab0).setOrigin(0).setDepth(-8).setAlpha(0); scene.time.addEvent({ delay: R(1800, 5200), loop: true, callback: () => g.active && g.setAlpha(g.alpha ? 0 : 0.9) }); }
     [[128, 0], [256, 1]].forEach(([x, i]) => { const h = scene.add.ellipse(x * 2.5 + 3, 190, 74, 60, 0xffe08a, 0.13).setDepth(-8); scene.time.addEvent({ delay: 130 + i * 40, loop: true, callback: () => h.active && h.setAlpha(Math.random() < 0.06 ? 0.2 : 1) }); });
